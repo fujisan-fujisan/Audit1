@@ -1,0 +1,3776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="財計復習">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>財務会計論（計算）復習管理</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+
+
+<style>
+:root {
+  --bg: #f9f9f8;
+  --surface: #ffffff;
+  --border: #e8e8e5;
+  --border-strong: #d0d0cb;
+  --text: #111111;
+  --text-2: #666666;
+  --text-3: #aaaaaa;
+  --o-color: #1a7a4a;
+  --o-bg: #edf7f2;
+  --x-color: #c0392b;
+  --x-bg: #fdf0ee;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding-bottom: 80px;
+  font-size: 14px; line-height: 1.5;
+}
+
+/* HEADER */
+.header { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-top { padding: 12px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
+.app-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text-3); text-transform: uppercase; }
+.header-actions { display: flex; gap: 6px; }
+.btn-sm { padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-size: 11px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-weight: 500; cursor: pointer; transition: all .15s; }
+.btn-sm:hover, .btn-sm.active { background: var(--text); border-color: var(--text); color: #fff; }
+
+
+.imp-badge { font-size: 13px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+.imp-A { background: #fdf0ee; color: #c0392b; }
+.imp-B { background: #fdf4e3; color: #7c5c00; }
+.imp-C { background: #efefed; color: #888888; }
+.imp-dash { background: #efefed; color: #888888; }
+.imp-badge { min-width: 26px; text-align: center; }
+.tabs { display: flex; border-top: 1px solid var(--border); }
+.tab { flex: 1; padding: 10px 8px; font-size: 12px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; background: transparent; border: none; cursor: pointer; color: var(--text-3); border-bottom: 2px solid transparent; transition: all .15s; }
+.tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+/* CONTENT */
+.content { padding: 12px 14px; max-width: 700px; margin: 0 auto; }
+
+/* CHAPTER GROUP */
+.ch-group { margin-bottom: 10px; }
+.ch-group-header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; user-select: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.ch-group.open .ch-group-header { border-radius: var(--radius) var(--radius) 0 0; background: var(--text); }
+.ch-group.open .ch-group-title { color: #fff; }
+.ch-group.open .ch-group-count { color: rgba(255,255,255,0.6); }
+.ch-group.open .ch-group-chevron { color: rgba(255,255,255,0.7); }
+.ch-group-header:active { background: var(--bg); }
+.ch-group-title { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
+.ch-group-body { display: none; margin-left: 12px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
+.ch-group.open .ch-group-body { display: block; }
+.ch-group-body .prob-card { border-radius: 0; border-left: none; border-right: none; border-top: none; margin-bottom: 0; }
+.ch-group-body .prob-card:last-child { border-bottom: none; }
+
+/* PROBLEM CARD */
+.prob-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+.prob-header { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.prob-header:active { background: var(--bg); }
+
+/* 左側：タイトル + 問題番号 */
+.prob-left { flex: 1; min-width: 0; }
+.prob-title { font-size: 13px; font-weight: 700; }
+.prob-id-sub { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; margin-top: 1px; }
+
+/* 右側：実施情報 横並び */
+.prob-right { display: flex; flex-direction: row; align-items: center; gap: 4px; flex-shrink: 0; }
+.prob-right-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.prob-right-item:nth-child(1) { min-width: 52px; }
+.prob-right-item:nth-child(2) { min-width: 48px; }
+.prob-right-item:nth-child(3) { min-width: 40px; }
+.prob-right-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; color: #1a3a6e; text-align: center; }
+.prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
+.prob-right-lbl { font-size: 8px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+
+/* MEMO BUTTON on card */
+.prob-memo-btn {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 20px;
+  border: 1.5px solid #e5a400;
+  background: #fffbe6;
+  color: #c47f00;
+  cursor: pointer;
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  line-height: 1.3;
+}
+.prob-memo-btn:active { background: #e5a400; color: #fff; }
+
+/* MEMO TEXTAREA in record modal */
+.memo-input-section { margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.memo-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  resize: vertical;
+  min-height: 72px;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+.memo-textarea:focus { border-color: var(--text); }
+
+.memo-trigger {
+  width: 100%;
+  min-height: 72px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  color: var(--text);
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.75;
+}
+.memo-trigger.empty { color: var(--text-3); }
+.memo-trigger:active { border-color: var(--text); }
+
+.memo-input-area {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  font-size: 16px;
+  padding: 4px 0 12px;
+  outline: none;
+  resize: none;
+  min-height: 200px;
+  flex: 1;
+  box-sizing: border-box;
+  line-height: 1.8;
+}
+
+/* MEMO POPUP */
+.memo-popup-body {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 4px 0 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.eval-oo { color: #1a7a4a; }
+.eval-o  { color: var(--o-color); }
+.eval-n  { color: #777; }
+.eval-x  { color: var(--x-color); }
+.eval-xx { color: #900; }
+.eval-none { color: var(--text-3); }
+
+/* PROB DETAIL MODAL */
+.prob-detail-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+.prob-detail-overlay.open { display: flex; }
+.prob-detail-modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,.25); }
+.prob-detail-header { background: var(--bg); border-radius: 14px 14px 0 0; padding: 16px 16px 14px; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--border); }
+.prob-detail-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 10px; }
+.prob-detail-meta { display: flex; gap: 16px; align-items: center; }
+.prob-detail-close { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.08); border: none; color: var(--text-2); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.prob-detail-body { padding: 0; }
+.prob-detail-hist { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.prob-detail-actions { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.prob-detail-sub { padding: 10px 16px; display: flex; gap: 6px; align-items: center; }
+.prob-detail-delete { padding: 10px 16px 16px; }
+
+/* 記録するボタン */
+.btn-record { width: 100%; padding: 13px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: .04em; }
+.btn-record:active { opacity: .85; }
+
+.hist-empty { font-size: 11px; color: var(--text-3); text-align: center; padding: 10px 0; }
+.hist-entry { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; overflow: hidden; }
+.hist-entry-header { padding: 8px 12px; display: flex; gap: 8px; align-items: center; background: var(--bg); }
+.hist-entry-num { font-size: 10px; font-weight: 700; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 20px; }
+.hist-entry-date { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.hist-entry-time { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.hist-entry-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
+.hist-ronten-row { display: flex; align-items: center; gap: 6px; }
+.hist-ronten-name { font-size: 11px; color: var(--text); flex: 1; line-height: 1.4; }
+
+.prob-meta-badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; }
+.badge-oo { background: #e8f7f0; color: #1a7a4a; }
+.badge-o  { background: var(--o-bg); color: var(--o-color); }
+.badge-n  { background: #f0f0ee; color: #555; }
+.badge-x  { background: var(--x-bg); color: var(--x-color); }
+.badge-xx { background: #fde; color: #900; }
+.badge-none { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+/* サブコントロール */
+.prob-sub-controls { padding: 10px 14px 10px 24px; display: flex; gap: 6px; align-items: center; }
+.btn-sub { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 11px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+.btn-sub:hover { border-color: var(--text); color: var(--text); }
+.move-btns { display: flex; gap: 2px; margin-left: auto; }
+.move-btn { width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-3); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; }
+.move-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+.move-btn:disabled { opacity: .3; cursor: default; }
+.move-btn:disabled:hover { background: var(--bg); color: var(--text-3); border-color: var(--border-strong); }
+.del-btn { width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; }
+.del-btn:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 16px 16px 0 0; padding: 20px 16px 44px; width: 100%; max-width: 700px; max-height: 85vh; overflow-y: auto; }
+.modal-handle { width: 32px; height: 3px; background: var(--border-strong); border-radius: 999px; margin: 0 auto 16px; }
+.modal-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.modal-subtitle { font-size: 11px; color: var(--text-2); margin-bottom: 16px; }
+.modal-step { display: none; }
+.modal-step.active { display: block; }
+
+/* step indicator */
+.step-indicator { display: flex; gap: 6px; align-items: center; margin-bottom: 16px; }
+.step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); transition: background .2s; }
+.step-dot.active { background: var(--text); }
+.step-label { font-size: 11px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+
+/* form elements */
+.form-section { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 5px; letter-spacing: .04em; }
+.form-input { width: 100%; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+.form-input:focus { border-color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* eval buttons */
+.u-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+.ub { min-width: 44px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; color: var(--text-3); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; padding: 0 6px; }
+.ub:active { transform: scale(.9); }
+.ub.sel-oo { background: #e8f7f0; border-color: #1a7a4a; color: #1a7a4a; }
+.ub.sel-o  { background: var(--o-bg); border-color: var(--o-color); color: var(--o-color); }
+.ub.sel-n  { background: #f0f0ee; border-color: #999; color: #555; }
+.ub.sel-x  { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.ub.sel-xx { background: #fde; border-color: #900; color: #900; }
+.ub.imp-sel-A { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.ub.imp-sel-B { background: #fffde7; border-color: #c8900a; color: #7c5c00; }
+.ub.imp-sel-C { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
+.ub.imp-unsel { background: #e8e8e6; border-color: #b8b8b2; color: #999; }
+.rb { min-width: 38px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; color: var(--text-3); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; padding: 0 4px; }
+.rb:active { transform: scale(.9); }
+.rb.sel-oo { background: #e8f7f0; border-color: #1a7a4a; color: #1a7a4a; }
+.rb.sel-o  { background: var(--o-bg); border-color: var(--o-color); color: var(--o-color); }
+.rb.sel-n  { background: #f0f0ee; border-color: #999; color: #555; }
+.rb.sel-x  { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.rb.sel-xx { background: #fde; border-color: #900; color: #900; }
+
+/* ronten item in modal */
+.modal-ronten-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.modal-ronten-item:last-child { border-bottom: none; }
+.modal-ronten-name { font-size: 12px; color: var(--text); margin-bottom: 6px; line-height: 1.5; }
+
+/* modal buttons */
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+.btn-cancel { flex: 1; padding: 11px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; cursor: pointer; }
+.btn-next { flex: 2; padding: 11px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-next:disabled { opacity: .4; pointer-events: none; }
+
+/* RONTEN EDIT MODAL */
+.ronten-edit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.ronten-edit-item { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ronten-edit-name { flex: 1; font-size: 12px; }
+.ronten-edit-del { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ronten-edit-del:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
+.ronten-add-row { display: flex; gap: 6px; }
+.ronten-add-input { flex: 1; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; padding: 7px 10px; outline: none; }
+.ronten-add-input:focus { border-color: var(--text); }
+.btn-add-ronten { padding: 7px 12px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+/* ADD PROBLEM */
+.add-section { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+.add-select { flex: 1; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; padding: 7px 10px; outline: none; -webkit-appearance: none; appearance: none; }
+.btn-add { padding: 7px 14px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+.ronten-ch-group { margin-bottom: 10px; }
+.ronten-ch-group-body { display: none; margin-left: 12px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
+.ronten-ch-group.open .ronten-ch-group-body { display: block; }
+.ronten-ch-group .ch-group-header { border-radius: var(--radius); }
+.ronten-ch-group.open .ch-group-header { border-radius: var(--radius) var(--radius) 0 0; background: var(--text); }
+.ronten-ch-group.open .ch-group-title { color: #fff; }
+.ronten-ch-group.open .ch-group-count { color: rgba(255,255,255,0.6); }
+.ronten-ch-group.open .ch-group-chevron { color: rgba(255,255,255,0.7); }
+.ronten-ch-group-body .ronten-row { border-radius: 0; border-left: none; border-right: none; border-top: none; margin-bottom: 0; }
+.ronten-ch-group-body .ronten-row:last-child { border-bottom: none; }
+.ronten-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; overflow: hidden; }
+.ronten-row-header { padding: 8px 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.ronten-row-header:active { background: var(--bg); }
+.ronten-row-name { flex: 1; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.ronten-row-latest { flex-shrink: 0; }
+.ronten-avg-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ronten-avg-num { font-size: 9px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.ronten-row-body { display: none; border-top: 1px solid var(--border); padding: 8px 12px; overflow-x: auto; }
+.ronten-row.open .ronten-row-body { display: block; }
+.ronten-hist-table { display: flex; gap: 6px; }
+.ronten-hist-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 52px; }
+.ronten-hist-prob { font-size: 9px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; text-align: center; white-space: nowrap; }
+.ronten-hist-date { font-size: 8px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.ronten-hist-chip { min-width: 36px; height: 22px; border-radius: 4px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
+.chip-oo { background: #e8f7f0; color: #1a7a4a; }
+.chip-o  { background: var(--o-bg); color: var(--o-color); }
+.chip-n  { background: #f0f0ee; color: #555; }
+.chip-x  { background: var(--x-bg); color: var(--x-color); }
+.chip-xx { background: #fde; color: #900; }
+.chip-none { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+/* URGENT TAB */
+.urgent-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+.urgent-time-input-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.urgent-time-row { display: flex; align-items: center; gap: 10px; }
+.urgent-time-input { width: 90px; height: 40px; font-size: 20px; font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; text-align: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-1); }
+.urgent-time-label { font-size: 14px; color: var(--text-2); }
+.urgent-summary { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+.urgent-rank-num { font-size: 11px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--text-3); min-width: 18px; flex-shrink: 0; }
+
+/* 章理解度スコア */
+.ch-score-badge { font-size: 16px; font-weight: 800; font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 52px; text-align: center; flex-shrink: 0; padding: 3px 9px; border-radius: 99px; line-height: 1.3; }
+.ch-score-badge.score-high   { color: #1a7a4a; background: #edf7f2; }
+.ch-score-badge.score-mid    { color: #c07a00; background: #fdf4e3; }
+.ch-score-badge.score-low    { color: #c0392b; background: #fdf0ee; }
+.ch-score-badge.score-none   { color: var(--text-3); background: transparent; }
+.ch-group.open .ch-score-badge { opacity: 0.7; }
+
+.text-separator { font-size: 15px; font-weight: 700; color: var(--text-3); letter-spacing: .08em; padding: 16px 2px 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.text-separator:first-child { padding-top: 4px; }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-3); font-size: 13px; }
+
+/* TIMER BAR */
+.timer-bar { background: var(--text); color: #fff; padding: 10px 16px; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+.timer-bar-left { flex: 1; min-width: 0; }
+.timer-bar-problem { font-size: 11px; color: rgba(255,255,255,0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.timer-bar-elapsed { font-size: 20px; font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1; }
+.timer-bar-btn { flex-shrink: 0; padding: 7px 16px; border-radius: var(--radius-sm); border: none; background: #fff; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
+.timer-bar-btn:active { opacity: .85; }
+.timer-bar-cancel { flex-shrink: 0; background: transparent; border: none; color: rgba(255,255,255,0.45); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">財務会計論（計算）復習管理</div>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="exportData()">バックアップ</button>
+      <button class="btn-sm" onclick="document.getElementById('import-input').click()">復元</button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('problems',this)">問題</button>
+    <button class="tab" onclick="setTab('ronten',this)">論点</button>
+    <button class="tab" onclick="setTab('urgent',this)">要復習</button>
+  </div>
+  <!-- TIMER BAR -->
+  <div id="timer-bar" class="timer-bar" style="display:none">
+    <div class="timer-bar-left">
+      <div class="timer-bar-problem" id="timer-bar-title"></div>
+      <div class="timer-bar-elapsed" id="timer-bar-elapsed">00:00</div>
+    </div>
+    <button class="timer-bar-btn" onclick="goToEval()">評価へ</button>
+    <button class="timer-bar-cancel" onclick="cancelTimer()">×</button>
+  </div>
+</div>
+
+<div id="tab-problems" class="content"></div>
+<div id="tab-ronten" class="content" style="display:none"></div>
+<div id="tab-urgent" class="content" style="display:none"></div>
+
+<!-- RECORD MODAL -->
+<div class="modal-overlay" id="record-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-subtitle" id="modal-subtitle"></div>
+    <div class="step-indicator">
+      <div class="step-dot active" id="step-dot-1"></div>
+      <div class="step-dot" id="step-dot-2"></div>
+      <div class="step-label" id="step-label">ステップ 1 / 2</div>
+    </div>
+
+    <!-- STEP 1: 問題評価 -->
+    <div class="modal-step active" id="modal-step1">
+      <div class="form-section">
+        <label class="form-label">問題の評価</label>
+        <div class="u-btns" id="modal-prob-btns">
+          <button class="ub" onclick="selectModalEval('oo')">○○</button>
+          <button class="ub" onclick="selectModalEval('o')">○</button>
+          <button class="ub" onclick="selectModalEval('n')">ー</button>
+          <button class="ub" onclick="selectModalEval('x')">×</button>
+          <button class="ub" onclick="selectModalEval('xx')">××</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-section">
+          <label class="form-label">実施日</label>
+          <input type="date" class="form-input" id="modal-date">
+        </div>
+        <div class="form-section">
+          <label class="form-label">所要時間（分）</label>
+          <input type="text" inputmode="numeric" class="form-input" id="modal-time" placeholder="例: 30">
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+        <button class="btn-next" id="step1-next" onclick="goStep2()" disabled>次へ →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: 論点評価 -->
+    <div class="modal-step" id="modal-step2">
+      <div id="modal-ronten-list"></div>
+      <div class="form-section memo-input-section">
+        <label class="form-label">メモ（任意・追記されます）</label>
+        <div class="memo-trigger empty" id="memo-trigger" onclick="openMemoInputPopup()">気づいたことや間違えたポイントを記録...</div>
+        <textarea class="memo-textarea" id="modal-memo" style="display:none"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="goStep1()">← 戻る</button>
+        <button class="btn-next" onclick="saveRecord()">記録する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RONTEN EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-modal-title"></div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">論点を追加・削除できます（章の論点プールから選択）</div>
+    <div class="ronten-edit-list" id="ronten-edit-list"></div>
+    <div class="ronten-add-row">
+      <select class="add-select" id="ronten-add-select" style="flex:1;font-size:12px;padding:7px 10px;">
+        <option value="">論点を選択して追加...</option>
+      </select>
+      <button class="btn-add-ronten" onclick="addRonten()">追加</button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEditModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROB DETAIL MODAL -->
+<div class="prob-detail-overlay" id="prob-detail-overlay" onclick="closeProbDetail(event)">
+  <div class="prob-detail-modal">
+    <div class="prob-detail-header">
+      <button class="prob-detail-close" onclick="closeProbDetailDirect()">✕</button>
+      <div class="prob-detail-title" id="pd-title"></div>
+      <div class="prob-detail-meta" id="pd-meta"></div>
+    </div>
+    <div class="prob-detail-body">
+      <div class="prob-detail-hist" id="pd-hist"></div>
+      <div class="prob-detail-actions">
+        <button class="btn-record" id="pd-record-btn">開始する</button>
+      </div>
+      <div class="prob-detail-sub" id="pd-sub"></div>
+      <div class="prob-detail-delete" id="pd-delete"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PROBLEM MODAL -->
+<div class="modal-overlay" id="new-prob-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">問題を追加</div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">章・問題名・論点を設定して追加します</div>
+
+    <div class="form-section">
+      <label class="form-label">章</label>
+      <select class="form-input" id="new-prob-ch" onchange="onNewProbChChange()">
+        <option value="">章を選択...</option>
+      </select>
+    </div>
+    <div class="form-section">
+      <label class="form-label">問題番号（任意）</label>
+      <input type="text" class="form-input" id="new-prob-num" placeholder="例：1-6、2-1 など">
+    </div>
+    <div class="form-section">
+      <label class="form-label">問題名</label>
+      <input type="text" class="form-input" id="new-prob-title" placeholder="例：有価証券の決算整理" oninput="checkNewProbBtn()">
+    </div>
+    <div class="form-section">
+      <label class="form-label">重要度</label>
+      <div class="u-btns" id="new-prob-imp-btns">
+        <button type="button" class="ub" onclick="selectNewProbImp('A')">A</button>
+        <button type="button" class="ub" onclick="selectNewProbImp('B')">B</button>
+        <button type="button" class="ub" onclick="selectNewProbImp('C')">C</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">論点（複数の章から選択可）</label>
+      <div class="ronten-edit-list" id="new-prob-ronten-list" style="margin-bottom:8px;"></div>
+      <div class="ronten-add-row" style="margin-bottom:6px;">
+        <select class="add-select" id="new-prob-ronten-ch" onchange="onRontenChChange()" style="flex:1;font-size:12px;padding:7px 10px;">
+          <option value="">① 章を選択...</option>
+        </select>
+      </div>
+      <div class="ronten-add-row">
+        <select class="add-select" id="new-prob-ronten-select" style="flex:1;font-size:12px;padding:7px 10px;">
+          <option value="">まず章を選択してください</option>
+        </select>
+        <button type="button" class="btn-add-ronten" onclick="addNewProbRonten()">追加</button>
+      </div>
+    </div>
+
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="closeNewProbModal()">キャンセル</button>
+      <button type="button" class="btn-next" id="new-prob-confirm" onclick="saveNewProblem()" style="opacity:.4;pointer-events:none;">追加する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 章ごとの論点プール ──
+// 章名はテキストの章番号に合わせて統一
+const CHAPTER_RONTEN_POOL = {
+  // テキスト②
+  "第9章 有価証券": [
+    "有価証券の取得・売却","株式分割・株式併合","端数利息",
+    "その他資本剰余金の処分による配当を受けた場合","新株予約権付社債",
+    "売買目的有価証券の分類と評価","満期保有目的の債券の分類と評価",
+    "子会社株式及び関連会社株式の分類と評価",
+    "その他有価証券（全部純資産直入法）","その他有価証券（部分純資産直入法）",
+    "評価・換算差額等に係る税効果","貸借対照表の表示区分",
+    "償却原価法（利息法）","償却原価法（定額法）","市場価格のない株式等",
+    "有価証券の減損処理（市場価格のない株式等以外）","有価証券の減損処理（市場価格のない株式等）",
+    "損益計算書の表示（売却損益）","損益計算書の表示（評価損益）",
+    "損益計算書の表示（減損処理による評価損）","親会社株式",
+    "有価証券の保有目的区分の変更",
+  ],
+  "第11章 債権債務": [
+    "金融資産及び金融負債の発生の認識",
+    "財務構成要素アプローチ","ローン・パーティシペーション",
+    "消滅に該当しない取引（クロス取引・有価証券の現先取引）","消滅の会計処理",
+    "ゴルフ会員権","運用目的の金銭の信託",
+    "コマーシャル・ペーパー（CP）","譲渡性預金（CD）",
+    "未収利息の不計上","有価証券の空売り","有価証券の貸借","建設協力金",
+  ],
+  "第12章 貸倒引当金": [
+    "一般債権","貸倒懸念債権","破産更生債権等",
+    "財務内容評価法","キャッシュ・フロー見積法",
+    "発生年度ごとの貸倒実績率の平均値による方法",
+    "合計残高ごとの貸倒実績率の平均値による方法",
+    "貸倒引当金の繰入れと取崩し","相殺適状",
+    "損益計算書の表示","貸借対照表の表示",
+  ],
+  "第13章 デリバティブ取引・ヘッジ会計": [
+    "先物取引・先渡取引","オプション取引","スワップ取引",
+    "ヘッジ会計（繰延ヘッジ）","ヘッジ会計（時価ヘッジ）",
+    "ヘッジ会計の中止","ヘッジ会計の終了",
+    "金利スワップの特例処理","予定取引",
+  ],
+  // テキスト③
+  "第14章 リース会計（旧基準）": [
+    "リース取引の分類",
+    "所有権移転ファイナンス・リース（借手）",
+    "所有権移転外ファイナンス・リース（借手）",
+    "リース資産・リース債務計上額の算定",
+    "利息相当額の計算（利息法）","利息相当額の計算（定額法）",
+    "維持管理費用相当額","割安購入選択権","残価保証",
+    "ファイナンス・リース取引の中途解約","貸借対照表の表示（借手）",
+    "貸手の会計処理（所有権移転・リース取引開始日に売上高と売上原価を計上）",
+    "貸手の会計処理（所有権移転・リース料受取時に売上高と売上原価を計上）",
+    "貸手の会計処理（所有権移転・売上高を計上せずに利息相当額を各期へ配分）",
+    "貸手の会計処理（所有権移転外・リース取引開始日に売上高と売上原価を計上）",
+    "貸手の会計処理（所有権移転外・リース料受取時に売上高と売上原価を計上）",
+    "貸手の会計処理（所有権移転外・売上高を計上せずに利息相当額を各期へ配分）",
+    "見積残存価額",
+    "貸手の製作価額または現金購入価額と借手に対する現金販売価額に差がある場合",
+    "貸借対照表の表示（貸手）",
+    "セール・アンド・リースバック取引","転リース取引",
+  ],
+  "第14章 リース会計（新基準）": [
+    "リースを構成する部分とリースを構成しない部分の区分","リース期間",
+    "使用権資産・リース負債計上額の算定",
+    "使用権資産の減価償却（所有権が借手に移転すると認められるリース）",
+    "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）",
+    "変動リース料","残価保証","購入オプション",
+    "リースの契約条件の変更（独立したリースとして会計処理を行うケース）",
+    "リースの契約条件の変更（リース負債の計上額の見直しを行うケース）",
+    "リースの契約条件を伴わないリース負債の見直し","貸借対照表の表示（借手）",
+    "貸手のリースの分類",
+    "所有権移転ファイナンス・リース（製造または販売を事業とする貸手）",
+    "所有権移転ファイナンス・リース（製造または販売以外を事業とする貸手）",
+    "所有権移転外ファイナンス・リース（製造または販売を事業とする貸手）",
+    "所有権移転外ファイナンス・リース（製造または販売以外を事業とする貸手）",
+    "所有権移転外ファイナンス・リース（事業の一環以外で行うリース）",
+    "所有権移転外ファイナンス・リース（残価保証）","貸借対照表の表示（貸手）",
+    "セール・アンド・リースバック取引","サブリース取引","転リース取引","建設協力金",
+  ],
+  "第15章 研究開発費・ソフトウェア": [
+    "研究開発費の会計処理","特定の研究開発目的資産",
+    "市場販売目的のソフトウェア（資産計上額の算定）",
+    "市場販売目的のソフトウェア（減価償却）",
+    "自社利用のソフトウェア（導入費用）","自社利用のソフトウェア（減価償却）",
+  ],
+  "第16章 固定資産の減損会計": [
+    "減損会計の手続一巡","減損損失の配分",
+    "将来キャッシュ・フローの見積り方法",
+    "固定資産の減損会計における将来キャッシュ・フローの見積りと資産除去債務",
+    "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数≦20年）",
+    "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数＞20年）",
+    "他の構成資産に係るキャッシュ・フロー","使用価値の算定",
+    "共用資産の減損処理（通常のケース）",
+    "共用資産の減損処理（帳簿価額と正味売却価額の差額を超過するケース）",
+    "共用資産の帳簿価額を各資産または資産グループに配分する方法",
+    "のれんの帳簿価額の分割","のれんの減損処理（通常のケース）",
+    "のれんの減損処理（のれんの帳簿価額を超過するケース）",
+    "のれんの帳簿価額を各資産または資産グループに配分する方法",
+  ],
+  "第17章 税効果会計（個別財務諸表）": [
+    "法定実効税率","将来減算一時差異","将来加算一時差異","繰越欠損金",
+    "繰延税金資産及び繰延税金負債の計上（評価・換算差額等以外）",
+    "繰延税金資産及び繰延税金負債の計上（評価・換算差額等）",
+    "貸借対照表の表示","税率の変更",
+    "繰延税金資産の回収可能性（簡便的な計算）",
+    "繰延税金資産の回収可能性（スケジューリング）",
+    "繰延税金資産の回収可能性（繰越欠損金等）",
+  ],
+  // テキスト④
+  "第18章 外貨換算会計": [
+    "取引発生時の処理（通常の取引）","取引発生時の処理（前渡金・前受金を含む取引）",
+    "決済時の処理","決算時の処理（外貨建資産・負債の換算）",
+    "外貨建新株予約権","外貨建新株予約権付社債","換算差額・決済差額の表示",
+    "外貨建有価証券の評価（売買目的有価証券）",
+    "外貨建有価証券の評価（満期保有目的の債券）",
+    "外貨建有価証券の評価（子会社株式及び関連会社株式）",
+    "外貨建有価証券の評価（その他有価証券・債券以外）",
+    "外貨建有価証券の評価（その他有価証券・債券）",
+    "外貨建有価証券の評価（市場価格のない株式等）",
+    "外貨建有価証券の評価（貸借対照表の表示区分）",
+    "外貨建有価証券の減損処理（市場価格のない株式等以外）",
+    "外貨建有価証券の減損処理（市場価格のない株式等）",
+    "為替予約の振当処理（非資金取引・取引発生時以前）",
+    "為替予約の振当処理（非資金取引・取引発生時以後）",
+    "為替予約の振当処理（資金取引・取引発生時以前）",
+    "為替予約の振当処理（資金取引・取引発生時以後）",
+    "振当処理の適用範囲",
+    "外貨建債券等を外貨による非貨幣性資産等に再投資する場合",
+    "在外支店の外貨表示財務諸表項目の換算",
+  ],
+  "第19章 社債": [
+    "貸借対照表価額","貸借対照表の表示",
+    "償却原価法（利息法）","償却原価法（定額法）",
+    "一括償還社債（満期償還）","一括償還社債（買入償還）",
+    "分割償還社債（定時償還・抽選償還）","分割償還社債（繰上償還）",
+  ],
+  "第21章 退職給付会計（個別財務諸表）": [
+    "退職給付見込額の配分方法（期間定額基準）",
+    "退職給付見込額の配分方法（給付算定式基準）",
+    "退職給付債務の見積り","前払年金費用の計上","退職給付費用の算定",
+    "従業員拠出がある企業年金制度","数理計算上の差異","過去勤務費用",
+    "退職給付信託","年金資産の返還","簡便法","退職給付制度の終了","退職給付債務の増減",
+  ],
+  "第22章 資産除去債務": [
+    "資産除去債務の基本的な会計処理",
+    "割引前将来キャッシュ・フローの見積り","割引率の選択",
+    "割引前将来キャッシュ・フローが増加する場合",
+    "割引前将来キャッシュ・フローが減少する場合",
+    "資産除去債務が複数の有形固定資産から構成される場合",
+    "資産除去債務が使用の都度発生する場合",
+    "賃借契約に関連して敷金を支出している場合の容認処理",
+  ],
+  // テキスト⑤
+  "第23章 純資産": [
+    "新株の発行等",
+    "剰余金の配当の原資と剰余金の配当に伴う準備金の積立て","現物配当",
+    "株主資本の計数の変動",
+    "自己株式の会計処理","自己株式の処分と新株の発行を同時に行った場合",
+    "その他資本剰余金の残高が負の値になった場合",
+    "評価・換算差額等の会計処理","土地再評価差額金",
+    "新株予約権の会計処理（発行者側）","自己新株予約権の会計処理",
+    "転換社債型新株予約権付社債","その他の新株予約権付社債",
+    "株主資本の各項目",
+    "株主資本以外の各項目（原則・当期変動額を純額で表示）",
+    "株主資本以外の各項目（容認・当期変動額について主な変動事由ごとにその金額を表示）",
+    "包括利益計算書の様式（2計算書方式）","その他の包括利益の算定",
+    "その他の包括利益の内訳に係る注記（当期発生額）",
+    "その他の包括利益の内訳に係る注記（組替調整額）",
+  ],
+  "第25章 ストック・オプション等": [
+    "各会計期間における費用計上額の算定",
+    "複数の権利確定条件が付されている場合",
+    "段階的に権利行使が可能となるストック・オプション",
+    "権利行使された場合","権利不行使による失効が生じた場合",
+    "公正な評価単価を変動させる条件変更",
+    "ストック・オプション数を変動させる条件変更",
+    "費用の合理的な計上期間を変動させる条件変更",
+    "取締役の報酬等として株式を無償交付する取引（事前交付型・新株の発行）",
+    "取締役の報酬等として株式を無償交付する取引（事前交付型・自己株式の処分）",
+    "取締役の報酬等として株式を無償交付する取引（事後交付型・新株の発行）",
+    "取締役の報酬等として株式を無償交付する取引（事後交付型・自己株式の処分）",
+    "有償ストック・オプション（費用計上額の算定）",
+    "有償ストック・オプション（新株予約権の会計処理）",
+    "有償ストック・オプション（権利不確定による失効が生じた場合）",
+  ],
+  "第26章 会計上の変更及び誤謬の訂正": [
+    "会計方針の変更（会計処理）","会計方針の変更（比較情報）","表示方法の変更",
+    "会計上の見積りの変更（変更期間のみに影響する場合）",
+    "会計上の見積りの変更（将来の期間にも影響する場合）",
+    "会計方針の変更を会計上の見積りの変更と区別することが困難な場合の取扱い",
+    "過去の誤謬の訂正（会計処理）","過去の誤謬の訂正（比較情報）",
+    "会計上の見積りの変更と過去の誤謬の訂正の区別",
+  ],
+  "第27章 中間財務諸表": [
+    "原価差異の繰延","税金費用の計算","簡便的な会計処理",
+  ],
+  "第28章 収益認識": [
+    "契約変更",
+    "財またはサービスに対する保証","本人と代理人の区分",
+    "追加の財またはサービスを取得するオプションの付与",
+    "顧客により行使されない権利（非行使部分）",
+    "第三者のために回収する額","変動対価","契約における重要な金融要素",
+    "顧客に支払われる対価","返品権付きの販売",
+    "値引きの配分","変動対価の配分",
+    "一定の期間にわたり充足される履行義務",
+    "一時点で充足される履行義務",
+    "買戻契約","委託販売契約","請求済未出荷契約","工事損失引当金",
+    "契約資産・契約負債及び顧客との契約から生じた債権",
+  ],
+  // テキスト⑥⑦⑧
+  "第29章 連結会計基礎": [
+    "連結財務諸表の作成",
+    "追加取得","一部売却","段階取得による子会社化","持分法から連結への移行",
+    "連結から持分法への移行","連結除外",
+    "追加取得（その他の包括利益累計額あり）",
+    "一部売却（その他の包括利益累計額あり）",
+    "段階取得による子会社化（その他の包括利益累計額あり）",
+    "持分法から連結への移行（その他の包括利益累計額あり）",
+    "付随費用（支配獲得時）","付随費用（追加取得）","付随費用（一部売却）",
+    "付随費用（段階取得による子会社化）","付随費用（持分法から連結への移行）",
+    "評価差額の実現","アップ・ストリームと持分変動","子会社の増資",
+    "子会社の自己株式","子会社の新株予約権","負ののれん",
+    "資本剰余金が負の値となる場合","識別可能無形資産","条件付取得対価",
+    "のれんの一時償却","子会社の欠損","権利落ち株式",
+    "取引高・債権債務の相殺消去（営業取引）",
+    "取引高・債権債務の相殺消去（社債取引）",
+    "取引高・債権債務の相殺消去（その他）","未達取引",
+    "貸倒引当金の修正（アップ・ストリーム）","貸倒引当金の修正（ダウン・ストリーム）",
+    "未実現利益の消去・棚卸資産（アップ・ストリーム）",
+    "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
+    "未実現利益の消去・償却性資産（アップ・ストリーム）",
+    "未実現利益の消去・償却性資産（ダウン・ストリーム）",
+    "未実現利益の消去・その他（アップ・ストリーム）",
+    "未実現利益の消去・その他（ダウン・ストリーム）",
+    "税効果・評価差額","税効果・未実現利益の消去","税効果・貸倒引当金の修正",
+    "税効果・社債償還損益","税効果・退職給付に係る調整累計額",
+    "税効果・子会社への投資に係る税効果","税効果・税率の変更","税効果・貸借対照表の表示",
+    "連結財務諸表における退職給付会計（未認識差異がないケース）",
+    "連結財務諸表における退職給付会計（未認識差異があるケース）",
+    "間接所有の子会社",
+    "在外子会社（持分変動・追加取得）","在外子会社（持分変動・一部売却）",
+    "在外子会社（未実現利益の消去）","子会社が保有する親会社株式",
+    "連結財務諸表における1株当たり情報","決算日の異なる子会社",
+    "持分法（基本的処理）",
+    "持分法・追加取得","持分法・一部売却","持分法・段階取得による関連会社化",
+    "持分法・その他の包括利益累計額（追加取得）",
+    "持分法・その他の包括利益累計額（一部売却）",
+    "持分法・その他の包括利益累計額（段階取得による関連会社化）",
+    "持分法・負ののれん","持分法・未実現利益の消去","持分法・付随費用",
+    "包括利益計算書（2計算書方式）","包括利益計算書（1計算書方式）",
+    "その他の包括利益（その他有価証券評価差額金）",
+    "その他の包括利益（退職給付に係る調整額）",
+    "その他の包括利益（為替換算調整勘定）",
+    "その他の包括利益（持分法適用会社に対する持分相当額）",
+    "その他の包括利益の内訳に係る注記（当期発生額）",
+    "その他の包括利益の内訳に係る注記（組替調整額）",
+    "株主資本等変動計算書（株主資本の各項目）",
+    "株主資本等変動計算書（株主資本以外の各項目・原則）",
+    "株主資本等変動計算書（株主資本以外の各項目・容認）",
+    "包括利益計算書の様式（2計算書方式）","包括利益計算書の様式（1計算書方式）",
+    "その他の包括利益の算定",
+  ],
+  // テキスト⑨
+  "第36章 個別キャッシュ・フロー計算書": [
+    "資金の範囲",
+    "営業活動によるキャッシュ・フロー・直接法",
+    "営業収入",
+    "仕入支出",
+    "人件費支出",
+    "その他の営業支出",
+    "営業活動によるキャッシュ・フロー・間接法",
+    "利息及び配当金の表示区分（損益計算の観点）",
+    "利息及び配当金の表示区分（活動区分の観点）",
+    "投資活動によるキャッシュ・フロー",
+    "財務活動によるキャッシュ・フロー",
+    "現金及び現金同等物に係る換算差額",
+    "リース取引に係る借手側の支払いリース料の取り扱い",
+    "連結CF計算書・原則法（直接法）","連結CF計算書・原則法（間接法）",
+    "連結CF計算書・簡便法（間接法）",
+    "在外子会社の外貨表示キャッシュ・フローの換算",
+    "在外子会社を含む連結CF計算書・原則法（直接法）",
+    "在外子会社を含む連結CF計算書・原則法（間接法）",
+    "在外子会社を含む連結CF計算書・簡便法（間接法）",
+  ],
+  // テキスト⑩
+  "第39章 企業結合会計": [
+    "取得企業の決定",
+    "取得原価の算定（段階取得以外）","取得原価の算定（段階取得）",
+    "取得関連費用の取扱い","識別可能無形資産","企業結合に係る特定勘定",
+    "合併（通常の取得）","合併（逆取得）",
+    "株式交換（通常の取得）","株式交換（逆取得）","株式移転","合併比率等の算定",
+    "共通支配下・親会社による子会社の合併",
+    "共通支配下・親会社と子会社による株式交換",
+    "共通支配下・親会社と子会社による株式移転",
+    "共通支配下・子会社同士の合併（対価が株式のみ）",
+    "共通支配下・子会社同士の合併（対価が現金等の財産のみ）",
+    "共同支配企業の形成・完全子会社同士の合併",
+    "共同支配企業の形成・共同新設分割",
+  ],
+  "第40章 事業分離会計": [
+    "事業分離（受取対価が現金等・分離先が子会社）",
+    "事業分離（受取対価が現金等・分離先が子会社・関連会社以外）",
+    "事業分離（受取対価が株式のみ・分離先が子会社）",
+    "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）",
+    "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得）",
+    "事業分離（受取対価が株式のみ・分離先が新たに関連会社）",
+    "事業分離（受取対価が株式のみ・分離先が子会社・関連会社以外）",
+    "事業分離（受取対価が現金等の財産と株式・分離先が子会社）",
+    "共同新設分割（分離先が子会社になるケース）",
+    "共同新設分割（分離先が共同支配企業になるケース）",
+    "結合当事企業の株主の会計処理",
+  ],
+};
+
+// ── 章の表示順（テキスト章番号順） ──
+const CHAPTER_ORDER = [
+  "第9章 有価証券",
+  "第11章 債権債務",
+  "第12章 貸倒引当金",
+  "第13章 デリバティブ取引・ヘッジ会計",
+  "第14章 リース会計（旧基準）",
+  "第14章 リース会計（新基準）",
+  "第15章 研究開発費・ソフトウェア",
+  "第16章 固定資産の減損会計",
+  "第17章 税効果会計（個別財務諸表）",
+  "第18章 外貨換算会計",
+  "第19章 社債",
+  "第21章 退職給付会計（個別財務諸表）",
+  "第22章 資産除去債務",
+  "第23章 純資産",
+  "第25章 ストック・オプション等",
+  "第26章 会計上の変更及び誤謬の訂正",
+  "第27章 中間財務諸表",
+  "第28章 収益認識",
+  "第29章 連結会計基礎",
+  "第36章 個別キャッシュ・フロー計算書",
+  "第39章 企業結合会計",
+  "第40章 事業分離会計",
+];
+
+// ── テキスト番号マッピング ──
+const CHAPTER_TEXT_NUM = {
+  "第9章 有価証券": "②",
+  "第11章 債権債務": "②",
+  "第12章 貸倒引当金": "②",
+  "第13章 デリバティブ取引・ヘッジ会計": "②",
+  "第14章 リース会計（旧基準）": "③",
+  "第14章 リース会計（新基準）": "③",
+  "第15章 研究開発費・ソフトウェア": "③",
+  "第16章 固定資産の減損会計": "③",
+  "第17章 税効果会計（個別財務諸表）": "③",
+  "第18章 外貨換算会計": "④",
+  "第19章 社債": "④",
+  "第21章 退職給付会計（個別財務諸表）": "④",
+  "第22章 資産除去債務": "④",
+  "第23章 純資産": "⑤",
+  "第25章 ストック・オプション等": "⑤",
+  "第26章 会計上の変更及び誤謬の訂正": "⑤",
+  "第27章 中間財務諸表": "⑤",
+  "第28章 収益認識": "⑤",
+  "第29章 連結会計基礎": "⑥⑦⑧",
+  "第36章 個別キャッシュ・フロー計算書": "⑨",
+  "第39章 企業結合会計": "⑩",
+  "第40章 事業分離会計": "⑩",
+};
+
+// ── MASTER DATA ──
+const ALL_PROBLEMS = [
+ {
+  "id": "1-1",
+  "ch": "第29章 連結会計基礎",
+  "title": "支配獲得日の資本連結",
+  "imp": "A",
+  "defaultRonten": [
+   "連結財務諸表の作成",
+   "識別可能無形資産",
+   "付随費用（支配獲得時）",
+   "負ののれん"
+  ]
+ },
+ {
+  "id": "1-2",
+  "ch": "第29章 連結会計基礎",
+  "title": "支配獲得後の資本連結―開始仕訳",
+  "imp": "A",
+  "defaultRonten": [
+   "連結財務諸表の作成",
+   "株主資本等変動計算書（株主資本の各項目）"
+  ]
+ },
+ {
+  "id": "1-3",
+  "ch": "第29章 連結会計基礎",
+  "title": "評価差額の計上",
+  "imp": "A",
+  "defaultRonten": [
+   "税効果・評価差額",
+   "識別可能無形資産",
+   "のれんの一時償却"
+  ]
+ },
+ {
+  "id": "1-4",
+  "ch": "第29章 連結会計基礎",
+  "title": "剰余金の配当",
+  "imp": "A",
+  "defaultRonten": [
+   "連結財務諸表の作成",
+   "取引高・債権債務の相殺消去（その他）",
+   "株主資本等変動計算書（株主資本の各項目）"
+  ]
+ },
+ {
+  "id": "1-5",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法",
+  "imp": "A",
+  "defaultRonten": [
+   "持分法（基本的処理）",
+   "持分法・負ののれん"
+  ]
+ },
+ {
+  "id": "1-6",
+  "ch": "第29章 連結会計基礎",
+  "title": "取得関連費用（連結）",
+  "imp": "A",
+  "defaultRonten": [
+   "付随費用（支配獲得時）"
+  ]
+ },
+ {
+  "id": "1-7",
+  "ch": "第29章 連結会計基礎",
+  "title": "取得関連費用（持分法）",
+  "imp": "A",
+  "defaultRonten": [
+   "持分法・付随費用"
+  ]
+ },
+ {
+  "id": "1-8",
+  "ch": "第29章 連結会計基礎",
+  "title": "評価差額の実現",
+  "imp": "A",
+  "defaultRonten": [
+   "評価差額の実現",
+   "税効果・評価差額"
+  ]
+ },
+ {
+  "id": "1-9",
+  "ch": "第29章 連結会計基礎",
+  "title": "識別可能無形資産の区分認識",
+  "imp": "A",
+  "defaultRonten": [
+   "識別可能無形資産",
+   "税効果・評価差額"
+  ]
+ },
+ {
+  "id": "2-0",
+  "ch": "第29章 連結会計基礎",
+  "title": "商品売買の基本的な調整（総論）",
+  "imp": "-",
+  "defaultRonten": [
+   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
+  ]
+ },
+ {
+  "id": "2-1",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結会社間の商品売買（ダウンストリーム）",
+  "imp": "A",
+  "defaultRonten": [
+   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
+   "取引高・債権債務の相殺消去（営業取引）",
+   "貸倒引当金の修正（ダウン・ストリーム）",
+   "税効果・未実現利益の消去",
+   "税効果・貸倒引当金の修正"
+  ]
+ },
+ {
+  "id": "2-2",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結会社間の商品売買（アップストリーム）",
+  "imp": "A",
+  "defaultRonten": [
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
+   "取引高・債権債務の相殺消去（営業取引）",
+   "貸倒引当金の修正（アップ・ストリーム）",
+   "税効果・未実現利益の消去",
+   "税効果・貸倒引当金の修正"
+  ]
+ },
+ {
+  "id": "2-3",
+  "ch": "第29章 連結会計基礎",
+  "title": "未達取引",
+  "imp": "B",
+  "defaultRonten": [
+   "未達取引"
+  ]
+ },
+ {
+  "id": "2-4",
+  "ch": "第29章 連結会計基礎",
+  "title": "未実現損失",
+  "imp": "C",
+  "defaultRonten": [
+   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
+  ]
+ },
+ {
+  "id": "2-5",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法適用会社との取引",
+  "imp": "A",
+  "defaultRonten": [
+   "持分法・未実現利益の消去",
+   "持分法（基本的処理）"
+  ]
+ },
+ {
+  "id": "2-6",
+  "ch": "第29章 連結会計基礎",
+  "title": "固定資産の売買（土地）",
+  "imp": "A",
+  "defaultRonten": [
+   "未実現利益の消去・その他（ダウン・ストリーム）",
+   "未実現利益の消去・その他（アップ・ストリーム）",
+   "税効果・未実現利益の消去"
+  ]
+ },
+ {
+  "id": "2-7",
+  "ch": "第29章 連結会計基礎",
+  "title": "固定資産の売買（建物）",
+  "imp": "A",
+  "defaultRonten": [
+   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
+   "未実現利益の消去・償却性資産（アップ・ストリーム）",
+   "税効果・未実現利益の消去"
+  ]
+ },
+ {
+  "id": "2-8",
+  "ch": "第29章 連結会計基礎",
+  "title": "資金取引・利息の相殺",
+  "imp": "A",
+  "defaultRonten": [
+   "取引高・債権債務の相殺消去（その他）",
+   "貸倒引当金の修正（ダウン・ストリーム）"
+  ]
+ },
+ {
+  "id": "2-9",
+  "ch": "第29章 連結会計基礎",
+  "title": "社債（発行時取得）",
+  "imp": "C",
+  "defaultRonten": [
+   "取引高・債権債務の相殺消去（社債取引）"
+  ]
+ },
+ {
+  "id": "2-10",
+  "ch": "第29章 連結会計基礎",
+  "title": "社債（発行後取得・実質的な償還）",
+  "imp": "A",
+  "defaultRonten": [
+   "取引高・債権債務の相殺消去（社債取引）",
+   "税効果・社債償還損益"
+  ]
+ },
+ {
+  "id": "2-11",
+  "ch": "第29章 連結会計基礎",
+  "title": "決算日差異の調整",
+  "imp": "B",
+  "defaultRonten": [
+   "決算日の異なる子会社"
+  ]
+ },
+ {
+  "id": "2-12",
+  "ch": "第29章 連結会計基礎",
+  "title": "子会社間取引",
+  "imp": "B",
+  "defaultRonten": [
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
+   "取引高・債権債務の相殺消去（営業取引）",
+   "貸倒引当金の修正（アップ・ストリーム）"
+  ]
+ },
+ {
+  "id": "2-13",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結に係る税効果の整理",
+  "imp": "A",
+  "defaultRonten": [
+   "税効果・未実現利益の消去",
+   "税効果・貸倒引当金の修正",
+   "税効果・評価差額"
+  ]
+ },
+ {
+  "id": "2-14",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結応用① ソフトウェアの開発",
+  "imp": "B",
+  "defaultRonten": [
+   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
+   "未実現利益の消去・償却性資産（アップ・ストリーム）",
+   "取引高・債権債務の相殺消去（営業取引）"
+  ]
+ },
+ {
+  "id": "2-15",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結応用② 商品の備品への転用",
+  "imp": "B",
+  "defaultRonten": [
+   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
+   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
+   "取引高・債権債務の相殺消去（営業取引）"
+  ]
+ },
+ {
+  "id": "2-16",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結応用③ 使用料・出向者給与等の相殺",
+  "imp": "B",
+  "defaultRonten": [
+   "取引高・債権債務の相殺消去（その他）"
+  ]
+ },
+ {
+  "id": "2-17",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結応用④ 評価差額が絡む土地の売買",
+  "imp": "A",
+  "defaultRonten": [
+   "評価差額の実現",
+   "未実現利益の消去・その他（ダウン・ストリーム）",
+   "税効果・評価差額"
+  ]
+ },
+ {
+  "id": "2-18",
+  "ch": "第29章 連結会計基礎",
+  "title": "成果連結応用⑤ 親子会社間のリース取引",
+  "imp": "B",
+  "defaultRonten": [
+   "取引高・債権債務の相殺消去（その他）",
+   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
+   "未実現利益の消去・その他（ダウン・ストリーム）"
+  ]
+ },
+ {
+  "id": "3-1",
+  "ch": "第29章 連結会計基礎",
+  "title": "段階的に持分法適用会社となる場合",
+  "imp": "A",
+  "defaultRonten": [
+   "持分法・段階取得による関連会社化"
+  ]
+ },
+ {
+  "id": "3-2",
+  "ch": "第29章 連結会計基礎",
+  "title": "段階的に連結子会社となる場合（段階取得に係る差損益）",
+  "imp": "A",
+  "defaultRonten": [
+   "段階取得による子会社化",
+   "付随費用（段階取得による子会社化）",
+   "負ののれん"
+  ]
+ },
+ {
+  "id": "3-3",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法における追加取得",
+  "imp": "B",
+  "defaultRonten": [
+   "持分法・追加取得"
+  ]
+ },
+ {
+  "id": "3-4",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法から連結への移行",
+  "imp": "A",
+  "defaultRonten": [
+   "持分法から連結への移行",
+   "付随費用（持分法から連結への移行）",
+   "段階取得による子会社化"
+  ]
+ },
+ {
+  "id": "3-5",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結子会社の追加取得",
+  "imp": "A",
+  "defaultRonten": [
+   "追加取得",
+   "付随費用（追加取得）",
+   "資本剰余金が負の値となる場合"
+  ]
+ },
+ {
+  "id": "3-6",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結子会社の一部売却",
+  "imp": "A",
+  "defaultRonten": [
+   "一部売却",
+   "付随費用（一部売却）",
+   "資本剰余金が負の値となる場合"
+  ]
+ },
+ {
+  "id": "3-7",
+  "ch": "第29章 連結会計基礎",
+  "title": "一部売却と投資に対する税効果",
+  "imp": "A",
+  "defaultRonten": [
+   "一部売却",
+   "税効果・子会社への投資に係る税効果"
+  ]
+ },
+ {
+  "id": "3-8",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結から持分法への移行",
+  "imp": "A",
+  "defaultRonten": [
+   "連結から持分法への移行",
+   "持分法（基本的処理）"
+  ]
+ },
+ {
+  "id": "3-9",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結除外",
+  "imp": "A",
+  "defaultRonten": [
+   "連結除外",
+   "一部売却"
+  ]
+ },
+ {
+  "id": "3-10",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法の一部売却",
+  "imp": "B",
+  "defaultRonten": [
+   "持分法・一部売却"
+  ]
+ },
+ {
+  "id": "3-11",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分法適用除外",
+  "imp": "B",
+  "defaultRonten": [
+   "持分法・一部売却"
+  ]
+ },
+ {
+  "id": "3-12",
+  "ch": "第29章 連結会計基礎",
+  "title": "資本剰余金の補填",
+  "imp": "C",
+  "defaultRonten": [
+   "資本剰余金が負の値となる場合"
+  ]
+ },
+ {
+  "id": "3-13",
+  "ch": "第29章 連結会計基礎",
+  "title": "連結除外（資本剰余金がある場合）",
+  "imp": "A",
+  "defaultRonten": [
+   "連結除外",
+   "資本剰余金が負の値となる場合"
+  ]
+ },
+ {
+  "id": "3-14",
+  "ch": "第29章 連結会計基礎",
+  "title": "評価差額の実現と一部売却",
+  "imp": "A",
+  "defaultRonten": [
+   "評価差額の実現",
+   "一部売却",
+   "税効果・評価差額"
+  ]
+ },
+ {
+  "id": "3-15",
+  "ch": "第29章 連結会計基礎",
+  "title": "アップストリームと一部売却",
+  "imp": "A",
+  "defaultRonten": [
+   "アップ・ストリームと持分変動",
+   "一部売却",
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
+  ]
+ },
+ {
+  "id": "3-16",
+  "ch": "第29章 連結会計基礎",
+  "title": "一部売却と投資に対する税効果（売却年度の処理）",
+  "imp": "A",
+  "defaultRonten": [
+   "一部売却",
+   "税効果・子会社への投資に係る税効果"
+  ]
+ },
+ {
+  "id": "4-1",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分比率が増加する増資",
+  "imp": "B",
+  "defaultRonten": [
+   "子会社の増資",
+   "追加取得"
+  ]
+ },
+ {
+  "id": "4-2",
+  "ch": "第29章 連結会計基礎",
+  "title": "持分比率が減少する増資",
+  "imp": "A",
+  "defaultRonten": [
+   "子会社の増資",
+   "一部売却"
+  ]
+ },
+ {
+  "id": "4-3",
+  "ch": "第29章 連結会計基礎",
+  "title": "間接所有",
+  "imp": "A",
+  "defaultRonten": [
+   "間接所有の子会社",
+   "連結財務諸表の作成"
+  ]
+ },
+ {
+  "id": "4-4",
+  "ch": "第29章 連結会計基礎",
+  "title": "子会社の欠損",
+  "imp": "A",
+  "defaultRonten": [
+   "子会社の欠損",
+   "連結財務諸表の作成"
+  ]
+ },
+ {
+  "id": "4-5",
+  "ch": "第29章 連結会計基礎",
+  "title": "関連会社の欠損",
+  "imp": "B",
+  "defaultRonten": [
+   "持分法（基本的処理）"
+  ]
+ },
+ {
+  "id": "4-6",
+  "ch": "第29章 連結会計基礎",
+  "title": "在外子会社の財務諸表の換算",
+  "imp": "A",
+  "defaultRonten": [
+   "その他の包括利益（為替換算調整勘定）",
+   "連結財務諸表の作成"
+  ]
+ },
+ {
+  "id": "4-7",
+  "ch": "第29章 連結会計基礎",
+  "title": "在外子会社の資本連結",
+  "imp": "A",
+  "defaultRonten": [
+   "連結財務諸表の作成",
+   "その他の包括利益（為替換算調整勘定）"
+  ]
+ },
+ {
+  "id": "4-8",
+  "ch": "第29章 連結会計基礎",
+  "title": "在外子会社の成果連結",
+  "imp": "A",
+  "defaultRonten": [
+   "在外子会社（未実現利益の消去）"
+  ]
+ },
+ {
+  "id": "4-9",
+  "ch": "第29章 連結会計基礎",
+  "title": "実務対応報告第 18 号（在外子会社の修正）",
+  "imp": "B",
+  "defaultRonten": [
+   "連結財務諸表の作成"
+  ]
+ },
+ {
+  "id": "4-10",
+  "ch": "第29章 連結会計基礎",
+  "title": "間接所有と未実現利益（孫会社）",
+  "imp": "B",
+  "defaultRonten": [
+   "間接所有の子会社",
+   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
+   "未実現利益の消去・棚卸資産（ダウン・ストリーム）"
+  ]
+ },
+ {
+  "id": "4-11",
+  "ch": "第29章 連結会計基礎",
+  "title": "自己株式の取得・処分",
+  "imp": "C",
+  "defaultRonten": [
+   "子会社の自己株式",
+   "子会社が保有する親会社株式"
+  ]
+ },
+ {
+  "id": "4-12",
+  "ch": "第29章 連結会計基礎",
+  "title": "親会社株式",
+  "imp": "C",
+  "defaultRonten": [
+   "子会社が保有する親会社株式",
+   "子会社の自己株式"
+  ]
+ },
+ {
+  "id": "4-13",
+  "ch": "第29章 連結会計基礎",
+  "title": "在外子会社の持分変動（連結除外と為替換算調整勘定）",
+  "imp": "A",
+  "defaultRonten": [
+   "連結除外",
+   "在外子会社（持分変動・一部売却）",
+   "その他の包括利益（為替換算調整勘定）"
+  ]
+ },
+ {
+  "id": "5-1",
+  "ch": "第23章 純資産",
+  "title": "その他の包括利益の基本",
+  "imp": "A",
+  "defaultRonten": [
+   "その他の包括利益の算定",
+   "包括利益計算書の様式（2計算書方式）",
+   "その他の包括利益（その他有価証券評価差額金）",
+   "その他の包括利益（退職給付に係る調整額）"
+  ]
+ },
+ {
+  "id": "5-2",
+  "ch": "第23章 純資産",
+  "title": "連結包括利益計算書の作成",
+  "imp": "A",
+  "defaultRonten": [
+   "包括利益計算書（2計算書方式）",
+   "包括利益計算書（1計算書方式）",
+   "その他の包括利益の算定"
+  ]
+ },
+ {
+  "id": "5-3",
+  "ch": "第23章 純資産",
+  "title": "組替調整額の注記（税効果あり）",
+  "imp": "B",
+  "defaultRonten": [
+   "その他の包括利益の内訳に係る注記（組替調整額）",
+   "その他の包括利益の内訳に係る注記（当期発生額）"
+  ]
+ },
+ {
+  "id": "5-4",
+  "ch": "第23章 純資産",
+  "title": "非支配株主がいる場合の包括利益",
+  "imp": "A",
+  "defaultRonten": [
+   "包括利益計算書（2計算書方式）",
+   "その他の包括利益（その他有価証券評価差額金）",
+   "その他の包括利益（為替換算調整勘定）"
+  ]
+ },
+ {
+  "id": "5-5",
+  "ch": "第23章 純資産",
+  "title": "その他の包括利益と資本連結",
+  "imp": "A",
+  "defaultRonten": [
+   "追加取得（その他の包括利益累計額あり）",
+   "一部売却（その他の包括利益累計額あり）",
+   "段階取得による子会社化（その他の包括利益累計額あり）",
+   "持分法から連結への移行（その他の包括利益累計額あり）"
+  ]
+ },
+ {
+  "id": "5-6",
+  "ch": "第23章 純資産",
+  "title": "在外子会社と為替換算調整勘定",
+  "imp": "A",
+  "defaultRonten": [
+   "その他の包括利益（為替換算調整勘定）"
+  ]
+ },
+ {
+  "id": "5-7",
+  "ch": "第23章 純資産",
+  "title": "持分法適用会社のその他の包括利益",
+  "imp": "A",
+  "defaultRonten": [
+   "その他の包括利益（持分法適用会社に対する持分相当額）",
+   "持分法・その他の包括利益累計額（追加取得）",
+   "持分法・その他の包括利益累計額（一部売却）"
+  ]
+ },
+ {
+  "id": "5-8",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付の個別① 基本的な処理",
+  "imp": "A",
+  "defaultRonten": [
+   "退職給付費用の算定",
+   "退職給付債務の見積り",
+   "退職給付見込額の配分方法（期間定額基準）"
+  ]
+ },
+ {
+  "id": "5-9",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付の個別② 数理計算上の差異",
+  "imp": "A",
+  "defaultRonten": [
+   "数理計算上の差異",
+   "退職給付費用の算定"
+  ]
+ },
+ {
+  "id": "5-10",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付の個別③ 過去勤務費用",
+  "imp": "A",
+  "defaultRonten": [
+   "過去勤務費用",
+   "退職給付費用の算定"
+  ]
+ },
+ {
+  "id": "5-11",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付の個別④ 従業員拠出と増減表",
+  "imp": "A",
+  "defaultRonten": [
+   "従業員拠出がある企業年金制度",
+   "退職給付債務の増減"
+  ]
+ },
+ {
+  "id": "5-12",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付債務の計算",
+  "imp": "B",
+  "defaultRonten": [
+   "退職給付債務の見積り",
+   "退職給付見込額の配分方法（期間定額基準）",
+   "退職給付見込額の配分方法（給付算定式基準）"
+  ]
+ },
+ {
+  "id": "5-13",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "連結上の退職給付① 未認識項目のオンバランス",
+  "imp": "A",
+  "defaultRonten": [
+   "退職給付費用の算定",
+   "数理計算上の差異",
+   "退職給付債務の増減"
+  ]
+ },
+ {
+  "id": "5-14",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "連結上の退職給付② 過去勤務費用と調整額",
+  "imp": "A",
+  "defaultRonten": [
+   "過去勤務費用",
+   "数理計算上の差異",
+   "退職給付債務の増減"
+  ]
+ },
+ {
+  "id": "5-15",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "連結退職給付の総合 子会社の退職給付制度",
+  "imp": "A",
+  "defaultRonten": [
+   "退職給付費用の算定",
+   "退職給付債務の増減",
+   "数理計算上の差異",
+   "過去勤務費用"
+  ]
+ },
+ {
+  "id": "5-16",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "退職給付のＩＦＲＳ差異",
+  "imp": "B",
+  "defaultRonten": [
+   "退職給付費用の算定"
+  ]
+ },
+ {
+  "id": "5-17",
+  "ch": "第21章 退職給付会計（個別財務諸表）",
+  "title": "前払年金費用と退職給付信託",
+  "imp": "B",
+  "defaultRonten": [
+   "前払年金費用の計上",
+   "退職給付信託",
+   "年金資産の返還"
+  ]
+ },
+ {
+  "id": "6-1",
+  "ch": "第39章 企業結合会計",
+  "title": "取得の基本 吸収合併とパーチェス法",
+  "imp": "A",
+  "defaultRonten": [
+   "合併（通常の取得）",
+   "取得原価の算定（段階取得以外）",
+   "取得企業の決定"
+  ]
+ },
+ {
+  "id": "6-2",
+  "ch": "第39章 企業結合会計",
+  "title": "交付株式数と抱合せ株式（段階取得）",
+  "imp": "A",
+  "defaultRonten": [
+   "取得原価の算定（段階取得）",
+   "合併比率等の算定"
+  ]
+ },
+ {
+  "id": "6-3",
+  "ch": "第39章 企業結合会計",
+  "title": "取得関連費用・負ののれん・条件付取得対価",
+  "imp": "A",
+  "defaultRonten": [
+   "取得関連費用の取扱い",
+   "企業結合に係る特定勘定",
+   "取得原価の算定（段階取得以外）"
+  ]
+ },
+ {
+  "id": "6-4",
+  "ch": "第39章 企業結合会計",
+  "title": "取得原価の配分",
+  "imp": "B",
+  "defaultRonten": [
+   "識別可能無形資産",
+   "取得原価の算定（段階取得以外）"
+  ]
+ },
+ {
+  "id": "6-5",
+  "ch": "第39章 企業結合会計",
+  "title": "自己株式を処分した場合の吸収合併",
+  "imp": "A",
+  "defaultRonten": [
+   "合併（通常の取得）",
+   "取得原価の算定（段階取得以外）"
+  ]
+ },
+ {
+  "id": "6-6",
+  "ch": "第39章 企業結合会計",
+  "title": "株式交換",
+  "imp": "A",
+  "defaultRonten": [
+   "株式交換（通常の取得）",
+   "合併比率等の算定"
+  ]
+ },
+ {
+  "id": "6-7",
+  "ch": "第39章 企業結合会計",
+  "title": "株式移転",
+  "imp": "B",
+  "defaultRonten": [
+   "株式移転"
+  ]
+ },
+ {
+  "id": "6-8",
+  "ch": "第39章 企業結合会計",
+  "title": "共通支配下の取引① 子会社の吸収合併",
+  "imp": "A",
+  "defaultRonten": [
+   "共通支配下・親会社による子会社の合併",
+   "共通支配下・親会社と子会社による株式移転"
+  ]
+ },
+ {
+  "id": "6-9",
+  "ch": "第39章 企業結合会計",
+  "title": "共通支配下の取引② 株式交換による完全子会社化",
+  "imp": "B",
+  "defaultRonten": [
+   "共通支配下・親会社と子会社による株式交換"
+  ]
+ },
+ {
+  "id": "6-10",
+  "ch": "第39章 企業結合会計",
+  "title": "子会社同士の合併",
+  "imp": "C",
+  "defaultRonten": [
+   "共通支配下・子会社同士の合併（対価が株式のみ）",
+   "共通支配下・子会社同士の合併（対価が現金等の財産のみ）",
+   "共同支配企業の形成・完全子会社同士の合併"
+  ]
+ },
+ {
+  "id": "6-11",
+  "ch": "第39章 企業結合会計",
+  "title": "逆取得（参考）",
+  "imp": "C",
+  "defaultRonten": [
+   "合併（逆取得）",
+   "株式交換（逆取得）"
+  ]
+ },
+ {
+  "id": "7-1",
+  "ch": "第40章 事業分離会計",
+  "title": "事業分離の基本 対価現金",
+  "imp": "A",
+  "defaultRonten": [
+   "事業分離（受取対価が現金等・分離先が子会社・関連会社以外）",
+   "事業分離（受取対価が現金等・分離先が子会社）"
+  ]
+ },
+ {
+  "id": "7-2",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が子会社となる場合① 新規支配",
+  "imp": "A",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
+  ]
+ },
+ {
+  "id": "7-3",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が子会社となる場合② 既存子会社への分離",
+  "imp": "A",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が子会社）"
+  ]
+ },
+ {
+  "id": "7-4",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が子会社となる場合③ 持分法適用会社が子会社となる場合",
+  "imp": "A",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得）"
+  ]
+ },
+ {
+  "id": "7-5",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が子会社となる場合④ その他有価証券が子会社となる場合",
+  "imp": "A",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
+  ]
+ },
+ {
+  "id": "7-6",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が関連会社となる場合",
+  "imp": "B",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が新たに関連会社）"
+  ]
+ },
+ {
+  "id": "7-7",
+  "ch": "第40章 事業分離会計",
+  "title": "受取対価が現金と株式の混合の場合",
+  "imp": "B",
+  "defaultRonten": [
+   "事業分離（受取対価が現金等の財産と株式・分離先が子会社）"
+  ]
+ },
+ {
+  "id": "7-8",
+  "ch": "第40章 事業分離会計",
+  "title": "分離先が子会社・関連会社以外となる場合",
+  "imp": "C",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が子会社・関連会社以外）"
+  ]
+ },
+ {
+  "id": "7-9",
+  "ch": "第40章 事業分離会計",
+  "title": "その他有価証券評価差額金がある場合",
+  "imp": "B",
+  "defaultRonten": [
+   "事業分離（受取対価が株式のみ・分離先が子会社）",
+   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
+  ]
+ },
+ {
+  "id": "7-10",
+  "ch": "第40章 事業分離会計",
+  "title": "共同支配企業の形成",
+  "imp": "A",
+  "defaultRonten": [
+   "共同新設分割（分離先が共同支配企業になるケース）",
+   "結合当事企業の株主の会計処理",
+   "共同新設分割（分離先が子会社になるケース）"
+  ]
+ },
+ {
+  "id": "8-1",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "キャッシュ・フロー計算書の基礎",
+  "imp": "A",
+  "defaultRonten": [
+   "資金の範囲"
+  ]
+ },
+ {
+  "id": "8-2",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "営業活動によるキャッシュ・フロー（直接法）",
+  "imp": "A",
+  "defaultRonten": [
+   "営業活動によるキャッシュ・フロー・直接法",
+   "営業収入",
+   "仕入支出",
+   "人件費支出",
+   "その他の営業支出"
+  ]
+ },
+ {
+  "id": "8-3",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "営業活動によるキャッシュ・フロー（間接法）",
+  "imp": "A",
+  "defaultRonten": [
+   "営業活動によるキャッシュ・フロー・間接法",
+   "利息及び配当金の表示区分（損益計算の観点）"
+  ]
+ },
+ {
+  "id": "8-4",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "投資活動によるキャッシュ・フロー",
+  "imp": "B",
+  "defaultRonten": [
+   "投資活動によるキャッシュ・フロー"
+  ]
+ },
+ {
+  "id": "8-5",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "財務活動によるキャッシュ・フロー",
+  "imp": "B",
+  "defaultRonten": [
+   "財務活動によるキャッシュ・フロー"
+  ]
+ },
+ {
+  "id": "8-6",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "個別キャッシュ・フロー計算書の総合",
+  "imp": "B",
+  "defaultRonten": [
+   "営業活動によるキャッシュ・フロー・間接法",
+   "投資活動によるキャッシュ・フロー",
+   "財務活動によるキャッシュ・フロー",
+   "利息及び配当金の表示区分（活動区分の観点）"
+  ]
+ },
+ {
+  "id": "8-7",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "連結キャッシュ・フロー計算書①（原則法・直接法）",
+  "imp": "B",
+  "defaultRonten": [
+   "連結CF計算書・原則法（直接法）"
+  ]
+ },
+ {
+  "id": "8-8",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "連結キャッシュ・フロー計算書②（原則法・間接法）",
+  "imp": "B",
+  "defaultRonten": [
+   "連結CF計算書・原則法（間接法）"
+  ]
+ },
+ {
+  "id": "8-9",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "連結キャッシュ・フロー計算書③（簡便法）",
+  "imp": "B",
+  "defaultRonten": [
+   "連結CF計算書・簡便法（間接法）",
+   "連結CF計算書・原則法（間接法）"
+  ]
+ },
+ {
+  "id": "8-10",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "子会社株式の取得・売却に伴うキャッシュ・フロー",
+  "imp": "B",
+  "defaultRonten": [
+   "投資活動によるキャッシュ・フロー",
+   "連結CF計算書・原則法（間接法）",
+   "連結CF計算書・簡便法（間接法）"
+  ]
+ },
+ {
+  "id": "8-11",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "在外子会社がある場合の連結キャッシュ・フロー計算書①（直接法）",
+  "imp": "B",
+  "defaultRonten": [
+   "在外子会社を含む連結CF計算書・原則法（直接法）",
+   "在外子会社の外貨表示キャッシュ・フローの換算"
+  ]
+ },
+ {
+  "id": "8-12",
+  "ch": "第36章 個別キャッシュ・フロー計算書",
+  "title": "在外子会社がある場合の連結キャッシュ・フロー計算書②（間接法）",
+  "imp": "B",
+  "defaultRonten": [
+   "在外子会社を含む連結CF計算書・原則法（間接法）",
+   "現金及び現金同等物に係る換算差額"
+  ]
+ },
+ {
+  "id": "9-1",
+  "ch": "第17章 税効果会計（個別財務諸表）",
+  "title": "一時差異の集計と法人税等調整額",
+  "imp": "B",
+  "defaultRonten": [
+   "将来減算一時差異",
+   "将来加算一時差異",
+   "繰延税金資産及び繰延税金負債の計上（評価・換算差額等以外）",
+   "貸借対照表の表示"
+  ]
+ },
+ {
+  "id": "9-2",
+  "ch": "第17章 税効果会計（個別財務諸表）",
+  "title": "積立金方式・資産除去債務と永久差異",
+  "imp": "B",
+  "defaultRonten": [
+   "将来減算一時差異",
+   "繰延税金資産及び繰延税金負債の計上（評価・換算差額等）",
+   "繰越欠損金"
+  ]
+ },
+ {
+  "id": "9-3",
+  "ch": "第17章 税効果会計（個別財務諸表）",
+  "title": "税率の変更",
+  "imp": "B",
+  "defaultRonten": [
+   "税率の変更",
+   "法定実効税率"
+  ]
+ },
+ {
+  "id": "9-4",
+  "ch": "第17章 税効果会計（個別財務諸表）",
+  "title": "繰延税金資産の回収可能性",
+  "imp": "C",
+  "defaultRonten": [
+   "繰延税金資産の回収可能性（スケジューリング）",
+   "繰延税金資産の回収可能性（繰越欠損金等）",
+   "繰延税金資産の回収可能性（簡便的な計算）"
+  ]
+ },
+ {
+  "id": "9-5",
+  "ch": "第9章 有価証券",
+  "title": "有価証券①（保有目的区分の変更・株式併合・新株予約権の行使）",
+  "imp": "B",
+  "defaultRonten": [
+   "有価証券の保有目的区分の変更",
+   "株式分割・株式併合",
+   "その他有価証券（全部純資産直入法）"
+  ]
+ },
+ {
+  "id": "9-6",
+  "ch": "第9章 有価証券",
+  "title": "有価証券②（市場価格のない株式等・配当金・親会社株式・約定日基準）",
+  "imp": "B",
+  "defaultRonten": [
+   "市場価格のない株式等",
+   "親会社株式",
+   "有価証券の取得・売却",
+   "有価証券の減損処理（市場価格のない株式等）"
+  ]
+ },
+ {
+  "id": "9-7",
+  "ch": "第13章 デリバティブ取引・ヘッジ会計",
+  "title": "デリバティブ取引（先物取引・オプション取引）",
+  "imp": "A",
+  "defaultRonten": [
+   "先物取引・先渡取引",
+   "オプション取引",
+   "スワップ取引"
+  ]
+ },
+ {
+  "id": "9-8",
+  "ch": "第13章 デリバティブ取引・ヘッジ会計",
+  "title": "ヘッジ会計（繰延ヘッジ・時価ヘッジ）",
+  "imp": "C",
+  "defaultRonten": [
+   "ヘッジ会計（繰延ヘッジ）",
+   "ヘッジ会計（時価ヘッジ）",
+   "ヘッジ会計の中止",
+   "金利スワップの特例処理"
+  ]
+ },
+ {
+  "id": "9-9",
+  "ch": "第18章 外貨換算会計",
+  "title": "為替予約（振当処理・独立処理）",
+  "imp": "B",
+  "defaultRonten": [
+   "為替予約の振当処理（非資金取引・取引発生時以前）",
+   "為替予約の振当処理（資金取引・取引発生時以前）",
+   "振当処理の適用範囲",
+   "決済時の処理",
+   "換算差額・決済差額の表示"
+  ]
+ },
+ {
+  "id": "9-10",
+  "ch": "第9章 有価証券",
+  "title": "外貨建有価証券",
+  "imp": "B",
+  "defaultRonten": [
+   "外貨建有価証券の評価（その他有価証券・債券）",
+   "外貨建有価証券の評価（その他有価証券・債券以外）",
+   "外貨建有価証券の評価（市場価格のない株式等）",
+   "外貨建有価証券の評価（貸借対照表の表示区分）",
+   "外貨建有価証券の減損処理（市場価格のない株式等）"
+  ]
+ },
+ {
+  "id": "10-1",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "新リース会計の総論（識別・リース期間・処理の型）",
+  "imp": "-",
+  "defaultRonten": [
+   "リースを構成する部分とリースを構成しない部分の区分",
+   "リース期間",
+   "使用権資産・リース負債計上額の算定"
+  ]
+ },
+ {
+  "id": "10-2",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "借手の基本処理① リース料後払い",
+  "imp": "A",
+  "defaultRonten": [
+   "使用権資産・リース負債計上額の算定",
+   "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）",
+   "貸借対照表の表示（借手）"
+  ]
+ },
+ {
+  "id": "10-3",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "借手の基本処理② リース料前払い",
+  "imp": "A",
+  "defaultRonten": [
+   "使用権資産・リース負債計上額の算定",
+   "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）"
+  ]
+ },
+ {
+  "id": "10-4",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "借手の基本処理③ 購入オプション",
+  "imp": "A",
+  "defaultRonten": [
+   "購入オプション",
+   "使用権資産の減価償却（所有権が借手に移転すると認められるリース）"
+  ]
+ },
+ {
+  "id": "10-5",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "残価保証",
+  "imp": "A",
+  "defaultRonten": [
+   "残価保証",
+   "使用権資産・リース負債計上額の算定"
+  ]
+ },
+ {
+  "id": "10-6",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "リースを構成しない部分（対価の配分）",
+  "imp": "A",
+  "defaultRonten": [
+   "リースを構成する部分とリースを構成しない部分の区分"
+  ]
+ },
+ {
+  "id": "10-7",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "期中開始・半年払いのリース",
+  "imp": "B",
+  "defaultRonten": [
+   "使用権資産・リース負債計上額の算定"
+  ]
+ },
+ {
+  "id": "10-8",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "短期リース・少額リース",
+  "imp": "A",
+  "defaultRonten": [
+   "使用権資産・リース負債計上額の算定",
+   "リース期間"
+  ]
+ },
+ {
+  "id": "10-9",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "リースの契約条件の変更",
+  "imp": "A",
+  "defaultRonten": [
+   "リースの契約条件の変更（独立したリースとして会計処理を行うケース）",
+   "リースの契約条件の変更（リース負債の計上額の見直しを行うケース）"
+  ]
+ },
+ {
+  "id": "10-10",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "リース負債の見直し（変動リース料）",
+  "imp": "B",
+  "defaultRonten": [
+   "変動リース料",
+   "リースの契約条件を伴わないリース負債の見直し"
+  ]
+ },
+ {
+  "id": "10-11",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "貸手の処理① ファイナンス・リース",
+  "imp": "A",
+  "defaultRonten": [
+   "所有権移転ファイナンス・リース（製造または販売を事業とする貸手）",
+   "所有権移転外ファイナンス・リース（製造または販売を事業とする貸手）",
+   "貸借対照表の表示（貸手）"
+  ]
+ },
+ {
+  "id": "10-12",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "貸手の処理② 判定とオペレーティング・リース",
+  "imp": "B",
+  "defaultRonten": [
+   "貸手のリースの分類",
+   "所有権移転外ファイナンス・リース（事業の一環以外で行うリース）",
+   "所有権移転外ファイナンス・リース（残価保証）"
+  ]
+ },
+ {
+  "id": "10-13",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "セール・アンド・リースバック",
+  "imp": "B",
+  "defaultRonten": [
+   "セール・アンド・リースバック取引"
+  ]
+ },
+ {
+  "id": "10-14",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "サブリース",
+  "imp": "B",
+  "defaultRonten": [
+   "サブリース取引"
+  ]
+ },
+ {
+  "id": "10-15",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "転リース取引",
+  "imp": "B",
+  "defaultRonten": [
+   "転リース取引"
+  ]
+ },
+ {
+  "id": "10-16",
+  "ch": "第14章 リース会計（新基準）",
+  "title": "建設協力金",
+  "imp": "C",
+  "defaultRonten": [
+   "建設協力金"
+  ]
+ },
+ {
+  "id": "11-1",
+  "ch": "第15章 研究開発費・ソフトウェア",
+  "title": "研究開発費",
+  "imp": "A",
+  "defaultRonten": [
+   "研究開発費の会計処理",
+   "特定の研究開発目的資産"
+  ]
+ },
+ {
+  "id": "11-2",
+  "ch": "第15章 研究開発費・ソフトウェア",
+  "title": "市場販売目的のソフトウェア",
+  "imp": "A",
+  "defaultRonten": [
+   "市場販売目的のソフトウェア（資産計上額の算定）",
+   "市場販売目的のソフトウェア（減価償却）"
+  ]
+ },
+ {
+  "id": "11-3",
+  "ch": "第15章 研究開発費・ソフトウェア",
+  "title": "自社利用のソフトウェア",
+  "imp": "B",
+  "defaultRonten": [
+   "自社利用のソフトウェア（導入費用）",
+   "自社利用のソフトウェア（減価償却）"
+  ]
+ },
+ {
+  "id": "11-4",
+  "ch": "第22章 資産除去債務",
+  "title": "資産除去債務①（基本的な会計処理）",
+  "imp": "B",
+  "defaultRonten": [
+   "資産除去債務の基本的な会計処理",
+   "割引前将来キャッシュ・フローの見積り",
+   "割引率の選択"
+  ]
+ },
+ {
+  "id": "11-5",
+  "ch": "第22章 資産除去債務",
+  "title": "資産除去債務②（見積りの変更）",
+  "imp": "B",
+  "defaultRonten": [
+   "割引前将来キャッシュ・フローが増加する場合",
+   "割引前将来キャッシュ・フローが減少する場合"
+  ]
+ },
+ {
+  "id": "11-6",
+  "ch": "第22章 資産除去債務",
+  "title": "資産除去債務③（複数の有形固定資産から構成される場合）",
+  "imp": "B",
+  "defaultRonten": [
+   "資産除去債務が複数の有形固定資産から構成される場合"
+  ]
+ },
+ {
+  "id": "11-7",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "減損損失の認識と測定（基本）",
+  "imp": "A",
+  "defaultRonten": [
+   "減損会計の手続一巡",
+   "減損損失の配分",
+   "将来キャッシュ・フローの見積り方法"
+  ]
+ },
+ {
+  "id": "11-8",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "割引前将来キャッシュ・フローの見積り",
+  "imp": "A",
+  "defaultRonten": [
+   "将来キャッシュ・フローの見積り方法",
+   "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数≦20年）",
+   "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数＞20年）"
+  ]
+ },
+ {
+  "id": "11-9",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "資産除去債務がある場合の将来キャッシュ・フロー",
+  "imp": "B",
+  "defaultRonten": [
+   "固定資産の減損会計における将来キャッシュ・フローの見積りと資産除去債務"
+  ]
+ },
+ {
+  "id": "11-10",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "使用価値の算定と割引率",
+  "imp": "B",
+  "defaultRonten": [
+   "使用価値の算定",
+   "将来キャッシュ・フローの見積り方法"
+  ]
+ },
+ {
+  "id": "11-11",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "共用資産① より大きな単位で行う方法",
+  "imp": "A",
+  "defaultRonten": [
+   "共用資産の減損処理（通常のケース）",
+   "共用資産の減損処理（帳簿価額と正味売却価額の差額を超過するケース）"
+  ]
+ },
+ {
+  "id": "11-12",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "共用資産② 共用資産の帳簿価額を配分する方法",
+  "imp": "A",
+  "defaultRonten": [
+   "共用資産の帳簿価額を各資産または資産グループに配分する方法"
+  ]
+ },
+ {
+  "id": "11-13",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "のれん① より大きな単位で行う方法",
+  "imp": "A",
+  "defaultRonten": [
+   "のれんの減損処理（通常のケース）",
+   "のれんの減損処理（のれんの帳簿価額を超過するケース）"
+  ]
+ },
+ {
+  "id": "11-14",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "のれん② のれんの帳簿価額を配分する方法",
+  "imp": "A",
+  "defaultRonten": [
+   "のれんの帳簿価額を各資産または資産グループに配分する方法",
+   "のれんの帳簿価額の分割"
+  ]
+ },
+ {
+  "id": "11-15",
+  "ch": "第16章 固定資産の減損会計",
+  "title": "建設仮勘定・土地再評価差額金（参考）",
+  "imp": "C",
+  "defaultRonten": [
+   "減損会計の手続一巡"
+  ]
+ },
+ {
+  "id": "12-1",
+  "ch": "第23章 純資産",
+  "title": "株主資本等変動計算書（純資産の総合）",
+  "imp": "A",
+  "defaultRonten": [
+   "株主資本の各項目",
+   "株主資本以外の各項目（原則・当期変動額を純額で表示）",
+   "株主資本の計数の変動",
+   "自己株式の会計処理",
+   "評価・換算差額等の会計処理"
+  ]
+ },
+ {
+  "id": "12-2",
+  "ch": "第23章 純資産",
+  "title": "新株予約権・自己新株予約権と社債",
+  "imp": "B",
+  "defaultRonten": [
+   "新株予約権の会計処理（発行者側）",
+   "自己新株予約権の会計処理",
+   "転換社債型新株予約権付社債",
+   "その他の新株予約権付社債"
+  ]
+ },
+ {
+  "id": "12-3",
+  "ch": "第25章 ストック・オプション等",
+  "title": "ストック・オプション①（単価・勤務期間の条件変更）",
+  "imp": "B",
+  "defaultRonten": [
+   "公正な評価単価を変動させる条件変更",
+   "費用の合理的な計上期間を変動させる条件変更",
+   "各会計期間における費用計上額の算定"
+  ]
+ },
+ {
+  "id": "12-4",
+  "ch": "第25章 ストック・オプション等",
+  "title": "ストック・オプション②（権利確定条件の見直し）",
+  "imp": "B",
+  "defaultRonten": [
+   "ストック・オプション数を変動させる条件変更",
+   "各会計期間における費用計上額の算定"
+  ]
+ },
+ {
+  "id": "12-5",
+  "ch": "第25章 ストック・オプション等",
+  "title": "ストック・オプション③（権利行使）",
+  "imp": "B",
+  "defaultRonten": [
+   "権利行使された場合",
+   "権利不行使による失効が生じた場合"
+  ]
+ },
+ {
+  "id": "12-6",
+  "ch": "第25章 ストック・オプション等",
+  "title": "ストック・オプション④（段階的な権利確定）",
+  "imp": "B",
+  "defaultRonten": [
+   "段階的に権利行使が可能となるストック・オプション"
+  ]
+ },
+ {
+  "id": "12-7",
+  "ch": "第25章 ストック・オプション等",
+  "title": "取締役の報酬等として株式を無償交付する取引",
+  "imp": "B",
+  "defaultRonten": [
+   "取締役の報酬等として株式を無償交付する取引（事前交付型・新株の発行）",
+   "取締役の報酬等として株式を無償交付する取引（事後交付型・新株の発行）",
+   "取締役の報酬等として株式を無償交付する取引（事前交付型・自己株式の処分）",
+   "取締役の報酬等として株式を無償交付する取引（事後交付型・自己株式の処分）"
+  ]
+ },
+ {
+  "id": "12-8",
+  "ch": "第26章 会計上の変更及び誤謬の訂正",
+  "title": "会計方針の変更（遡及適用と比較情報）",
+  "imp": "B",
+  "defaultRonten": [
+   "会計方針の変更（会計処理）",
+   "会計方針の変更（比較情報）",
+   "表示方法の変更"
+  ]
+ },
+ {
+  "id": "12-9",
+  "ch": "第26章 会計上の変更及び誤謬の訂正",
+  "title": "会計上の見積りの変更・過去の誤謬の訂正",
+  "imp": "B",
+  "defaultRonten": [
+   "会計上の見積りの変更（将来の期間にも影響する場合）",
+   "過去の誤謬の訂正（会計処理）",
+   "過去の誤謬の訂正（比較情報）",
+   "会計上の見積りの変更（変更期間のみに影響する場合）"
+  ]
+ },
+ {
+  "id": "12-10",
+  "ch": "第27章 中間財務諸表",
+  "title": "半期財務諸表①（原価差異の繰延）",
+  "imp": "B",
+  "defaultRonten": [
+   "原価差異の繰延"
+  ]
+ },
+ {
+  "id": "12-11",
+  "ch": "第27章 中間財務諸表",
+  "title": "半期財務諸表②（税金費用の計算）",
+  "imp": "B",
+  "defaultRonten": [
+   "税金費用の計算"
+  ]
+ },
+ {
+  "id": "13-1",
+  "ch": "第28章 収益認識",
+  "title": "基本原則と5つのステップ",
+  "imp": "A",
+  "defaultRonten": [
+   "一定の期間にわたり充足される履行義務",
+   "一時点で充足される履行義務",
+   "契約資産・契約負債及び顧客との契約から生じた債権"
+  ]
+ },
+ {
+  "id": "13-2",
+  "ch": "第28章 収益認識",
+  "title": "対価が契約書の価格と異なる場合",
+  "imp": "B",
+  "defaultRonten": [
+   "変動対価",
+   "第三者のために回収する額",
+   "顧客に支払われる対価"
+  ]
+ },
+ {
+  "id": "13-3",
+  "ch": "第28章 収益認識",
+  "title": "契約変更",
+  "imp": "A",
+  "defaultRonten": [
+   "契約変更"
+  ]
+ },
+ {
+  "id": "13-4",
+  "ch": "第28章 収益認識",
+  "title": "取引価格の算定① 消費税等・他社ポイントの付与",
+  "imp": "A",
+  "defaultRonten": [
+   "第三者のために回収する額",
+   "追加の財またはサービスを取得するオプションの付与",
+   "変動対価"
+  ]
+ },
+ {
+  "id": "13-5",
+  "ch": "第28章 収益認識",
+  "title": "取引価格の算定② 返品権付きの販売",
+  "imp": "A",
+  "defaultRonten": [
+   "返品権付きの販売"
+  ]
+ },
+ {
+  "id": "13-6",
+  "ch": "第28章 収益認識",
+  "title": "取引価格の算定③ 変動対価の見積りと事後的な変動",
+  "imp": "B",
+  "defaultRonten": [
+   "変動対価",
+   "変動対価の配分",
+   "返品権付きの販売"
+  ]
+ },
+ {
+  "id": "13-7",
+  "ch": "第28章 収益認識",
+  "title": "取引価格の算定④ 重要な金融要素・顧客に支払われる対価",
+  "imp": "B",
+  "defaultRonten": [
+   "契約における重要な金融要素",
+   "顧客に支払われる対価"
+  ]
+ },
+ {
+  "id": "13-8",
+  "ch": "第28章 収益認識",
+  "title": "取引価格の配分 値引きの配分",
+  "imp": "A",
+  "defaultRonten": [
+   "値引きの配分"
+  ]
+ },
+ {
+  "id": "13-9",
+  "ch": "第28章 収益認識",
+  "title": "履行義務の充足に係る進捗度の見積り",
+  "imp": "B",
+  "defaultRonten": [
+   "一定の期間にわたり充足される履行義務",
+   "一時点で充足される履行義務"
+  ]
+ },
+ {
+  "id": "13-10",
+  "ch": "第28章 収益認識",
+  "title": "契約資産と顧客との契約から生じた債権",
+  "imp": "A",
+  "defaultRonten": [
+   "契約資産・契約負債及び顧客との契約から生じた債権"
+  ]
+ },
+ {
+  "id": "13-11",
+  "ch": "第28章 収益認識",
+  "title": "財又はサービスに対する保証",
+  "imp": "A",
+  "defaultRonten": [
+   "財またはサービスに対する保証"
+  ]
+ },
+ {
+  "id": "13-12",
+  "ch": "第28章 収益認識",
+  "title": "本人と代理人の区分・消化仕入契約",
+  "imp": "A",
+  "defaultRonten": [
+   "本人と代理人の区分"
+  ]
+ },
+ {
+  "id": "13-13",
+  "ch": "第28章 収益認識",
+  "title": "追加の財又はサービスを取得するオプション",
+  "imp": "A",
+  "defaultRonten": [
+   "追加の財またはサービスを取得するオプションの付与",
+   "顧客により行使されない権利（非行使部分）"
+  ]
+ },
+ {
+  "id": "13-14",
+  "ch": "第28章 収益認識",
+  "title": "工事契約 工事損失・原価回収基準",
+  "imp": "B",
+  "defaultRonten": [
+   "工事損失引当金",
+   "一定の期間にわたり充足される履行義務",
+   "契約資産・契約負債及び顧客との契約から生じた債権"
+  ]
+ },
+ {
+  "id": "13-15",
+  "ch": "第28章 収益認識",
+  "title": "買戻契約（参考）",
+  "imp": "C",
+  "defaultRonten": [
+   "買戻契約"
+  ]
+ }
+];
+
+const STORE_KEY = 'zaimu-keisan-offline-v1';
+const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
+
+let state = { problems: ALL_PROBLEMS.map(p=>p.id), ronten: {}, history: {} };
+
+function load() {
+  try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
+  syncNewProblems();
+}
+function syncNewProblems() {
+  if (!state.problems) state.problems = [];
+  const existing = new Set(state.problems);
+  ALL_PROBLEMS.forEach((prob, idx) => {
+    if (existing.has(prob.id)) return;
+    let insertAt = state.problems.length;
+    for (let i = idx - 1; i >= 0; i--) {
+      const pos = state.problems.indexOf(ALL_PROBLEMS[i].id);
+      if (pos !== -1) { insertAt = pos + 1; break; }
+    }
+    state.problems.splice(insertAt, 0, prob.id);
+    existing.add(prob.id);
+  });
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function getAllProblems() {
+  return [...ALL_PROBLEMS, ...(state.customProblems || [])];
+}
+function getProbById(id) {
+  return getAllProblems().find(p => p.id === id);
+}
+function getRonten(probId) {
+  const prob = getProbById(probId);
+  const pool = CHAPTER_RONTEN_POOL[prob?.ch] || [];
+  const list = state.ronten[probId] || prob?.defaultRonten || [];
+  return [...list].sort((a, b) => {
+    const ai = pool.indexOf(a);
+    const bi = pool.indexOf(b);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+}
+function getHistory(probId) { return state.history[probId] || []; }
+function getLatest(probId) {
+  const h = getHistory(probId);
+  return h.length > 0 ? h[h.length-1] : null;
+}
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const p = dateStr.split('-');
+  if (p.length < 3) return dateStr;
+  return `${parseInt(p[1])}/${parseInt(p[2])}`;
+}
+// ランク付け用重み（重要度・評価）
+const IMP_RANK  = { 'A': 3, 'B': 2, 'C': 1 };
+const EVAL_RANK = { 'xx': 5, 'x': 4, 'n': 3, 'o': 2, 'oo': 1 };
+
+function buildTodayList(todayMins) {
+  const candidates = getAllProblems()
+    .filter(prob => {
+      if (prob.ch && prob.ch.includes('第29章')) return false;
+      const latest = getLatest(prob.id);
+      return latest && latest.eval && latest.date;
+    })
+    .map(prob => {
+      const latest = getLatest(prob.id);
+      const elapsedDays = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
+      const probTime = parseInt(latest.time) || 10;
+      return { prob, latest, elapsedDays, probTime };
+    })
+    .sort((a, b) => {
+      const impDiff = (IMP_RANK[b.prob.imp] || 1) - (IMP_RANK[a.prob.imp] || 1);
+      if (impDiff !== 0) return impDiff;
+      const evalDiff = (EVAL_RANK[b.latest.eval] || 3) - (EVAL_RANK[a.latest.eval] || 3);
+      if (evalDiff !== 0) return evalDiff;
+      return b.elapsedDays - a.elapsedDays;
+    });
+
+  let cumTime = 0;
+  const selected = [];
+  for (const item of candidates) {
+    selected.push(item);
+    cumTime += item.probTime;
+    if (cumTime >= todayMins) break;
+  }
+  return { selected, cumTime };
+}
+
+
+// ── 章理解度スコア計算 ──
+const IMP_WEIGHT = { A: 2, B: 1 };
+const EVAL_SCORE_MAP = { oo:5, o:4, n:3, x:2, xx:1 };
+
+function calcChapterScore(probIds) {
+  const total = probIds.length;
+  if (total === 0) return null;
+
+  const done = probIds.filter(id => getLatest(id));
+  const doneRatio = done.length / total;
+
+  // 50%未満実施は強制0
+  if (doneRatio < 0.5) return 0;
+
+  // 問題ごとに鮮度を計算し、重み付き平均する
+  let ws1 = 0, ws3 = 0, wmax = 0;
+  probIds.forEach(id => {
+    const lat = getLatest(id);
+    const prob = getProbById(id);
+    const w = IMP_WEIGHT[prob?.imp] || 1;
+    const s = lat ? (EVAL_SCORE_MAP[lat.eval] || 0) : 0;
+    wmax += 5 * w;
+    if (lat?.date) {
+      const days = Math.floor((Date.now() - new Date(lat.date).getTime()) / 86400000);
+      // freshness（①用）
+      const fresh1 = days <= 14 ? 1.0 : days <= 28 ? 0.76 : 0.55;
+      // 鮮度（③用）
+      const fresh3 = Math.max(0, 1 - days / 60);
+      ws1 += s * w * fresh1;
+      ws3 += s * w * fresh3;
+    }
+  });
+  if (wmax === 0) return 0;
+
+  const s1 = (ws1 / wmax) * 100;
+  const s3 = (ws3 / wmax) * 100;
+  return Math.min(100, Math.round((s1 + s3) / 2));
+}
+
+function scoreClass(score) {
+  if (score === null) return 'score-none';
+  if (score >= 80) return 'score-high';
+  if (score >= 40) return 'score-mid';
+  return 'score-low';
+}
+
+// ── TAB ──
+let curTab = 'problems';
+function setTab(tab, btn) {
+  curTab = tab;
+  localStorage.setItem('zaimu-keisan-offline-uitab', tab);
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['problems','ronten','urgent'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  if (tab==='problems') renderProblems();
+  if (tab==='ronten') renderRonten();
+  if (tab==='urgent') renderUrgent();
+}
+
+// ── PROBLEMS TAB ──
+function renderProblems() {
+  const savedScroll = window.scrollY;
+  const ct = document.getElementById('tab-problems');
+  const openChapters = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
+  document.querySelectorAll('.ch-group.open').forEach(el => openChapters.add(el.dataset.ch));
+
+  ct.innerHTML = '';
+
+  const chapters = {};
+  const chapterOrder = [];
+  state.problems.forEach(probId => {
+    const prob = getProbById(probId);
+    if (!prob) return;
+    if (!chapters[prob.ch]) { chapters[prob.ch] = []; chapterOrder.push(prob.ch); }
+    chapters[prob.ch].push(probId);
+  });
+
+  // テキスト章番号順にソート
+  chapterOrder.sort((a, b) => {
+    const ai = CHAPTER_ORDER.indexOf(a);
+    const bi = CHAPTER_ORDER.indexOf(b);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
+  let prevTextNum = null;
+  chapterOrder.forEach(ch => {
+    const probIds = chapters[ch];
+    const chDisplay = ch.replace('第', '').replace(' ', '　');
+    const textNum = CHAPTER_TEXT_NUM[ch] || '';
+
+    if (textNum && textNum !== prevTextNum) {
+      const sep = document.createElement('div');
+      sep.className = 'text-separator';
+      sep.textContent = 'テキスト' + textNum;
+      ct.appendChild(sep);
+      prevTextNum = textNum;
+    }
+
+    const group = document.createElement('div');
+    group.className = 'ch-group' + (openChapters.has(ch) ? ' open' : '');
+    group.dataset.ch = ch;
+
+    const groupHeader = document.createElement('div');
+    groupHeader.className = 'ch-group-header';
+    groupHeader.onclick = () => {
+      group.classList.toggle('open');
+      const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
+      if (group.classList.contains('open')) set.add(ch); else set.delete(ch);
+      localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([...set]));
+    };
+    const chScore = calcChapterScore(probIds);
+    const chScoreLabel = (chScore === null || chScore === 0) ? '–' : chScore;
+    const chScoreCls = scoreClass(chScore === 0 ? null : chScore);
+    groupHeader.innerHTML = `
+      <span class="ch-group-title">${chDisplay}</span>
+      <span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
+    group.appendChild(groupHeader);
+
+    const groupBody = document.createElement('div');
+    groupBody.className = 'ch-group-body';
+
+    probIds.forEach((probId) => {
+      const prob = getProbById(probId);
+      if (!prob) return;
+      const latest = getLatest(probId);
+      const evalVal = latest?.eval || null;
+      const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+
+      let daysStr = '';
+      if (latest?.date) {
+        const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
+        daysStr = diff === 0 ? '今日' : `${diff}日前`;
+      }
+
+      const rightHtml = latest ? `
+        <div class="prob-right">
+          <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
+          <div class="prob-right-item"><span class="prob-right-val">${latest.time ? latest.time+'分' : '–'}</span></div>
+          <div class="prob-right-item"><span class="prob-right-eval-val eval-${evalVal || 'none'}">${evalLabel || '–'}</span></div>
+        </div>` : `
+        <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">未実施</span></div>`;
+
+      const impClass = prob.imp === 'A' ? 'imp-badge imp-A'
+        : prob.imp === 'B' ? 'imp-badge imp-B'
+        : prob.imp === 'C' ? 'imp-badge imp-C'
+        : 'imp-badge imp-dash';
+      const impText = (prob.imp === 'A' || prob.imp === 'B' || prob.imp === 'C') ? prob.imp : 'ー';
+
+      const hasMemo = !!(state.memos && state.memos[probId]);
+      const memoBtnHtml = hasMemo
+        ? `<button class="prob-memo-btn" onclick="event.stopPropagation();openMemoPopup('${probId}')">メモ</button>`
+        : '';
+
+      const card = document.createElement('div');
+      card.className = 'prob-card';
+      card.dataset.probId = probId;
+
+      card.innerHTML = `
+        <div class="prob-header" onclick="openProbDetail('${probId}')">
+          <span class="${impClass}">${impText}</span>
+          <div class="prob-left">
+            <div class="prob-title">${prob.title}</div>
+            <div class="prob-id-sub">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</div>
+          </div>
+          ${memoBtnHtml}
+          ${rightHtml}
+        </div>`;
+
+      groupBody.appendChild(card);
+    });
+
+    group.appendChild(groupBody);
+    ct.appendChild(group);
+  });
+
+  const addDiv = document.createElement('div');
+  addDiv.className = 'add-section';
+  addDiv.innerHTML = `<button class="btn-add" style="width:100%;padding:10px;" onclick="openNewProbModal()">＋ 問題を追加する</button>`;
+  ct.appendChild(addDiv);
+  requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+}
+
+function openProbDetail(probId) {
+  const prob = getProbById(probId);
+  const hist = getHistory(probId);
+  const latest = getLatest(probId);
+  const idxInAll = state.problems.indexOf(probId);
+  if (!prob) return;
+
+  const idLabel = prob.num || (prob.id.startsWith('custom-') ? '' : prob.id);
+  document.getElementById('pd-title').textContent = prob.title;
+
+  const evalVal = latest?.eval || null;
+  const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  let daysStr = '未実施';
+  if (latest?.date) {
+    const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
+    daysStr = diff === 0 ? '今日' : `${diff}日前`;
+  }
+  document.getElementById('pd-meta').innerHTML = latest ? `
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${daysStr}</span>
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${latest.time ? latest.time+'分' : '–'}</span>
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${evalLabel || '–'}</span>
+    ${idLabel ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;margin-left:auto;">${idLabel}</span>` : ''}
+  ` : `<span style="font-size:12px;color:var(--text-3);">未実施</span>`;
+
+  const histHtml = hist.length === 0
+    ? `<div class="hist-empty">まだ記録がありません</div>`
+    : [...hist].reverse().map((entry, i) => {
+        const num = hist.length - i;
+        const rontenRows = Object.entries(entry.ronten || {}).map(([name, val]) => `
+          <div class="hist-ronten-row">
+            <span class="hist-ronten-name">${name}</span>
+            ${val ? `<span class="prob-meta-badge badge-${val}">${EVAL_LABELS[val]}</span>` : ''}
+          </div>`).join('');
+        return `
+          <div class="hist-entry">
+            <div class="hist-entry-header">
+              <span class="hist-entry-num">#${num}</span>
+              <span class="prob-meta-badge badge-${entry.eval}">${EVAL_LABELS[entry.eval]}</span>
+              ${entry.date ? `<span class="hist-entry-date">${fmtDate(entry.date)}</span>` : ''}
+              ${entry.time ? `<span class="hist-entry-time">${entry.time}分</span>` : ''}
+            </div>
+            ${rontenRows ? `<div class="hist-entry-body">${rontenRows}</div>` : ''}
+          </div>`;
+      }).join('');
+  document.getElementById('pd-hist').innerHTML = histHtml;
+
+  const pdBtn = document.getElementById('pd-record-btn');
+  if (timerProbId === probId) {
+    pdBtn.textContent = '計測中...';
+    pdBtn.style.opacity = '0.5';
+    pdBtn.onclick = null;
+  } else {
+    pdBtn.textContent = '開始する';
+    pdBtn.style.opacity = '';
+    pdBtn.onclick = () => startProbTimer(probId);
+  }
+
+  document.getElementById('pd-sub').innerHTML = `
+    <button class="btn-sub" onclick="closeProbDetailDirect();openEditModal('${probId}')">論点を編集する</button>
+    <div class="move-btns" style="margin-left:auto;">
+      <button class="move-btn" onclick="moveProblem('${probId}',-1)" ${idxInAll===0?'disabled':''}>↑</button>
+      <button class="move-btn" onclick="moveProblem('${probId}',1)" ${idxInAll===state.problems.length-1?'disabled':''}>↓</button>
+    </div>`;
+
+  document.getElementById('pd-delete').innerHTML = `
+    <button onclick="closeProbDetailDirect();deleteProblem('${probId}')" style="width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:transparent;color:var(--text-3);font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;">この問題を削除する</button>`;
+
+  _lockScroll();
+  document.getElementById('prob-detail-overlay').classList.add('open');
+}
+
+function closeProbDetail(e) {
+  if (e.target === document.getElementById('prob-detail-overlay')) closeProbDetailDirect();
+}
+function closeProbDetailDirect() {
+  document.getElementById('prob-detail-overlay').classList.remove('open');
+  _unlockScroll();
+}
+
+function moveProblem(probId, dir) {
+  const idx = state.problems.indexOf(probId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.problems.length) return;
+  state.problems.splice(idx, 1);
+  state.problems.splice(newIdx, 0, probId);
+  save(); renderProblems();
+}
+function deleteProblem(probId) {
+  const prob = getProbById(probId);
+  if (!confirm(`「${prob?.title}」を一覧から削除しますか？\n（評価データは保持されます）`)) return;
+  state.problems = state.problems.filter(id=>id!==probId);
+  save(); renderProblems();
+}
+
+// ── SCROLL LOCK ──
+let _scrollLockDepth = 0;
+function _lockScroll() { if (++_scrollLockDepth === 1) document.body.style.overflow = 'hidden'; }
+function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; document.body.style.overflow = ''; } }
+
+// ── RECORD MODAL ──
+let modalProbId = null;
+let modalEval = null;
+let modalRontenEvals = {};
+
+// ── TIMER ──
+let timerProbId = null;
+let timerStart = null;
+let timerInterval = null;
+
+function openModal(probId) {
+  modalProbId = probId;
+  modalEval = null;
+  modalRontenEvals = {};
+  const prob = getProbById(probId);
+  document.getElementById('modal-title').textContent = `[${probId}] ${prob.title}`;
+  document.getElementById('modal-subtitle').textContent = '問題の評価と論点を記録します';
+  document.getElementById('modal-date').value = today();
+  document.getElementById('modal-time').value = '';
+
+  document.querySelectorAll('#modal-prob-btns .ub').forEach(b=>b.className='ub');
+  document.getElementById('step1-next').disabled = true;
+  const memoEl = document.getElementById('modal-memo'); if (memoEl) memoEl.value = '';
+  const memoTrigger = document.getElementById('memo-trigger');
+  if (memoTrigger) { memoTrigger.textContent = '気づいたことや間違えたポイントを記録...'; memoTrigger.classList.add('empty'); }
+
+  goStep1();
+  _lockScroll();
+  document.getElementById('record-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('record-modal').classList.remove('open');
+  _unlockScroll();
+}
+
+function startProbTimer(probId) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerProbId = probId;
+  timerStart = Date.now();
+  const prob = getProbById(probId);
+  document.getElementById('timer-bar-title').textContent = prob ? prob.title : probId;
+  document.getElementById('timer-bar').style.display = 'flex';
+  updateTimerDisplay();
+  timerInterval = setInterval(updateTimerDisplay, 1000);
+  closeProbDetailDirect();
+}
+
+function updateTimerDisplay() {
+  if (!timerStart) return;
+  const secs = Math.floor((Date.now() - timerStart) / 1000);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  document.getElementById('timer-bar-elapsed').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  timerProbId = null;
+  timerStart = null;
+  document.getElementById('timer-bar').style.display = 'none';
+}
+
+function cancelTimer() {
+  stopTimer();
+}
+
+function goToEval() {
+  if (!timerProbId) return;
+  const elapsed = Math.round((Date.now() - timerStart) / 60000);
+  const probId = timerProbId;
+  stopTimer();
+  openModal(probId);
+  document.getElementById('modal-time').value = elapsed > 0 ? elapsed : 1;
+}
+
+function selectModalEval(val) {
+  modalEval = val;
+  document.querySelectorAll('#modal-prob-btns .ub').forEach((b,i) => {
+    const v = ['oo','o','n','x','xx'][i];
+    b.className = 'ub' + (v===val ? ' sel-'+v : '');
+  });
+  document.getElementById('step1-next').disabled = false;
+}
+
+function goStep1() {
+  document.getElementById('modal-step1').classList.add('active');
+  document.getElementById('modal-step2').classList.remove('active');
+  document.getElementById('step-dot-1').classList.add('active');
+  document.getElementById('step-dot-2').classList.remove('active');
+  document.getElementById('step-label').textContent = 'ステップ 1 / 2';
+}
+
+function goStep2() {
+  if (!modalEval) return;
+  const rontenList = getRonten(modalProbId);
+  const listEl = document.getElementById('modal-ronten-list');
+  listEl.innerHTML = rontenList.map(name => {
+    const vals = ['oo','o','n','x','xx'];
+    const labels = ['○○','○','ー','×','××'];
+    return `
+      <div class="modal-ronten-item">
+        <div class="modal-ronten-name">${name}</div>
+        <div class="u-btns">
+          ${vals.map((v,i)=>`<button class="rb" data-name="${name}" data-val="${v}" onclick="selectRontenEval(this,'${name}','${v}')">${labels[i]}</button>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('modal-step1').classList.remove('active');
+  document.getElementById('modal-step2').classList.add('active');
+  document.getElementById('step-dot-1').classList.remove('active');
+  document.getElementById('step-dot-2').classList.add('active');
+  document.getElementById('step-label').textContent = 'ステップ 2 / 2';
+}
+
+function selectRontenEval(btn, name, val) {
+  if (modalRontenEvals[name] === val) {
+    modalRontenEvals[name] = null;
+    btn.closest('.u-btns').querySelectorAll('.rb').forEach(b => b.className = 'rb');
+    return;
+  }
+  modalRontenEvals[name] = val;
+  btn.closest('.u-btns').querySelectorAll('.rb').forEach(b => {
+    const bv = b.dataset.val;
+    b.className = 'rb' + (bv===val ? ' sel-'+val : '');
+  });
+}
+
+function saveRecord() {
+  if (!modalProbId || !modalEval) return;
+  const date = document.getElementById('modal-date').value || today();
+  const time = document.getElementById('modal-time').value || '';
+  const entry = {
+    id: Date.now(),
+    eval: modalEval,
+    date,
+    time,
+    ronten: { ...modalRontenEvals }
+  };
+  if (!state.history[modalProbId]) state.history[modalProbId] = [];
+  state.history[modalProbId].push(entry);
+
+  // メモを追記（累積）
+  const memoVal = (document.getElementById('modal-memo')?.value || '').trim();
+  if (memoVal) {
+    if (!state.memos) state.memos = {};
+    const d = fmtDate(date);
+    const newLine = `${d}\n${memoVal}`;
+    state.memos[modalProbId] = state.memos[modalProbId]
+      ? state.memos[modalProbId] + '\n' + newLine
+      : newLine;
+  }
+  save();
+  closeModal();
+  renderProblems();
+  if (curTab === 'ronten') renderRonten();
+  if (curTab === 'urgent') renderUrgent();
+}
+
+// ── RONTEN EDIT MODAL ──
+let editProbId = null;
+
+function openEditModal(probId) {
+  editProbId = probId;
+  const prob = getProbById(probId);
+  document.getElementById('edit-modal-title').textContent = `[${probId}] 論点を編集`;
+  renderEditList();
+  renderEditSelect();
+  _lockScroll();
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  _unlockScroll();
+  editProbId = null;
+  renderProblems();
+}
+
+function renderEditList() {
+  const list = getRonten(editProbId);
+  const el = document.getElementById('ronten-edit-list');
+  el.innerHTML = list.length === 0
+    ? `<div style="font-size:11px;color:var(--text-3);text-align:center;padding:10px 0;">論点が設定されていません</div>`
+    : list.map((name, idx) => `
+      <div class="ronten-edit-item">
+        <span class="ronten-edit-name">${name}</span>
+        <button class="ronten-edit-del" onclick="deleteRonten(${idx})">✕</button>
+      </div>`).join('');
+}
+
+function renderEditSelect() {
+  const prob = getProbById(editProbId);
+  const ch = prob?.ch;
+  const pool = CHAPTER_RONTEN_POOL[ch] || [];
+  const current = getRonten(editProbId);
+  const available = pool.filter(name => !current.includes(name));
+  const sel = document.getElementById('ronten-add-select');
+  sel.innerHTML = available.length === 0
+    ? `<option value="">追加できる論点がありません</option>`
+    : `<option value="">論点を選択して追加...</option>`
+      + available.map(name => `<option value="${name}">${name}</option>`).join('');
+}
+
+function deleteRonten(idx) {
+  const list = [...getRonten(editProbId)];
+  list.splice(idx, 1);
+  state.ronten[editProbId] = list;
+  save(); renderEditList(); renderEditSelect();
+}
+
+function addRonten() {
+  const sel = document.getElementById('ronten-add-select');
+  const val = sel.value;
+  if (!val) return;
+  const list = [...getRonten(editProbId)];
+  if (list.includes(val)) return;
+  list.push(val);
+  state.ronten[editProbId] = list;
+  save(); renderEditList(); renderEditSelect();
+}
+
+// ── RONTEN TAB ──
+function renderRonten() {
+  const ct = document.getElementById('tab-ronten');
+  ct.innerHTML = '';
+
+  const rontenMap = {};
+  state.problems.forEach(probId => {
+    const hist = getHistory(probId);
+    const rontenList = getRonten(probId);
+    rontenList.forEach(name => {
+      if (!rontenMap[name]) rontenMap[name] = [];
+      hist.forEach(entry => {
+        const val = (entry.ronten || {})[name];
+        if (val) {
+          rontenMap[name].push({ probId, probTitle: getProbById(probId)?.title || probId, date: entry.date, eval: val });
+        }
+      });
+    });
+  });
+
+  const chapterRonten = {};
+  state.problems.forEach(probId => {
+    const prob = getProbById(probId);
+    if (!prob) return;
+    // プール全体を論点タブに表示（修正済み）
+    const pool = CHAPTER_RONTEN_POOL[prob.ch] || [];
+    pool.forEach(name => {
+      if (!chapterRonten[prob.ch]) chapterRonten[prob.ch] = [];
+      if (!chapterRonten[prob.ch].includes(name)) chapterRonten[prob.ch].push(name);
+    });
+  });
+
+  // 各章の論点をプール順にソート
+  Object.keys(chapterRonten).forEach(ch => {
+    const pool = CHAPTER_RONTEN_POOL[ch] || [];
+    chapterRonten[ch].sort((a, b) => {
+      const ai = pool.indexOf(a);
+      const bi = pool.indexOf(b);
+      if (ai === -1 && bi === -1) return 0;
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+  });
+
+  const EVAL_SCORE = { oo: 5, o: 4, n: 3, x: 2, xx: 1 };
+  const SCORE_LABEL = (avg) => {
+    if (avg === null) return { label: '–', cls: 'badge-none' };
+    if (avg >= 4.5) return { label: '○○', cls: 'badge-oo' };
+    if (avg >= 3.5) return { label: '○',  cls: 'badge-o'  };
+    if (avg >= 2.5) return { label: 'ー', cls: 'badge-n'  };
+    if (avg >= 1.5) return { label: '×',  cls: 'badge-x'  };
+    return               { label: '××', cls: 'badge-xx' };
+  };
+
+  const openChs = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-rontenopen') || '[]'));
+  document.querySelectorAll('.ronten-ch-group.open').forEach(el => openChs.add(el.dataset.ch));
+
+  // 論点タブもテキスト章番号順にソート
+  const sortedRontenChs = Object.keys(chapterRonten).sort((a, b) => {
+    const ai = CHAPTER_ORDER.indexOf(a);
+    const bi = CHAPTER_ORDER.indexOf(b);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
+  sortedRontenChs.forEach(ch => {
+    const rontenList = chapterRonten[ch];
+    const chDisplay = ch.replace('第', '').replace(' ', '　');
+    const textNumR = CHAPTER_TEXT_NUM[ch] || '';
+
+    const group = document.createElement('div');
+    group.className = 'ronten-ch-group' + (openChs.has(ch) ? ' open' : '');
+    group.dataset.ch = ch;
+
+    const groupHeader = document.createElement('div');
+    groupHeader.className = 'ch-group-header';
+    groupHeader.onclick = () => {
+      group.classList.toggle('open');
+      const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-rontenopen') || '[]'));
+      if (group.classList.contains('open')) set.add(ch); else set.delete(ch);
+      localStorage.setItem('zaimu-keisan-offline-rontenopen', JSON.stringify([...set]));
+    };
+    groupHeader.innerHTML = `
+      <span class="ch-group-title">${chDisplay}</span>`;
+    group.appendChild(groupHeader);
+
+    const groupBody = document.createElement('div');
+    groupBody.className = 'ronten-ch-group-body';
+
+    rontenList.forEach(name => {
+      const entries = rontenMap[name] || [];
+      const scores = entries.map(e => EVAL_SCORE[e.eval]).filter(Boolean);
+      const avg = scores.length > 0 ? scores.reduce((a,b) => a+b, 0) / scores.length : null;
+      const { label: avgLabel, cls: avgCls } = SCORE_LABEL(avg);
+
+      const row = document.createElement('div');
+      row.className = 'ronten-row';
+
+      const histCols = entries.map(e => {
+        const label = EVAL_LABELS[e.eval] || '–';
+        const prob = getProbById(e.probId);
+        const probShort = prob
+          ? (prob.id.startsWith('custom-') ? (prob.num || prob.title || '') : prob.id)
+          : (e.probId.startsWith('custom-') ? '' : e.probId);
+        const dateShort = fmtDate(e.date);
+        return `
+          <div class="ronten-hist-col">
+            <span class="ronten-hist-prob">${probShort}</span>
+            <div class="ronten-hist-chip chip-${e.eval}">${label}</div>
+            <span class="ronten-hist-date">${dateShort}</span>
+          </div>`;
+      }).join('');
+
+      const avgBadge = avg === null ? '' : `<span class="prob-meta-badge ${avgCls}">${avgLabel}</span>`;
+
+      row.innerHTML = `
+        <div class="ronten-row-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="ronten-row-name">${name}</div>
+          <div class="ronten-row-latest">${avgBadge}</div>
+        </div>
+        <div class="ronten-row-body">
+          ${entries.length === 0
+            ? '<div style="font-size:11px;color:var(--text-3);">まだ記録がありません</div>'
+            : `<div class="ronten-hist-table">${histCols}</div>`}
+        </div>`;
+
+      groupBody.appendChild(row);
+    });
+
+    group.appendChild(groupBody);
+    ct.appendChild(group);
+  });
+}
+
+// ── URGENT TAB ──
+function renderUrgent() {
+  const ct = document.getElementById('tab-urgent');
+  ct.innerHTML = '';
+
+  const savedMins = parseInt(localStorage.getItem('zaimu-offline-today-mins') || '60');
+
+  const inputArea = document.createElement('div');
+  inputArea.className = 'urgent-time-input-area';
+  inputArea.innerHTML = `
+    <div class="urgent-time-row">
+      <span class="urgent-time-label">今日の勉強時間</span>
+      <input type="number" class="urgent-time-input" id="today-mins-input" min="1" max="600" value="${savedMins}">
+      <span class="urgent-time-label">分</span>
+    </div>
+    <div class="urgent-summary" id="urgent-summary"></div>`;
+  ct.appendChild(inputArea);
+
+  const listEl = document.createElement('div');
+  listEl.id = 'urgent-list';
+  ct.appendChild(listEl);
+
+  document.getElementById('today-mins-input').addEventListener('input', e => {
+    const v = parseInt(e.target.value) || 0;
+    localStorage.setItem('zaimu-offline-today-mins', v);
+    renderUrgentList(v);
+  });
+
+  renderUrgentList(savedMins);
+}
+
+function renderUrgentList(todayMins) {
+  const listEl = document.getElementById('urgent-list');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+
+  const { selected, cumTime } = buildTodayList(todayMins);
+
+  const summaryEl = document.getElementById('urgent-summary');
+  if (summaryEl) {
+    summaryEl.textContent = selected.length > 0 ? `${selected.length}問 / 合計 ${cumTime}分` : '';
+  }
+
+  if (selected.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">解いた記録のある問題がありません</div>';
+    return;
+  }
+
+  const impColors = { A: '#c0392b', B: '#7c5c00', C: '#1a7a4a' };
+  const impBgs   = { A: '#fdf0ee', B: '#fdf4e3', C: '#edf7f2' };
+
+  selected.forEach(({ prob, latest, elapsedDays, probTime }, idx) => {
+    const card = document.createElement('div');
+    card.className = 'urgent-card';
+    const chDisplay = (prob.ch || '').replace('第', '').replace(' ', '　');
+    const textNum = CHAPTER_TEXT_NUM[prob.ch] || '';
+    const ic = impColors[prob.imp] || impColors.B;
+    const ib = impBgs[prob.imp]   || impBgs.B;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <span class="urgent-rank-num">${idx + 1}</span>
+        <span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;">${chDisplay}${textNum ? ' ー' + textNum : ''}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <div style="flex:1;font-size:13px;font-weight:700;">${prob.title}</div>
+        <span class="prob-meta-badge badge-${latest.eval}">${EVAL_LABELS[latest.eval]}</span>
+        <span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:${ib};color:${ic};">${prob.imp || 'B'}</span>
+      </div>
+      <div style="display:flex;gap:12px;font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace;">
+        <span>${elapsedDays}日前</span>
+        <span>${probTime}分</span>
+      </div>`;
+    listEl.appendChild(card);
+  });
+}
+
+// ── BACKUP / RESTORE ──
+async function exportData() {
+  const data = { version:2, label:'財務会計論（計算）', exportedAt: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const file = new File([blob], 'zaimu_keisan_backup.json', {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch(e) {}
+  }
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='zaimu_keisan_backup.json'; a.click();
+}
+function importData(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.state) throw new Error('invalid');
+      if (!confirm('現在のデータを上書きして復元しますか？')) return;
+      state = data.state;
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      location.reload();
+    } catch(err) { alert('ファイルの読み込みに失敗しました。'); }
+  };
+  reader.readAsText(file); e.target.value='';
+}
+
+// ── NEW PROBLEM MODAL ──
+let newProbRonten = [];
+let newProbImp = 'B';
+
+function selectNewProbImp(val) {
+  newProbImp = val;
+  document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
+    b.className = 'ub ' + (b.textContent.trim() === val ? `imp-sel-${val}` : 'imp-unsel');
+  });
+}
+
+function openNewProbModal() {
+  newProbRonten = [];
+  newProbImp = 'B';
+  document.getElementById('new-prob-title').value = '';
+  document.getElementById('new-prob-num').value = '';
+  document.getElementById('new-prob-ronten-list').innerHTML = '';
+  document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
+    b.className = 'ub ' + (b.textContent.trim() === newProbImp ? `imp-sel-${newProbImp}` : 'imp-unsel');
+  });
+
+  const chSel = document.getElementById('new-prob-ch');
+  chSel.innerHTML = '<option value="">章を選択...</option>'
+    + Object.keys(CHAPTER_RONTEN_POOL).map(ch => `<option value="${ch}">${ch}</option>`).join('');
+
+  const rontenChSel = document.getElementById('new-prob-ronten-ch');
+  rontenChSel.innerHTML = '<option value="">① 章を選択...</option>'
+    + Object.keys(CHAPTER_RONTEN_POOL).map(ch => `<option value="${ch}">${ch}</option>`).join('');
+
+  document.getElementById('new-prob-ronten-select').innerHTML = '<option value="">まず章を選択してください</option>';
+
+  document.getElementById('new-prob-confirm').style.opacity = '.4';
+  document.getElementById('new-prob-confirm').style.pointerEvents = 'none';
+  _lockScroll();
+  document.getElementById('new-prob-modal').classList.add('open');
+}
+
+function closeNewProbModal() {
+  document.getElementById('new-prob-modal').classList.remove('open');
+  _unlockScroll();
+}
+
+function onNewProbChChange() {
+  checkNewProbBtn();
+}
+
+function onRontenChChange() {
+  renderNewProbRontenSelect();
+}
+
+function renderNewProbRontenList() {
+  const el = document.getElementById('new-prob-ronten-list');
+  el.innerHTML = newProbRonten.length === 0
+    ? `<div style="font-size:11px;color:var(--text-3);padding:4px 0;">論点未設定（後で編集も可能）</div>`
+    : newProbRonten.map((name, idx) => `
+        <div class="ronten-edit-item">
+          <span class="ronten-edit-name">${name}</span>
+          <button class="ronten-edit-del" onclick="removeNewProbRonten(${idx})">✕</button>
+        </div>`).join('');
+}
+
+function renderNewProbRontenSelect() {
+  const ch = document.getElementById('new-prob-ronten-ch').value;
+  const pool = CHAPTER_RONTEN_POOL[ch] || [];
+  const available = pool.filter(n => !newProbRonten.includes(n));
+  const sel = document.getElementById('new-prob-ronten-select');
+  if (!ch) {
+    sel.innerHTML = '<option value="">まず章を選択してください</option>';
+    return;
+  }
+  sel.innerHTML = available.length === 0
+    ? `<option value="">追加できる論点がありません</option>`
+    : `<option value="">② 論点を選択して追加...</option>`
+      + available.map(n => `<option value="${n}">${n}</option>`).join('');
+}
+
+function addNewProbRonten() {
+  const sel = document.getElementById('new-prob-ronten-select');
+  if (!sel.value) return;
+  newProbRonten.push(sel.value);
+  renderNewProbRontenList();
+  renderNewProbRontenSelect();
+}
+
+function removeNewProbRonten(idx) {
+  newProbRonten.splice(idx, 1);
+  renderNewProbRontenList();
+  renderNewProbRontenSelect();
+}
+
+function checkNewProbBtn() {
+  const ch = document.getElementById('new-prob-ch').value;
+  const title = document.getElementById('new-prob-title').value.trim();
+  const ok = !!ch && !!title;
+  document.getElementById('new-prob-confirm').style.opacity = ok ? '1' : '.4';
+  document.getElementById('new-prob-confirm').style.pointerEvents = ok ? 'auto' : 'none';
+}
+
+function saveNewProblem() {
+  const ch = document.getElementById('new-prob-ch').value;
+  const title = document.getElementById('new-prob-title').value.trim();
+  const num = document.getElementById('new-prob-num').value.trim();
+  if (!ch || !title) return;
+  const newId = 'custom-' + Date.now();
+  if (!state.customProblems) state.customProblems = [];
+  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, defaultRonten: [...newProbRonten] });
+  state.problems.push(newId);
+  save();
+  closeNewProbModal();
+  renderProblems();
+}
+
+document.getElementById('new-prob-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('new-prob-modal')) closeNewProbModal();
+});
+
+// ── INIT ──
+load();
+
+const _savedTab = localStorage.getItem('zaimu-keisan-offline-uitab');
+if (_savedTab && _savedTab !== 'problems') {
+  const btn = document.querySelector(`.tab[onclick*="'${_savedTab}'"]`);
+  if (btn) setTab(_savedTab, btn);
+} else {
+  renderProblems();
+}
+
+const _savedScroll = localStorage.getItem('zaimu-keisan-offline-scroll');
+if (_savedScroll) requestAnimationFrame(() => { window.scrollTo(0, parseInt(_savedScroll)); });
+
+window.addEventListener('pagehide', () => { localStorage.setItem('zaimu-keisan-offline-scroll', window.scrollY); });
+
+// ── MEMO POPUP ──
+let _memoPopupProbId = null;
+function openMemoPopup(probId) {
+  _memoPopupProbId = probId;
+  const prob = getProbById(probId);
+  const memo = (state.memos || {})[probId] || '';
+  document.getElementById('memo-popup-title').textContent = prob ? prob.title : '';
+  document.getElementById('memo-popup-body').textContent = memo;
+  _lockScroll();
+  document.getElementById('memo-popup-overlay').classList.add('open');
+}
+function closeMemoPopup() {
+  document.getElementById('memo-popup-overlay').classList.remove('open');
+  _unlockScroll();
+}
+function openMemoEdit() {
+  const probId = _memoPopupProbId;
+  document.getElementById('memo-edit-area').value = (state.memos || {})[probId] || '';
+  _lockScroll();
+  document.getElementById('memo-edit-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('memo-edit-area').focus(), 50);
+}
+function closeMemoEdit() { document.getElementById('memo-edit-overlay').classList.remove('open'); _unlockScroll(); }
+function saveMemoEdit() {
+  const val = document.getElementById('memo-edit-area').value;
+  if (!state.memos) state.memos = {};
+  if (val.trim()) { state.memos[_memoPopupProbId] = val; }
+  else { delete state.memos[_memoPopupProbId]; }
+  save();
+  document.getElementById('memo-popup-body').textContent = val.trim() ? val : '';
+  closeMemoEdit();
+}
+
+function openMemoInputPopup() {
+  const val = document.getElementById('modal-memo')?.value || '';
+  document.getElementById('memo-input-popup-area').value = val;
+  _lockScroll();
+  document.getElementById('memo-input-popup-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('memo-input-popup-area').focus(), 50);
+}
+
+function closeMemoInputPopup() {
+  document.getElementById('memo-input-popup-overlay').classList.remove('open');
+  _unlockScroll();
+}
+
+function confirmMemoInput() {
+  const val = document.getElementById('memo-input-popup-area').value;
+  document.getElementById('modal-memo').value = val;
+  const trigger = document.getElementById('memo-trigger');
+  if (trigger) {
+    if (val.trim()) { trigger.textContent = val; trigger.classList.remove('empty'); }
+    else { trigger.textContent = '気づいたことや間違えたポイントを記録...'; trigger.classList.add('empty'); }
+  }
+  closeMemoInputPopup();
+}
+
+</script>
+<!-- MEMO INPUT POPUP -->
+<div class="modal-overlay" id="memo-input-popup-overlay" onclick="closeMemoInputPopup()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:44px;">
+    <div class="modal-handle"></div>
+    <div class="modal-btns" style="margin-bottom:8px;flex-shrink:0;">
+      <button class="btn-cancel" onclick="closeMemoInputPopup()">キャンセル</button>
+      <button class="btn-next" onclick="confirmMemoInput()">完了</button>
+    </div>
+    <textarea class="memo-input-area" id="memo-input-popup-area"></textarea>
+  </div>
+</div>
+
+<!-- MEMO POPUP -->
+<div class="modal-overlay" id="memo-popup-overlay" onclick="closeMemoPopup()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:75vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="memo-popup-title" style="font-size:13px;line-height:1.4;margin-bottom:10px;"></div>
+    <div class="memo-popup-body" id="memo-popup-body"></div>
+    <div class="modal-btns" style="margin-top:8px;">
+      <button class="btn-cancel" onclick="openMemoEdit()">編集</button>
+      <button class="btn-next" onclick="closeMemoPopup()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMO EDIT OVERLAY -->
+<div class="modal-overlay" id="memo-edit-overlay" onclick="if(event.target===this)closeMemoEdit()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:44px;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="font-size:13px;font-weight:600;margin-bottom:8px;">メモを編集</div>
+    <textarea class="memo-input-area" id="memo-edit-area"></textarea>
+    <div class="modal-btns" style="margin-top:8px;flex-shrink:0;">
+      <button class="btn-cancel" onclick="closeMemoEdit()">キャンセル</button>
+      <button class="btn-next" onclick="saveMemoEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
