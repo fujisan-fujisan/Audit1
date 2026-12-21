@@ -101,12 +101,16 @@ body {
 .sb-ch-score { font-size: 12px; font-weight: 800; color: var(--text-3); flex-shrink: 0; }
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
-@media (min-width: 900px) {
-  #sidebar { display: flex; flex-direction: column; width: 240px; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 90; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
-  #main-col { margin-left: 240px; min-width: 0; }
+@media (min-width: 600px) {
+  #sidebar { display: flex; flex-direction: column; width: 200px; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 90; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
+  #main-col { margin-left: 200px; min-width: 0; }
   .header-top { display: none; }
   .header { border-bottom: none; }
   .content, .prob-search-wrap { max-width: 760px; }
+}
+@media (min-width: 900px) {
+  #sidebar { width: 240px; }
+  #main-col { margin-left: 240px; }
 }
 
 /* SEARCH BAR (65) */
