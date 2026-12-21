@@ -93,6 +93,29 @@ body {
 .prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
 .prob-right-lbl { font-size: 8px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
+/* SIDEBAR (37) */
+#sidebar { display: none; }
+.sb-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text-3); padding: 2px 10px 14px; line-height: 1.6; }
+.sb-nav-item { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 2px; border: none; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-nav-item.active { background: var(--text); color: #fff; }
+.sb-badge { background: #c0392b; color: #fff; border-radius: 10px; font-size: 11px; font-weight: 700; padding: 1px 8px; }
+.sb-divider { border-top: 1px solid var(--border); margin: 14px 4px; }
+.sb-section-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text-3); padding: 0 10px 8px; }
+.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-ch-item:active { background: var(--bg); }
+.sb-ch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-ch-score { font-size: 12px; font-weight: 700; color: var(--text-3); flex-shrink: 0; }
+.sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
+.sb-footer .btn-sm { flex: 1; padding: 8px 0; }
+@media (min-width: 900px) {
+  body { display: flex; align-items: flex-start; }
+  #sidebar { display: flex; flex-direction: column; width: 240px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
+  #main-col { flex: 1; min-width: 0; }
+  .header-top, .tabs { display: none; }
+  .header { border-bottom: none; }
+  .content, .prob-search-wrap { max-width: 760px; }
+}
+
 /* SEARCH BAR (65) */
 .prob-search-wrap { padding: 12px 14px 0; max-width: 700px; margin: 0 auto; }
 .prob-search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius); padding: 0 8px 0 12px; }
@@ -398,6 +421,20 @@ body {
 </head>
 <body>
 
+<aside id="sidebar">
+  <div class="sb-title">財務会計論（計算）<br>復習管理</div>
+  <button class="sb-nav-item" data-sb-tab="problems" onclick="setTab('problems')">問題</button>
+  <button class="sb-nav-item" data-sb-tab="ronten" onclick="setTab('ronten')">論点</button>
+  <button class="sb-nav-item" data-sb-tab="urgent" onclick="setTab('urgent')">要復習<span class="sb-badge" id="sb-urgent-badge" style="display:none"></span></button>
+  <div class="sb-divider"></div>
+  <div class="sb-section-label">章へジャンプ</div>
+  <div id="sb-chapters"></div>
+  <div class="sb-footer">
+    <button class="btn-sm" onclick="exportData()">バックアップ</button>
+    <button class="btn-sm" onclick="document.getElementById('import-input').click()">復元</button>
+  </div>
+</aside>
+<div id="main-col">
 <div class="header">
   <div class="header-top">
     <div class="app-title">財務会計論（計算）復習管理</div>
@@ -2880,7 +2917,9 @@ function setTab(tab, btn) {
   curTab = tab;
   localStorage.setItem('zaimu-keisan-offline-uitab', tab);
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  const tabBtn = btn || document.querySelector(`.tab[onclick*="'${tab}'"]`);
+  if (tabBtn) tabBtn.classList.add('active');
+  document.querySelectorAll('.sb-nav-item').forEach(b=>b.classList.toggle('active', b.dataset.sbTab === tab));
   ['problems','ronten','urgent'].forEach(t => {
     document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
   });
@@ -2888,6 +2927,58 @@ function setTab(tab, btn) {
   if (tab==='problems') renderProblems();
   if (tab==='ronten') renderRonten();
   if (tab==='urgent') renderUrgent();
+}
+
+// ── SIDEBAR (37) ──
+function renderSidebar() {
+  const wrap = document.getElementById('sb-chapters');
+  if (!wrap) return;
+  const chapters = {};
+  const order = [];
+  state.problems.forEach(probId => {
+    const prob = getProbById(probId);
+    if (!prob) return;
+    if (!chapters[prob.ch]) { chapters[prob.ch] = []; order.push(prob.ch); }
+    chapters[prob.ch].push(probId);
+  });
+  order.sort((a, b) => {
+    const ai = CHAPTER_ORDER.indexOf(a), bi = CHAPTER_ORDER.indexOf(b);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+  wrap.innerHTML = order.map(ch => {
+    const score = calcChapterScore(chapters[ch]);
+    const label = (score === null || score === 0) ? '–' : score;
+    const name = ch.replace('第', '').replace(' ', '　');
+    return `<button class="sb-ch-item" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
+  }).join('');
+  const badge = document.getElementById('sb-urgent-badge');
+  if (badge) {
+    const mins = parseInt(localStorage.getItem('zaimu-offline-today-mins') || '60');
+    const count = buildTodayList(mins).selected.length;
+    badge.textContent = count;
+    badge.style.display = count > 0 ? '' : 'none';
+  }
+  document.querySelectorAll('.sb-nav-item').forEach(b=>b.classList.toggle('active', b.dataset.sbTab === curTab));
+}
+function jumpToChapter(ch) {
+  if (probSearchQuery) {
+    probSearchQuery = '';
+    const input = document.getElementById('prob-search-input');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('prob-search-clear');
+    if (clearBtn) clearBtn.style.display = 'none';
+  }
+  const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
+  set.add(ch);
+  localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([...set]));
+  setTab('problems');
+  requestAnimationFrame(() => {
+    const el = [...document.querySelectorAll('.ch-group')].find(g => g.dataset.ch === ch);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+  });
 }
 
 // ── PROBLEMS TAB ──
@@ -3061,6 +3152,7 @@ function renderProblems() {
   }
   const countEl = document.getElementById('prob-search-count');
   if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
+  renderSidebar();
 
   if (!searching) {
     const addDiv = document.createElement('div');
@@ -3888,5 +3980,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+</div>
 </body>
 </html>
