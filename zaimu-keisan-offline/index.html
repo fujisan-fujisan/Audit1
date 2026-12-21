@@ -92,12 +92,13 @@ body {
 
 /* SIDEBAR (37) */
 #sidebar { display: none; }
-.sb-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text-3); padding: 2px 10px 14px; line-height: 1.6; }
-.sb-section-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text-3); padding: 0 10px 8px; }
-.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
-.sb-ch-item:active { background: var(--bg); }
+.sb-title { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--text); padding: 2px 10px 14px; line-height: 1.6; }
+.sb-section-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--text-3); padding: 0 10px 8px; }
+.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 9px 12px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-ch-item:active { background: #dcdcdc; }
+.sb-ch-item.selected { background: #ececec; }
 .sb-ch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sb-ch-score { font-size: 12px; font-weight: 700; color: var(--text-3); flex-shrink: 0; }
+.sb-ch-score { font-size: 12px; font-weight: 800; color: var(--text-3); flex-shrink: 0; }
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
 @media (min-width: 900px) {
@@ -2818,6 +2819,8 @@ function scoreClass(score) {
 let probSearchQuery = '';
 
 // ── SIDEBAR (37) ──
+let sbSelectedChapter = null;
+let sbSelectedTimer = null;
 function renderSidebar() {
   const wrap = document.getElementById('sb-chapters');
   if (!wrap) return;
@@ -2840,10 +2843,16 @@ function renderSidebar() {
     const score = calcChapterScore(chapters[ch]);
     const label = (score === null || score === 0) ? '–' : score;
     const name = ch.replace('第', '').replace(' ', '　');
-    return `<button class="sb-ch-item" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
+    return `<button class="sb-ch-item${ch === sbSelectedChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
   }).join('');
 }
 function jumpToChapter(ch) {
+  sbSelectedChapter = ch;
+  clearTimeout(sbSelectedTimer);
+  sbSelectedTimer = setTimeout(() => {
+    sbSelectedChapter = null;
+    document.querySelectorAll('.sb-ch-item.selected').forEach(el => el.classList.remove('selected'));
+  }, 10000);
   if (probSearchQuery) {
     probSearchQuery = '';
     const input = document.getElementById('prob-search-input');
