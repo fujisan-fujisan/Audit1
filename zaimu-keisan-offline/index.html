@@ -108,9 +108,8 @@ body {
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
 @media (min-width: 900px) {
-  body { display: flex; align-items: flex-start; }
-  #sidebar { display: flex; flex-direction: column; width: 240px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
-  #main-col { flex: 1; min-width: 0; }
+  #sidebar { display: flex; flex-direction: column; width: 240px; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 90; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
+  #main-col { margin-left: 240px; min-width: 0; }
   .header-top, .tabs { display: none; }
   .header { border-bottom: none; }
   .content, .prob-search-wrap { max-width: 760px; }
