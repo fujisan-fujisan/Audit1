@@ -2884,9 +2884,8 @@ function jumpToChapter(ch) {
     const clearBtn = document.getElementById('prob-search-clear');
     if (clearBtn) clearBtn.style.display = 'none';
   }
-  const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
-  set.add(ch);
-  localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([...set]));
+  localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([ch]));
+  document.querySelectorAll('.ch-group.open').forEach(el => { if (el.dataset.ch !== ch) el.classList.remove('open'); });
   renderProblems();
   requestAnimationFrame(() => {
     const el = [...document.querySelectorAll('.ch-group')].find(g => g.dataset.ch === ch);
