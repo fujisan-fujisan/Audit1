@@ -74,7 +74,6 @@ body {
 .prob-right-item:nth-child(3) { min-width: 40px; }
 .prob-right-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; color: #1a3a6e; text-align: center; }
 .prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
-.prob-right-lbl { font-size: 8px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 /* SIDEBAR (37) + DRAWER */
 #sidebar { display: flex; flex-direction: column; width: 260px; max-width: 82vw; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 200; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; transform: translateX(-105%); transition: transform .25s ease; }
@@ -267,7 +266,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 .badge-none { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
 
 /* サブコントロール */
-.prob-sub-controls { padding: 10px 14px 10px 24px; display: flex; gap: 6px; align-items: center; }
 .btn-sub { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 11px; cursor: pointer; white-space: nowrap; transition: all .15s; }
 .btn-sub:hover { border-color: var(--text); color: var(--text); }
 .move-btns { display: flex; gap: 2px; margin-left: auto; }
@@ -275,8 +273,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 .move-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
 .move-btn:disabled { opacity: .3; cursor: default; }
 .move-btn:disabled:hover { background: var(--bg); color: var(--text-3); border-color: var(--border-strong); }
-.del-btn { width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; }
-.del-btn:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
 
 /* MODAL */
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; align-items: flex-end; justify-content: center; }
@@ -340,8 +336,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 .ronten-edit-del { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .ronten-edit-del:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
 .ronten-add-row { display: flex; gap: 6px; }
-.ronten-add-input { flex: 1; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; padding: 7px 10px; outline: none; }
-.ronten-add-input:focus { border-color: var(--text); }
 .btn-add-ronten { padding: 7px 12px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* ADD PROBLEM */
@@ -356,10 +350,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 .ch-score-badge.score-low    { color: #c0392b; background: #fdf0ee; }
 .ch-score-badge.score-none   { color: var(--text-3); background: transparent; }
 
-.text-separator { font-size: 15px; font-weight: 700; color: var(--text-3); letter-spacing: .08em; padding: 16px 2px 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-.text-separator:first-child { padding-top: 4px; }
 
-.empty-state { text-align: center; padding: 48px 16px; color: var(--text-3); font-size: 13px; }
 
 /* TIMER BAR */
 .timer-bar { background: var(--text); color: #fff; padding: 10px 16px; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
@@ -412,7 +403,7 @@ body.drawer-open #drawer-backdrop { display: block; }
     <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
   </div>
 </div>
-<div id="tab-problems" class="content"></div>
+<div id="prob-list" class="content"></div>
 
 <!-- RECORD MODAL -->
 <div class="modal-overlay" id="record-modal">
@@ -2839,9 +2830,7 @@ let probSearchQuery = '';
 let currentChapter = localStorage.getItem('zaimu-keisan-offline-chapter') || null;
 function openDrawer() { document.body.classList.add('drawer-open'); }
 function closeDrawer() { document.body.classList.remove('drawer-open'); }
-function renderSidebar() {
-  const wrap = document.getElementById('sb-chapters');
-  if (!wrap) return;
+function groupProblemsByChapter() {
   const chapters = {};
   const order = [];
   state.problems.forEach(probId => {
@@ -2857,6 +2846,22 @@ function renderSidebar() {
     if (bi === -1) return -1;
     return ai - bi;
   });
+  return { chapters, order };
+}
+function chDisplayName(ch) { return ch.replace('第', '').replace(' ', '　'); }
+function chapterScoreLabel(probIds) {
+  const score = calcChapterScore(probIds);
+  return { score, label: (score === null || score === 0) ? '–' : score };
+}
+function daysAgoLabel(date) {
+  if (!date) return '';
+  const diff = Math.floor((Date.now() - new Date(date).getTime()) / 86400000);
+  return diff === 0 ? '今日' : `${diff}日前`;
+}
+function renderSidebar() {
+  const wrap = document.getElementById('sb-chapters');
+  if (!wrap) return;
+  const { chapters, order } = groupProblemsByChapter();
   let sbHtml = '';
   let prevTextNum = '';
   order.forEach(ch => {
@@ -2865,9 +2870,8 @@ function renderSidebar() {
       sbHtml += `<div class="sb-txt-heading${prevTextNum === '' ? ' first' : ''}">テキスト${textNum}</div>`;
       prevTextNum = textNum;
     }
-    const score = calcChapterScore(chapters[ch]);
-    const label = (score === null || score === 0) ? '–' : score;
-    const name = ch.replace('第', '').replace(' ', '　');
+    const { label } = chapterScoreLabel(chapters[ch]);
+    const name = chDisplayName(ch);
     sbHtml += `<button class="sb-ch-item${ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
   });
   wrap.innerHTML = sbHtml;
@@ -2887,7 +2891,7 @@ function jumpToChapter(ch) {
   window.scrollTo(0, 0);
 }
 
-// ── PROBLEMS TAB ──
+// ── PROBLEM LIST ──
 function _normSearch(str) {
   return String(str || '').toLowerCase().replace(/[\s　\-ー－]/g, '');
 }
@@ -2920,11 +2924,7 @@ function buildProbCard(probId) {
   const latest = getLatest(probId);
   const evalVal = latest?.eval || null;
   const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
-  let daysStr = '';
-  if (latest?.date) {
-    const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
-    daysStr = diff === 0 ? '今日' : `${diff}日前`;
-  }
+  const daysStr = daysAgoLabel(latest?.date);
   const rightHtml = latest ? `
     <div class="prob-right">
       <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
@@ -2970,26 +2970,12 @@ function buildProbCard(probId) {
 }
 function renderProblems() {
   const savedScroll = window.scrollY;
-  const ct = document.getElementById('tab-problems');
+  const ct = document.getElementById('prob-list');
   ct.innerHTML = '';
   const searching = probSearchQuery.trim().length > 0;
   let matchCount = 0;
 
-  const chapters = {};
-  const chapterOrder = [];
-  state.problems.forEach(probId => {
-    const prob = getProbById(probId);
-    if (!prob) return;
-    if (!chapters[prob.ch]) { chapters[prob.ch] = []; chapterOrder.push(prob.ch); }
-    chapters[prob.ch].push(probId);
-  });
-  chapterOrder.sort((a, b) => {
-    const ai = CHAPTER_ORDER.indexOf(a), bi = CHAPTER_ORDER.indexOf(b);
-    if (ai === -1 && bi === -1) return 0;
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
+  const { chapters, order: chapterOrder } = groupProblemsByChapter();
   if (!currentChapter || !chapters[currentChapter]) {
     currentChapter = chapterOrder[0] || null;
     if (currentChapter) localStorage.setItem('zaimu-keisan-offline-chapter', currentChapter);
@@ -3003,7 +2989,7 @@ function renderProblems() {
       matchCount += probIds.length;
       const label = document.createElement('div');
       label.className = 'search-ch-label' + (first ? ' first' : '');
-      label.textContent = ch.replace('第', '').replace(' ', '　');
+      label.textContent = chDisplayName(ch);
       ct.appendChild(label);
       first = false;
       probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
@@ -3016,12 +3002,11 @@ function renderProblems() {
     }
   } else if (currentChapter) {
     const probIds = chapters[currentChapter];
-    const chScore = calcChapterScore(probIds);
-    const chScoreLabel = (chScore === null || chScore === 0) ? '–' : chScore;
+    const { score: chScore, label: chScoreLabel } = chapterScoreLabel(probIds);
     const chScoreCls = scoreClass(chScore === 0 ? null : chScore);
     const head = document.createElement('div');
     head.className = 'ch-page-head';
-    head.innerHTML = `<span class="ch-page-title">${currentChapter.replace('第', '').replace(' ', '　')}</span><span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
+    head.innerHTML = `<span class="ch-page-title">${chDisplayName(currentChapter)}</span><span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
     ct.appendChild(head);
     probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
     const addDiv = document.createElement('div');
@@ -3048,11 +3033,7 @@ function openProbDetail(probId) {
 
   const evalVal = latest?.eval || null;
   const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
-  let daysStr = '未実施';
-  if (latest?.date) {
-    const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
-    daysStr = diff === 0 ? '今日' : `${diff}日前`;
-  }
+  const daysStr = latest?.date ? daysAgoLabel(latest.date) : '未実施';
   document.getElementById('pd-meta').innerHTML = latest ? `
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${daysStr}</span>
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${latest.time ? latest.time+'分' : '–'}</span>
