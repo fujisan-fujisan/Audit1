@@ -63,8 +63,8 @@ body {
 
 /* 左側：タイトル + 問題番号 */
 .prob-left { flex: 1; min-width: 0; }
-.prob-title { font-size: 13px; font-weight: 700; }
-.prob-id-sub { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; margin-top: 1px; }
+.prob-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prob-num { margin-right: 8px; }
 
 /* 右側：実施情報 横並び */
 .prob-right { display: flex; flex-direction: row; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -2958,8 +2958,7 @@ function buildProbCard(probId) {
     <div class="prob-header" onclick="openProbDetail('${probId}')">
       <span class="${impClass}">${impText}</span>
       <div class="prob-left">
-        <div class="prob-title">${prob.title}</div>
-        <div class="prob-id-sub">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</div>
+        <div class="prob-title"><span class="prob-num">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</span>${prob.title}</div>
       </div>
       ${memoBtnHtml}
       ${rightHtml}
