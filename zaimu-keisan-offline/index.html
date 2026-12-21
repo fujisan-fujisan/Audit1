@@ -52,9 +52,6 @@ body {
 .imp-C { background: #efefed; color: #888888; }
 .imp-dash { background: #efefed; color: #888888; }
 .imp-badge { min-width: 26px; text-align: center; }
-.tabs { display: flex; border-top: 1px solid var(--border); }
-.tab { flex: 1; padding: 10px 8px; font-size: 12px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; background: transparent; border: none; cursor: pointer; color: var(--text-3); border-bottom: 2px solid transparent; transition: all .15s; }
-.tab.active { color: var(--text); border-bottom-color: var(--text); }
 
 /* CONTENT */
 .content { padding: 12px 14px; max-width: 700px; margin: 0 auto; }
@@ -96,10 +93,6 @@ body {
 /* SIDEBAR (37) */
 #sidebar { display: none; }
 .sb-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text-3); padding: 2px 10px 14px; line-height: 1.6; }
-.sb-nav-item { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 2px; border: none; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
-.sb-nav-item.active { background: var(--text); color: #fff; }
-.sb-badge { background: #c0392b; color: #fff; border-radius: 10px; font-size: 11px; font-weight: 700; padding: 1px 8px; }
-.sb-divider { border-top: 1px solid var(--border); margin: 14px 4px; }
 .sb-section-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text-3); padding: 0 10px 8px; }
 .sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
 .sb-ch-item:active { background: var(--bg); }
@@ -110,7 +103,7 @@ body {
 @media (min-width: 900px) {
   #sidebar { display: flex; flex-direction: column; width: 240px; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 90; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
   #main-col { margin-left: 240px; min-width: 0; }
-  .header-top, .tabs { display: none; }
+  .header-top { display: none; }
   .header { border-bottom: none; }
   .content, .prob-search-wrap { max-width: 760px; }
 }
@@ -355,46 +348,6 @@ body {
 .add-select { flex: 1; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; padding: 7px 10px; outline: none; -webkit-appearance: none; appearance: none; }
 .btn-add { padding: 7px 14px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-.ronten-ch-group { margin-bottom: 10px; }
-.ronten-ch-group-body { display: none; margin-left: 12px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
-.ronten-ch-group.open .ronten-ch-group-body { display: block; }
-.ronten-ch-group .ch-group-header { border-radius: var(--radius); }
-.ronten-ch-group.open .ch-group-header { border-radius: var(--radius) var(--radius) 0 0; background: var(--text); }
-.ronten-ch-group.open .ch-group-title { color: #fff; }
-.ronten-ch-group.open .ch-group-count { color: rgba(255,255,255,0.6); }
-.ronten-ch-group.open .ch-group-chevron { color: rgba(255,255,255,0.7); }
-.ronten-ch-group-body .ronten-row { border-radius: 0; border-left: none; border-right: none; border-top: none; margin-bottom: 0; }
-.ronten-ch-group-body .ronten-row:last-child { border-bottom: none; }
-.ronten-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; overflow: hidden; }
-.ronten-row-header { padding: 8px 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
-.ronten-row-header:active { background: var(--bg); }
-.ronten-row-name { flex: 1; font-size: 12px; font-weight: 500; line-height: 1.4; }
-.ronten-row-latest { flex-shrink: 0; }
-.ronten-avg-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.ronten-avg-num { font-size: 9px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-.ronten-row-body { display: none; border-top: 1px solid var(--border); padding: 8px 12px; overflow-x: auto; }
-.ronten-row.open .ronten-row-body { display: block; }
-.ronten-hist-table { display: flex; gap: 6px; }
-.ronten-hist-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 52px; }
-.ronten-hist-prob { font-size: 9px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; text-align: center; white-space: nowrap; }
-.ronten-hist-date { font-size: 8px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-.ronten-hist-chip { min-width: 36px; height: 22px; border-radius: 4px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
-.chip-oo { background: #e8f7f0; color: #1a7a4a; }
-.chip-o  { background: var(--o-bg); color: var(--o-color); }
-.chip-n  { background: #f0f0ee; color: #555; }
-.chip-x  { background: var(--x-bg); color: var(--x-color); }
-.chip-xx { background: #fde; color: #900; }
-.chip-none { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
-
-/* URGENT TAB */
-.urgent-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
-.urgent-time-input-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
-.urgent-time-row { display: flex; align-items: center; gap: 10px; }
-.urgent-time-input { width: 90px; height: 40px; font-size: 20px; font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; text-align: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text-1); }
-.urgent-time-label { font-size: 14px; color: var(--text-2); }
-.urgent-summary { font-size: 12px; color: var(--text-3); margin-top: 8px; }
-.urgent-rank-num { font-size: 11px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--text-3); min-width: 18px; flex-shrink: 0; }
-
 /* 章理解度スコア */
 .ch-score-badge { font-size: 16px; font-weight: 800; font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 52px; text-align: center; flex-shrink: 0; padding: 3px 9px; border-radius: 99px; line-height: 1.3; }
 .ch-score-badge.score-high   { color: #1a7a4a; background: #edf7f2; }
@@ -422,10 +375,6 @@ body {
 
 <aside id="sidebar">
   <div class="sb-title">財務会計論（計算）<br>復習管理</div>
-  <button class="sb-nav-item" data-sb-tab="problems" onclick="setTab('problems')">問題</button>
-  <button class="sb-nav-item" data-sb-tab="ronten" onclick="setTab('ronten')">論点</button>
-  <button class="sb-nav-item" data-sb-tab="urgent" onclick="setTab('urgent')">要復習<span class="sb-badge" id="sb-urgent-badge" style="display:none"></span></button>
-  <div class="sb-divider"></div>
   <div class="sb-section-label">章へジャンプ</div>
   <div id="sb-chapters"></div>
   <div class="sb-footer">
@@ -444,11 +393,6 @@ body {
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="setTab('problems',this)">問題</button>
-    <button class="tab" onclick="setTab('ronten',this)">論点</button>
-    <button class="tab" onclick="setTab('urgent',this)">要復習</button>
-  </div>
   <!-- TIMER BAR -->
   <div id="timer-bar" class="timer-bar" style="display:none">
     <div class="timer-bar-left">
@@ -469,8 +413,6 @@ body {
   </div>
 </div>
 <div id="tab-problems" class="content"></div>
-<div id="tab-ronten" class="content" style="display:none"></div>
-<div id="tab-urgent" class="content" style="display:none"></div>
 
 <!-- RECORD MODAL -->
 <div class="modal-overlay" id="record-modal">
@@ -2827,42 +2769,6 @@ function fmtDate(dateStr) {
   if (p.length < 3) return dateStr;
   return `${parseInt(p[1])}/${parseInt(p[2])}`;
 }
-// ランク付け用重み（重要度・評価）
-const IMP_RANK  = { 'A': 3, 'B': 2, 'C': 1 };
-const EVAL_RANK = { 'xx': 5, 'x': 4, 'n': 3, 'o': 2, 'oo': 1 };
-
-function buildTodayList(todayMins) {
-  const candidates = getAllProblems()
-    .filter(prob => {
-      if (prob.ch && prob.ch.includes('第29章')) return false;
-      const latest = getLatest(prob.id);
-      return latest && latest.eval && latest.date;
-    })
-    .map(prob => {
-      const latest = getLatest(prob.id);
-      const elapsedDays = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
-      const probTime = parseInt(latest.time) || 10;
-      return { prob, latest, elapsedDays, probTime };
-    })
-    .sort((a, b) => {
-      const impDiff = (IMP_RANK[b.prob.imp] || 1) - (IMP_RANK[a.prob.imp] || 1);
-      if (impDiff !== 0) return impDiff;
-      const evalDiff = (EVAL_RANK[b.latest.eval] || 3) - (EVAL_RANK[a.latest.eval] || 3);
-      if (evalDiff !== 0) return evalDiff;
-      return b.elapsedDays - a.elapsedDays;
-    });
-
-  let cumTime = 0;
-  const selected = [];
-  for (const item of candidates) {
-    selected.push(item);
-    cumTime += item.probTime;
-    if (cumTime >= todayMins) break;
-  }
-  return { selected, cumTime };
-}
-
-
 // ── 章理解度スコア計算 ──
 const IMP_WEIGHT = { A: 2, B: 1 };
 const EVAL_SCORE_MAP = { oo:5, o:4, n:3, x:2, xx:1 };
@@ -2909,24 +2815,7 @@ function scoreClass(score) {
   return 'score-low';
 }
 
-// ── TAB ──
-let curTab = 'problems';
 let probSearchQuery = '';
-function setTab(tab, btn) {
-  curTab = tab;
-  localStorage.setItem('zaimu-keisan-offline-uitab', tab);
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  const tabBtn = btn || document.querySelector(`.tab[onclick*="'${tab}'"]`);
-  if (tabBtn) tabBtn.classList.add('active');
-  document.querySelectorAll('.sb-nav-item').forEach(b=>b.classList.toggle('active', b.dataset.sbTab === tab));
-  ['problems','ronten','urgent'].forEach(t => {
-    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
-  });
-  document.getElementById('prob-search-wrap').style.display = tab==='problems' ? 'block' : 'none';
-  if (tab==='problems') renderProblems();
-  if (tab==='ronten') renderRonten();
-  if (tab==='urgent') renderUrgent();
-}
 
 // ── SIDEBAR (37) ──
 function renderSidebar() {
@@ -2953,14 +2842,6 @@ function renderSidebar() {
     const name = ch.replace('第', '').replace(' ', '　');
     return `<button class="sb-ch-item" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
   }).join('');
-  const badge = document.getElementById('sb-urgent-badge');
-  if (badge) {
-    const mins = parseInt(localStorage.getItem('zaimu-offline-today-mins') || '60');
-    const count = buildTodayList(mins).selected.length;
-    badge.textContent = count;
-    badge.style.display = count > 0 ? '' : 'none';
-  }
-  document.querySelectorAll('.sb-nav-item').forEach(b=>b.classList.toggle('active', b.dataset.sbTab === curTab));
 }
 function jumpToChapter(ch) {
   if (probSearchQuery) {
@@ -2973,7 +2854,7 @@ function jumpToChapter(ch) {
   const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
   set.add(ch);
   localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([...set]));
-  setTab('problems');
+  renderProblems();
   requestAnimationFrame(() => {
     const el = [...document.querySelectorAll('.ch-group')].find(g => g.dataset.ch === ch);
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
@@ -3437,8 +3318,6 @@ function saveRecord() {
   save();
   closeModal();
   renderProblems();
-  if (curTab === 'ronten') renderRonten();
-  if (curTab === 'urgent') renderUrgent();
 }
 
 // ── RONTEN EDIT MODAL ──
@@ -3502,219 +3381,6 @@ function addRonten() {
   list.push(val);
   state.ronten[editProbId] = list;
   save(); renderEditList(); renderEditSelect();
-}
-
-// ── RONTEN TAB ──
-function renderRonten() {
-  const ct = document.getElementById('tab-ronten');
-  ct.innerHTML = '';
-
-  const rontenMap = {};
-  state.problems.forEach(probId => {
-    const hist = getHistory(probId);
-    const rontenList = getRonten(probId);
-    rontenList.forEach(name => {
-      if (!rontenMap[name]) rontenMap[name] = [];
-      hist.forEach(entry => {
-        const val = (entry.ronten || {})[name];
-        if (val) {
-          rontenMap[name].push({ probId, probTitle: getProbById(probId)?.title || probId, date: entry.date, eval: val });
-        }
-      });
-    });
-  });
-
-  const chapterRonten = {};
-  state.problems.forEach(probId => {
-    const prob = getProbById(probId);
-    if (!prob) return;
-    // プール全体を論点タブに表示（修正済み）
-    const pool = CHAPTER_RONTEN_POOL[prob.ch] || [];
-    pool.forEach(name => {
-      if (!chapterRonten[prob.ch]) chapterRonten[prob.ch] = [];
-      if (!chapterRonten[prob.ch].includes(name)) chapterRonten[prob.ch].push(name);
-    });
-  });
-
-  // 各章の論点をプール順にソート
-  Object.keys(chapterRonten).forEach(ch => {
-    const pool = CHAPTER_RONTEN_POOL[ch] || [];
-    chapterRonten[ch].sort((a, b) => {
-      const ai = pool.indexOf(a);
-      const bi = pool.indexOf(b);
-      if (ai === -1 && bi === -1) return 0;
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
-      return ai - bi;
-    });
-  });
-
-  const EVAL_SCORE = { oo: 5, o: 4, n: 3, x: 2, xx: 1 };
-  const SCORE_LABEL = (avg) => {
-    if (avg === null) return { label: '–', cls: 'badge-none' };
-    if (avg >= 4.5) return { label: '○○', cls: 'badge-oo' };
-    if (avg >= 3.5) return { label: '○',  cls: 'badge-o'  };
-    if (avg >= 2.5) return { label: 'ー', cls: 'badge-n'  };
-    if (avg >= 1.5) return { label: '×',  cls: 'badge-x'  };
-    return               { label: '××', cls: 'badge-xx' };
-  };
-
-  const openChs = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-rontenopen') || '[]'));
-  document.querySelectorAll('.ronten-ch-group.open').forEach(el => openChs.add(el.dataset.ch));
-
-  // 論点タブもテキスト章番号順にソート
-  const sortedRontenChs = Object.keys(chapterRonten).sort((a, b) => {
-    const ai = CHAPTER_ORDER.indexOf(a);
-    const bi = CHAPTER_ORDER.indexOf(b);
-    if (ai === -1 && bi === -1) return 0;
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
-
-  sortedRontenChs.forEach(ch => {
-    const rontenList = chapterRonten[ch];
-    const chDisplay = ch.replace('第', '').replace(' ', '　');
-    const textNumR = CHAPTER_TEXT_NUM[ch] || '';
-
-    const group = document.createElement('div');
-    group.className = 'ronten-ch-group' + (openChs.has(ch) ? ' open' : '');
-    group.dataset.ch = ch;
-
-    const groupHeader = document.createElement('div');
-    groupHeader.className = 'ch-group-header';
-    groupHeader.onclick = () => {
-      group.classList.toggle('open');
-      const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-rontenopen') || '[]'));
-      if (group.classList.contains('open')) set.add(ch); else set.delete(ch);
-      localStorage.setItem('zaimu-keisan-offline-rontenopen', JSON.stringify([...set]));
-    };
-    groupHeader.innerHTML = `
-      <span class="ch-group-title">${chDisplay}</span>`;
-    group.appendChild(groupHeader);
-
-    const groupBody = document.createElement('div');
-    groupBody.className = 'ronten-ch-group-body';
-
-    rontenList.forEach(name => {
-      const entries = rontenMap[name] || [];
-      const scores = entries.map(e => EVAL_SCORE[e.eval]).filter(Boolean);
-      const avg = scores.length > 0 ? scores.reduce((a,b) => a+b, 0) / scores.length : null;
-      const { label: avgLabel, cls: avgCls } = SCORE_LABEL(avg);
-
-      const row = document.createElement('div');
-      row.className = 'ronten-row';
-
-      const histCols = entries.map(e => {
-        const label = EVAL_LABELS[e.eval] || '–';
-        const prob = getProbById(e.probId);
-        const probShort = prob
-          ? (prob.id.startsWith('custom-') ? (prob.num || prob.title || '') : prob.id)
-          : (e.probId.startsWith('custom-') ? '' : e.probId);
-        const dateShort = fmtDate(e.date);
-        return `
-          <div class="ronten-hist-col">
-            <span class="ronten-hist-prob">${probShort}</span>
-            <div class="ronten-hist-chip chip-${e.eval}">${label}</div>
-            <span class="ronten-hist-date">${dateShort}</span>
-          </div>`;
-      }).join('');
-
-      const avgBadge = avg === null ? '' : `<span class="prob-meta-badge ${avgCls}">${avgLabel}</span>`;
-
-      row.innerHTML = `
-        <div class="ronten-row-header" onclick="this.parentElement.classList.toggle('open')">
-          <div class="ronten-row-name">${name}</div>
-          <div class="ronten-row-latest">${avgBadge}</div>
-        </div>
-        <div class="ronten-row-body">
-          ${entries.length === 0
-            ? '<div style="font-size:11px;color:var(--text-3);">まだ記録がありません</div>'
-            : `<div class="ronten-hist-table">${histCols}</div>`}
-        </div>`;
-
-      groupBody.appendChild(row);
-    });
-
-    group.appendChild(groupBody);
-    ct.appendChild(group);
-  });
-}
-
-// ── URGENT TAB ──
-function renderUrgent() {
-  const ct = document.getElementById('tab-urgent');
-  ct.innerHTML = '';
-
-  const savedMins = parseInt(localStorage.getItem('zaimu-offline-today-mins') || '60');
-
-  const inputArea = document.createElement('div');
-  inputArea.className = 'urgent-time-input-area';
-  inputArea.innerHTML = `
-    <div class="urgent-time-row">
-      <span class="urgent-time-label">今日の勉強時間</span>
-      <input type="number" class="urgent-time-input" id="today-mins-input" min="1" max="600" value="${savedMins}">
-      <span class="urgent-time-label">分</span>
-    </div>
-    <div class="urgent-summary" id="urgent-summary"></div>`;
-  ct.appendChild(inputArea);
-
-  const listEl = document.createElement('div');
-  listEl.id = 'urgent-list';
-  ct.appendChild(listEl);
-
-  document.getElementById('today-mins-input').addEventListener('input', e => {
-    const v = parseInt(e.target.value) || 0;
-    localStorage.setItem('zaimu-offline-today-mins', v);
-    renderUrgentList(v);
-  });
-
-  renderUrgentList(savedMins);
-}
-
-function renderUrgentList(todayMins) {
-  const listEl = document.getElementById('urgent-list');
-  if (!listEl) return;
-  listEl.innerHTML = '';
-
-  const { selected, cumTime } = buildTodayList(todayMins);
-
-  const summaryEl = document.getElementById('urgent-summary');
-  if (summaryEl) {
-    summaryEl.textContent = selected.length > 0 ? `${selected.length}問 / 合計 ${cumTime}分` : '';
-  }
-
-  if (selected.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">解いた記録のある問題がありません</div>';
-    return;
-  }
-
-  const impColors = { A: '#c0392b', B: '#7c5c00', C: '#1a7a4a' };
-  const impBgs   = { A: '#fdf0ee', B: '#fdf4e3', C: '#edf7f2' };
-
-  selected.forEach(({ prob, latest, elapsedDays, probTime }, idx) => {
-    const card = document.createElement('div');
-    card.className = 'urgent-card';
-    const chDisplay = (prob.ch || '').replace('第', '').replace(' ', '　');
-    const textNum = CHAPTER_TEXT_NUM[prob.ch] || '';
-    const ic = impColors[prob.imp] || impColors.B;
-    const ib = impBgs[prob.imp]   || impBgs.B;
-    card.innerHTML = `
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-        <span class="urgent-rank-num">${idx + 1}</span>
-        <span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;">${chDisplay}${textNum ? ' ー' + textNum : ''}</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="flex:1;font-size:13px;font-weight:700;">${prob.title}</div>
-        <span class="prob-meta-badge badge-${latest.eval}">${EVAL_LABELS[latest.eval]}</span>
-        <span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:${ib};color:${ic};">${prob.imp || 'B'}</span>
-      </div>
-      <div style="display:flex;gap:12px;font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace;">
-        <span>${elapsedDays}日前</span>
-        <span>${probTime}分</span>
-      </div>`;
-    listEl.appendChild(card);
-  });
 }
 
 // ── BACKUP / RESTORE ──
@@ -3862,13 +3528,7 @@ document.getElementById('new-prob-modal').addEventListener('click', e => {
 // ── INIT ──
 load();
 
-const _savedTab = localStorage.getItem('zaimu-keisan-offline-uitab');
-if (_savedTab && _savedTab !== 'problems') {
-  const btn = document.querySelector(`.tab[onclick*="'${_savedTab}'"]`);
-  if (btn) setTab(_savedTab, btn);
-} else {
-  renderProblems();
-}
+renderProblems();
 
 const _savedScroll = localStorage.getItem('zaimu-keisan-offline-scroll');
 if (_savedScroll) requestAnimationFrame(() => { window.scrollTo(0, parseInt(_savedScroll)); });
