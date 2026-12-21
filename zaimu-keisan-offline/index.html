@@ -92,9 +92,9 @@ body {
 
 /* SIDEBAR (37) */
 #sidebar { display: none; }
-.sb-title { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--text); padding: 2px 10px 14px; line-height: 1.6; }
-.sb-section-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--text-3); padding: 0 10px 8px; }
-.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 9px 12px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 9px 12px 9px 20px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-txt-heading { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--text-3); margin: 18px 2px 6px; padding: 0 8px 7px; border-bottom: 1.5px solid rgba(120,120,120,.65); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
+.sb-txt-heading.first { margin-top: 2px; }
 .sb-ch-item:active { background: #dcdcdc; }
 .sb-ch-item.selected { background: #ececec; }
 .sb-ch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -375,8 +375,6 @@ body {
 <body>
 
 <aside id="sidebar">
-  <div class="sb-title">財務会計論（計算）<br>復習管理</div>
-  <div class="sb-section-label">章へジャンプ</div>
   <div id="sb-chapters"></div>
   <div class="sb-footer">
     <button class="btn-sm" onclick="exportData()">バックアップ</button>
@@ -2839,12 +2837,20 @@ function renderSidebar() {
     if (bi === -1) return -1;
     return ai - bi;
   });
-  wrap.innerHTML = order.map(ch => {
+  let sbHtml = '';
+  let prevTextNum = '';
+  order.forEach(ch => {
+    const textNum = CHAPTER_TEXT_NUM[ch] || '';
+    if (textNum && textNum !== prevTextNum) {
+      sbHtml += `<div class="sb-txt-heading${prevTextNum === '' ? ' first' : ''}">テキスト${textNum}</div>`;
+      prevTextNum = textNum;
+    }
     const score = calcChapterScore(chapters[ch]);
     const label = (score === null || score === 0) ? '–' : score;
     const name = ch.replace('第', '').replace(' ', '　');
-    return `<button class="sb-ch-item${ch === sbSelectedChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
-  }).join('');
+    sbHtml += `<button class="sb-ch-item${ch === sbSelectedChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
+  });
+  wrap.innerHTML = sbHtml;
 }
 function jumpToChapter(ch) {
   sbSelectedChapter = ch;
