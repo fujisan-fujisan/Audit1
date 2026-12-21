@@ -56,20 +56,6 @@ body {
 /* CONTENT */
 .content { padding: 12px 14px; max-width: 700px; margin: 0 auto; }
 
-/* CHAPTER GROUP */
-.ch-group { margin-bottom: 10px; }
-.ch-group-header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; user-select: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-.ch-group.open .ch-group-header { border-radius: var(--radius) var(--radius) 0 0; background: var(--text); }
-.ch-group.open .ch-group-title { color: #fff; }
-.ch-group.open .ch-group-count { color: rgba(255,255,255,0.6); }
-.ch-group.open .ch-group-chevron { color: rgba(255,255,255,0.7); }
-.ch-group-header:active { background: var(--bg); }
-.ch-group-title { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
-.ch-group-body { display: none; margin-left: 12px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
-.ch-group.open .ch-group-body { display: block; }
-.ch-group-body .prob-card { border-radius: 0; border-left: none; border-right: none; border-top: none; margin-bottom: 0; }
-.ch-group-body .prob-card:last-child { border-bottom: none; }
-
 /* PROBLEM CARD */
 .prob-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
 .prob-header { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
@@ -90,8 +76,16 @@ body {
 .prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
 .prob-right-lbl { font-size: 8px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
-/* SIDEBAR (37) */
-#sidebar { display: none; }
+/* SIDEBAR (37) + DRAWER */
+#sidebar { display: flex; flex-direction: column; width: 260px; max-width: 82vw; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 200; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; transform: translateX(-105%); transition: transform .25s ease; }
+body.drawer-open #sidebar { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.25); }
+#drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 190; }
+body.drawer-open #drawer-backdrop { display: block; }
+.burger-btn { background: transparent; border: none; font-size: 22px; line-height: 1; color: var(--text); cursor: pointer; padding: 4px 6px 4px 0; touch-action: manipulation; }
+.ch-page-head { display: flex; align-items: center; gap: 10px; padding: 6px 2px 14px; }
+.ch-page-title { font-size: 20px; font-weight: 800; color: var(--text); flex: 1; }
+.search-ch-label { font-size: 12px; font-weight: 800; color: var(--text-3); letter-spacing: .06em; margin: 16px 2px 8px; }
+.search-ch-label.first { margin-top: 2px; }
 .sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 9px 12px 9px 20px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
 .sb-txt-heading { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--text-3); margin: 18px 2px 6px; padding: 0 8px 7px; border-bottom: 1.5px solid rgba(120,120,120,.65); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
 .sb-txt-heading.first { margin-top: 2px; }
@@ -102,7 +96,9 @@ body {
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
 @media (min-width: 600px) {
-  #sidebar { display: flex; flex-direction: column; width: 200px; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 90; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; }
+  #sidebar { width: 200px; max-width: none; transform: none; transition: none; z-index: 90; }
+  body.drawer-open #sidebar { box-shadow: none; }
+  #drawer-backdrop, body.drawer-open #drawer-backdrop { display: none; }
   #main-col { margin-left: 200px; min-width: 0; }
   .header-top { display: none; }
   .header { border-bottom: none; }
@@ -359,7 +355,6 @@ body {
 .ch-score-badge.score-mid    { color: #c07a00; background: #fdf4e3; }
 .ch-score-badge.score-low    { color: #c0392b; background: #fdf0ee; }
 .ch-score-badge.score-none   { color: var(--text-3); background: transparent; }
-.ch-group.open .ch-score-badge { opacity: 0.7; }
 
 .text-separator { font-size: 15px; font-weight: 700; color: var(--text-3); letter-spacing: .08em; padding: 16px 2px 4px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .text-separator:first-child { padding-top: 4px; }
@@ -378,6 +373,7 @@ body {
 </head>
 <body>
 
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside id="sidebar">
   <div id="sb-chapters"></div>
   <div class="sb-footer">
@@ -388,6 +384,7 @@ body {
 <div id="main-col">
 <div class="header">
   <div class="header-top">
+    <button class="burger-btn" onclick="openDrawer()" aria-label="章を選ぶ">☰</button>
     <div class="app-title">財務会計論（計算）復習管理</div>
     <div class="header-actions">
       <button class="btn-sm" onclick="exportData()">バックアップ</button>
@@ -2839,8 +2836,9 @@ function scoreClass(score) {
 let probSearchQuery = '';
 
 // ── SIDEBAR (37) ──
-let sbSelectedChapter = null;
-let sbSelectedTimer = null;
+let currentChapter = localStorage.getItem('zaimu-keisan-offline-chapter') || null;
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
 function renderSidebar() {
   const wrap = document.getElementById('sb-chapters');
   if (!wrap) return;
@@ -2870,17 +2868,13 @@ function renderSidebar() {
     const score = calcChapterScore(chapters[ch]);
     const label = (score === null || score === 0) ? '–' : score;
     const name = ch.replace('第', '').replace(' ', '　');
-    sbHtml += `<button class="sb-ch-item${ch === sbSelectedChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
+    sbHtml += `<button class="sb-ch-item${ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
   });
   wrap.innerHTML = sbHtml;
 }
 function jumpToChapter(ch) {
-  sbSelectedChapter = ch;
-  clearTimeout(sbSelectedTimer);
-  sbSelectedTimer = setTimeout(() => {
-    sbSelectedChapter = null;
-    document.querySelectorAll('.sb-ch-item.selected').forEach(el => el.classList.remove('selected'));
-  }, 10000);
+  currentChapter = ch;
+  localStorage.setItem('zaimu-keisan-offline-chapter', ch);
   if (probSearchQuery) {
     probSearchQuery = '';
     const input = document.getElementById('prob-search-input');
@@ -2888,13 +2882,9 @@ function jumpToChapter(ch) {
     const clearBtn = document.getElementById('prob-search-clear');
     if (clearBtn) clearBtn.style.display = 'none';
   }
-  localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([ch]));
-  document.querySelectorAll('.ch-group.open').forEach(el => { if (el.dataset.ch !== ch) el.classList.remove('open'); });
+  closeDrawer();
   renderProblems();
-  requestAnimationFrame(() => {
-    const el = [...document.querySelectorAll('.ch-group')].find(g => g.dataset.ch === ch);
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
-  });
+  window.scrollTo(0, 0);
 }
 
 // ── PROBLEMS TAB ──
@@ -2925,12 +2915,62 @@ function toggleProbExpand(btn) {
   card.classList.toggle('expanded');
   btn.textContent = card.classList.contains('expanded') ? '▴' : '▾';
 }
+function buildProbCard(probId) {
+  const prob = getProbById(probId);
+  const latest = getLatest(probId);
+  const evalVal = latest?.eval || null;
+  const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  let daysStr = '';
+  if (latest?.date) {
+    const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
+    daysStr = diff === 0 ? '今日' : `${diff}日前`;
+  }
+  const rightHtml = latest ? `
+    <div class="prob-right">
+      <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
+      <div class="prob-right-item"><span class="prob-right-val">${latest.time ? latest.time+'分' : '–'}</span></div>
+      <div class="prob-right-item"><span class="prob-right-eval-val eval-${evalVal || 'none'}">${evalLabel || '–'}</span></div>
+    </div>` : `
+    <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">未実施</span></div>`;
+  const impClass = prob.imp === 'A' ? 'imp-badge imp-A'
+    : prob.imp === 'B' ? 'imp-badge imp-B'
+    : prob.imp === 'C' ? 'imp-badge imp-C'
+    : 'imp-badge imp-dash';
+  const impText = (prob.imp === 'A' || prob.imp === 'B' || prob.imp === 'C') ? prob.imp : 'ー';
+  const hasMemo = !!(state.memos && state.memos[probId]);
+  const memoBtnHtml = hasMemo
+    ? `<button class="prob-memo-btn" onclick="event.stopPropagation();openMemoPopup('${probId}')">メモ</button>`
+    : '';
+  const hist = getHistory(probId);
+  const expandHtml = latest ? `
+    <div class="prob-expand-body">
+      <div class="prob-expand-row"><span>前回評価</span><b class="eval-${evalVal}">${evalLabel}</b></div>
+      <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
+      <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
+      <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
+      ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
+    </div>` : `
+    <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
+  const card = document.createElement('div');
+  card.className = 'prob-card';
+  card.dataset.probId = probId;
+  card.innerHTML = `
+    <div class="prob-header" onclick="openProbDetail('${probId}')">
+      <span class="${impClass}">${impText}</span>
+      <div class="prob-left">
+        <div class="prob-title">${prob.title}</div>
+        <div class="prob-id-sub">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</div>
+      </div>
+      ${memoBtnHtml}
+      ${rightHtml}
+      <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
+    </div>
+    <div class="prob-expand">${expandHtml}</div>`;
+  return card;
+}
 function renderProblems() {
   const savedScroll = window.scrollY;
   const ct = document.getElementById('tab-problems');
-  const openChapters = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
-  document.querySelectorAll('.ch-group.open').forEach(el => openChapters.add(el.dataset.ch));
-
   ct.innerHTML = '';
   const searching = probSearchQuery.trim().length > 0;
   let matchCount = 0;
@@ -2940,142 +2980,59 @@ function renderProblems() {
   state.problems.forEach(probId => {
     const prob = getProbById(probId);
     if (!prob) return;
-    if (searching && !probMatchesSearch(prob, probId, probSearchQuery)) return;
     if (!chapters[prob.ch]) { chapters[prob.ch] = []; chapterOrder.push(prob.ch); }
     chapters[prob.ch].push(probId);
   });
-
-  // テキスト章番号順にソート
   chapterOrder.sort((a, b) => {
-    const ai = CHAPTER_ORDER.indexOf(a);
-    const bi = CHAPTER_ORDER.indexOf(b);
+    const ai = CHAPTER_ORDER.indexOf(a), bi = CHAPTER_ORDER.indexOf(b);
     if (ai === -1 && bi === -1) return 0;
     if (ai === -1) return 1;
     if (bi === -1) return -1;
     return ai - bi;
   });
+  if (!currentChapter || !chapters[currentChapter]) {
+    currentChapter = chapterOrder[0] || null;
+    if (currentChapter) localStorage.setItem('zaimu-keisan-offline-chapter', currentChapter);
+  }
 
-  let prevTextNum = null;
-  chapterOrder.forEach(ch => {
-    const probIds = chapters[ch];
-    matchCount += probIds.length;
-    const chDisplay = ch.replace('第', '').replace(' ', '　');
-    const textNum = CHAPTER_TEXT_NUM[ch] || '';
-
-    if (textNum && textNum !== prevTextNum) {
-      const sep = document.createElement('div');
-      sep.className = 'text-separator';
-      sep.textContent = 'テキスト' + textNum;
-      ct.appendChild(sep);
-      prevTextNum = textNum;
+  if (searching) {
+    let first = true;
+    chapterOrder.forEach(ch => {
+      const probIds = chapters[ch].filter(id => probMatchesSearch(getProbById(id), id, probSearchQuery));
+      if (!probIds.length) return;
+      matchCount += probIds.length;
+      const label = document.createElement('div');
+      label.className = 'search-ch-label' + (first ? ' first' : '');
+      label.textContent = ch.replace('第', '').replace(' ', '　');
+      ct.appendChild(label);
+      first = false;
+      probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
+    });
+    if (matchCount === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = '該当する問題がありません';
+      ct.appendChild(empty);
     }
-
-    const group = document.createElement('div');
-    group.className = 'ch-group' + ((openChapters.has(ch) || searching) ? ' open' : '');
-    group.dataset.ch = ch;
-
-    const groupHeader = document.createElement('div');
-    groupHeader.className = 'ch-group-header';
-    groupHeader.onclick = () => {
-      group.classList.toggle('open');
-      const set = new Set(JSON.parse(localStorage.getItem('zaimu-keisan-offline-chopen') || '[]'));
-      if (group.classList.contains('open')) set.add(ch); else set.delete(ch);
-      localStorage.setItem('zaimu-keisan-offline-chopen', JSON.stringify([...set]));
-    };
+  } else if (currentChapter) {
+    const probIds = chapters[currentChapter];
     const chScore = calcChapterScore(probIds);
     const chScoreLabel = (chScore === null || chScore === 0) ? '–' : chScore;
     const chScoreCls = scoreClass(chScore === 0 ? null : chScore);
-    groupHeader.innerHTML = `
-      <span class="ch-group-title">${chDisplay}</span>
-      <span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
-    group.appendChild(groupHeader);
-
-    const groupBody = document.createElement('div');
-    groupBody.className = 'ch-group-body';
-
-    probIds.forEach((probId) => {
-      const prob = getProbById(probId);
-      if (!prob) return;
-      const latest = getLatest(probId);
-      const evalVal = latest?.eval || null;
-      const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
-
-      let daysStr = '';
-      if (latest?.date) {
-        const diff = Math.floor((Date.now() - new Date(latest.date).getTime()) / 86400000);
-        daysStr = diff === 0 ? '今日' : `${diff}日前`;
-      }
-
-      const rightHtml = latest ? `
-        <div class="prob-right">
-          <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
-          <div class="prob-right-item"><span class="prob-right-val">${latest.time ? latest.time+'分' : '–'}</span></div>
-          <div class="prob-right-item"><span class="prob-right-eval-val eval-${evalVal || 'none'}">${evalLabel || '–'}</span></div>
-        </div>` : `
-        <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">未実施</span></div>`;
-
-      const impClass = prob.imp === 'A' ? 'imp-badge imp-A'
-        : prob.imp === 'B' ? 'imp-badge imp-B'
-        : prob.imp === 'C' ? 'imp-badge imp-C'
-        : 'imp-badge imp-dash';
-      const impText = (prob.imp === 'A' || prob.imp === 'B' || prob.imp === 'C') ? prob.imp : 'ー';
-
-      const hasMemo = !!(state.memos && state.memos[probId]);
-      const memoBtnHtml = hasMemo
-        ? `<button class="prob-memo-btn" onclick="event.stopPropagation();openMemoPopup('${probId}')">メモ</button>`
-        : '';
-
-      const hist = getHistory(probId);
-      const expandHtml = latest ? `
-        <div class="prob-expand-body">
-          <div class="prob-expand-row"><span>前回評価</span><b class="eval-${evalVal}">${evalLabel}</b></div>
-          <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
-          <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
-          <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
-          ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
-        </div>` : `
-        <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
-
-      const card = document.createElement('div');
-      card.className = 'prob-card';
-      card.dataset.probId = probId;
-
-      card.innerHTML = `
-        <div class="prob-header" onclick="openProbDetail('${probId}')">
-          <span class="${impClass}">${impText}</span>
-          <div class="prob-left">
-            <div class="prob-title">${prob.title}</div>
-            <div class="prob-id-sub">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</div>
-          </div>
-          ${memoBtnHtml}
-          ${rightHtml}
-          <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
-        </div>
-        <div class="prob-expand">${expandHtml}</div>`;
-
-      groupBody.appendChild(card);
-    });
-
-    group.appendChild(groupBody);
-    ct.appendChild(group);
-  });
-
-  if (searching && matchCount === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'search-empty';
-    empty.textContent = '該当する問題がありません';
-    ct.appendChild(empty);
-  }
-  const countEl = document.getElementById('prob-search-count');
-  if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
-  renderSidebar();
-
-  if (!searching) {
+    const head = document.createElement('div');
+    head.className = 'ch-page-head';
+    head.innerHTML = `<span class="ch-page-title">${currentChapter.replace('第', '').replace(' ', '　')}</span><span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
+    ct.appendChild(head);
+    probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
     const addDiv = document.createElement('div');
     addDiv.className = 'add-section';
     addDiv.innerHTML = `<button class="btn-add" style="width:100%;padding:10px;" onclick="openNewProbModal()">＋ 問題を追加する</button>`;
     ct.appendChild(addDiv);
   }
+
+  const countEl = document.getElementById('prob-search-count');
+  if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
+  renderSidebar();
   requestAnimationFrame(() => window.scrollTo(0, savedScroll));
 }
 
@@ -3469,6 +3426,7 @@ function openNewProbModal() {
   const chSel = document.getElementById('new-prob-ch');
   chSel.innerHTML = '<option value="">章を選択...</option>'
     + Object.keys(CHAPTER_RONTEN_POOL).map(ch => `<option value="${ch}">${ch}</option>`).join('');
+  if (currentChapter && CHAPTER_RONTEN_POOL[currentChapter]) { chSel.value = currentChapter; onNewProbChChange(); }
 
   const rontenChSel = document.getElementById('new-prob-ronten-ch');
   rontenChSel.innerHTML = '<option value="">① 章を選択...</option>'
