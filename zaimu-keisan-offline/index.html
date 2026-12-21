@@ -93,6 +93,36 @@ body {
 .prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
 .prob-right-lbl { font-size: 8px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
+/* SEARCH BAR (65) */
+.prob-search-wrap { padding: 12px 14px 0; max-width: 700px; margin: 0 auto; }
+.prob-search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius); padding: 0 8px 0 12px; }
+.prob-search-bar:focus-within { border-color: var(--text); }
+.prob-search-icon { color: var(--text-3); flex-shrink: 0; display: flex; }
+#prob-search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 16px; padding: 11px 0; color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; -webkit-appearance: none; }
+#prob-search-input::placeholder { color: var(--text-3); font-size: 13px; }
+#prob-search-count { font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+#prob-search-clear { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(0,0,0,0.08); color: var(--text-2); font-size: 14px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; }
+.search-empty { text-align: center; color: var(--text-3); font-size: 13px; padding: 32px 0; }
+
+/* EXPANDABLE ROW (93) */
+.prob-expand-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 13px; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
+.prob-expand-btn:active { background: var(--bg); }
+.prob-expand { display: none; border-top: 1px dashed var(--border); background: var(--bg); }
+.prob-card.expanded .prob-expand { display: block; }
+.prob-expand-body { padding: 10px 14px 12px 52px; }
+.prob-expand-row { display: flex; gap: 12px; font-size: 12px; padding: 2px 0; }
+.prob-expand-row span { color: var(--text-3); min-width: 64px; }
+.prob-expand-row b { font-weight: 700; }
+.prob-expand-empty { font-size: 12px; color: var(--text-3); }
+.prob-expand-reasons, .hist-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* REASON CHIPS (54) */
+.reason-section { margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.reason-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.reason-chip { padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 700; cursor: pointer; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; touch-action: manipulation; }
+.reason-chip.selected { background: var(--text); border-color: var(--text); color: #fff; }
+.reason-chip-static { padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 700; }
+
 /* MEMO BUTTON on card */
 .prob-memo-btn {
   font-size: 10px;
@@ -394,6 +424,14 @@ body {
   </div>
 </div>
 
+<div id="prob-search-wrap" class="prob-search-wrap">
+  <div class="prob-search-bar">
+    <span class="prob-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+    <input id="prob-search-input" type="search" placeholder="問題番号・タイトル・論点で検索" autocomplete="off" oninput="onProbSearchInput(this)">
+    <span id="prob-search-count"></span>
+    <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
+  </div>
+</div>
 <div id="tab-problems" class="content"></div>
 <div id="tab-ronten" class="content" style="display:none"></div>
 <div id="tab-urgent" class="content" style="display:none"></div>
@@ -441,6 +479,10 @@ body {
     <!-- STEP 2: 論点評価 -->
     <div class="modal-step" id="modal-step2">
       <div id="modal-ronten-list"></div>
+      <div class="form-section reason-section">
+        <label class="form-label">間違い理由（任意・複数可）</label>
+        <div class="reason-chips" id="reason-chips"></div>
+      </div>
       <div class="form-section memo-input-section">
         <label class="form-label">メモ（任意・追記されます）</label>
         <div class="memo-trigger empty" id="memo-trigger" onclick="openMemoInputPopup()">気づいたことや間違えたポイントを記録...</div>
@@ -2833,6 +2875,7 @@ function scoreClass(score) {
 
 // ── TAB ──
 let curTab = 'problems';
+let probSearchQuery = '';
 function setTab(tab, btn) {
   curTab = tab;
   localStorage.setItem('zaimu-keisan-offline-uitab', tab);
@@ -2841,12 +2884,40 @@ function setTab(tab, btn) {
   ['problems','ronten','urgent'].forEach(t => {
     document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
   });
+  document.getElementById('prob-search-wrap').style.display = tab==='problems' ? 'block' : 'none';
   if (tab==='problems') renderProblems();
   if (tab==='ronten') renderRonten();
   if (tab==='urgent') renderUrgent();
 }
 
 // ── PROBLEMS TAB ──
+function _normSearch(str) {
+  return String(str || '').toLowerCase().replace(/[\s　\-ー－]/g, '');
+}
+function probMatchesSearch(prob, probId, query) {
+  const q = _normSearch(query);
+  if (!q) return true;
+  const hay = _normSearch([prob.id, prob.num || '', prob.title, prob.ch, prob.imp || '', getRonten(probId).join(' ')].join(' '));
+  return hay.includes(q);
+}
+function onProbSearchInput(el) {
+  probSearchQuery = el.value;
+  document.getElementById('prob-search-clear').style.display = el.value ? 'flex' : 'none';
+  renderProblems();
+}
+function clearProbSearch() {
+  const input = document.getElementById('prob-search-input');
+  input.value = '';
+  probSearchQuery = '';
+  document.getElementById('prob-search-clear').style.display = 'none';
+  renderProblems();
+  input.focus();
+}
+function toggleProbExpand(btn) {
+  const card = btn.closest('.prob-card');
+  card.classList.toggle('expanded');
+  btn.textContent = card.classList.contains('expanded') ? '▴' : '▾';
+}
 function renderProblems() {
   const savedScroll = window.scrollY;
   const ct = document.getElementById('tab-problems');
@@ -2854,12 +2925,15 @@ function renderProblems() {
   document.querySelectorAll('.ch-group.open').forEach(el => openChapters.add(el.dataset.ch));
 
   ct.innerHTML = '';
+  const searching = probSearchQuery.trim().length > 0;
+  let matchCount = 0;
 
   const chapters = {};
   const chapterOrder = [];
   state.problems.forEach(probId => {
     const prob = getProbById(probId);
     if (!prob) return;
+    if (searching && !probMatchesSearch(prob, probId, probSearchQuery)) return;
     if (!chapters[prob.ch]) { chapters[prob.ch] = []; chapterOrder.push(prob.ch); }
     chapters[prob.ch].push(probId);
   });
@@ -2877,6 +2951,7 @@ function renderProblems() {
   let prevTextNum = null;
   chapterOrder.forEach(ch => {
     const probIds = chapters[ch];
+    matchCount += probIds.length;
     const chDisplay = ch.replace('第', '').replace(' ', '　');
     const textNum = CHAPTER_TEXT_NUM[ch] || '';
 
@@ -2889,7 +2964,7 @@ function renderProblems() {
     }
 
     const group = document.createElement('div');
-    group.className = 'ch-group' + (openChapters.has(ch) ? ' open' : '');
+    group.className = 'ch-group' + ((openChapters.has(ch) || searching) ? ' open' : '');
     group.dataset.ch = ch;
 
     const groupHeader = document.createElement('div');
@@ -2943,6 +3018,17 @@ function renderProblems() {
         ? `<button class="prob-memo-btn" onclick="event.stopPropagation();openMemoPopup('${probId}')">メモ</button>`
         : '';
 
+      const hist = getHistory(probId);
+      const expandHtml = latest ? `
+        <div class="prob-expand-body">
+          <div class="prob-expand-row"><span>前回評価</span><b class="eval-${evalVal}">${evalLabel}</b></div>
+          <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
+          <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
+          <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
+          ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
+        </div>` : `
+        <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
+
       const card = document.createElement('div');
       card.className = 'prob-card';
       card.dataset.probId = probId;
@@ -2956,7 +3042,9 @@ function renderProblems() {
           </div>
           ${memoBtnHtml}
           ${rightHtml}
-        </div>`;
+          <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
+        </div>
+        <div class="prob-expand">${expandHtml}</div>`;
 
       groupBody.appendChild(card);
     });
@@ -2965,10 +3053,21 @@ function renderProblems() {
     ct.appendChild(group);
   });
 
-  const addDiv = document.createElement('div');
-  addDiv.className = 'add-section';
-  addDiv.innerHTML = `<button class="btn-add" style="width:100%;padding:10px;" onclick="openNewProbModal()">＋ 問題を追加する</button>`;
-  ct.appendChild(addDiv);
+  if (searching && matchCount === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'search-empty';
+    empty.textContent = '該当する問題がありません';
+    ct.appendChild(empty);
+  }
+  const countEl = document.getElementById('prob-search-count');
+  if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
+
+  if (!searching) {
+    const addDiv = document.createElement('div');
+    addDiv.className = 'add-section';
+    addDiv.innerHTML = `<button class="btn-add" style="width:100%;padding:10px;" onclick="openNewProbModal()">＋ 問題を追加する</button>`;
+    ct.appendChild(addDiv);
+  }
   requestAnimationFrame(() => window.scrollTo(0, savedScroll));
 }
 
@@ -3014,6 +3113,7 @@ function openProbDetail(probId) {
               ${entry.time ? `<span class="hist-entry-time">${entry.time}分</span>` : ''}
             </div>
             ${rontenRows ? `<div class="hist-entry-body">${rontenRows}</div>` : ''}
+            ${entry.reasons && entry.reasons.length ? `<div class="hist-reasons">${entry.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
           </div>`;
       }).join('');
   document.getElementById('pd-hist').innerHTML = histHtml;
@@ -3076,16 +3176,31 @@ function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; 
 let modalProbId = null;
 let modalEval = null;
 let modalRontenEvals = {};
+let modalReasons = [];
+const REASON_CHIPS = ['仕訳ミス','集計ミス','読み落とし','時間切れ','理解不足'];
 
 // ── TIMER ──
 let timerProbId = null;
 let timerStart = null;
 let timerInterval = null;
 
+function renderReasonChips() {
+  const el = document.getElementById('reason-chips');
+  if (!el) return;
+  el.innerHTML = REASON_CHIPS.map(r =>
+    `<button type="button" class="reason-chip${modalReasons.includes(r) ? ' selected' : ''}" onclick="toggleReasonChip('${r}')">${r}</button>`
+  ).join('');
+}
+function toggleReasonChip(r) {
+  modalReasons = modalReasons.includes(r) ? modalReasons.filter(x => x !== r) : [...modalReasons, r];
+  renderReasonChips();
+}
 function openModal(probId) {
   modalProbId = probId;
   modalEval = null;
   modalRontenEvals = {};
+  modalReasons = [];
+  renderReasonChips();
   const prob = getProbById(probId);
   document.getElementById('modal-title').textContent = `[${probId}] ${prob.title}`;
   document.getElementById('modal-subtitle').textContent = '問題の評価と論点を記録します';
@@ -3212,7 +3327,8 @@ function saveRecord() {
     eval: modalEval,
     date,
     time,
-    ronten: { ...modalRontenEvals }
+    ronten: { ...modalRontenEvals },
+    ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
   };
   if (!state.history[modalProbId]) state.history[modalProbId] = [];
   state.history[modalProbId].push(entry);
