@@ -547,8 +547,10 @@ body.drawer-open #drawer-backdrop { display: block; }
 </div>
 
 <script>
-// ── 連結（29章）総合問題 ──
-const RENKETU_CH = '第29章 連結会計';
+// ── 連結（29章）: 高野問題と田中総合問題をサイドバーで分ける ──
+const TAKANO_CH = '第29章 連結会計（高野）';
+const RENKETU_CH = '第29章 連結会計（田中）';
+const OLD_RENKETU_CH = '第29章 連結会計';
 // 移行用: 旧29章問題のID（記録・メモの除去対象）
 const OLD_RENKETU_IDS = ["1-1", "1-2", "1-3", "1-4", "1-6", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4", "2-6", "2-7", "2-8", "2-9", "2-10", "2-11", "2-12", "2-13", "2-14", "2-15", "2-16", "2-17", "2-18", "3-2", "3-5", "3-6", "3-7", "3-8", "3-9", "3-12", "3-13", "3-14", "3-15", "3-16", "4-1", "4-2", "4-3", "4-4", "4-10", "4-11", "4-12"];
 
@@ -572,7 +574,8 @@ const CHAPTER_ORDER = [
   "第26章 会計方針の開示、会計上の変更及び誤謬の訂正",
   "第27章 中間財務諸表",
   "第28章 収益認識",
-  "第29章 連結会計",
+  "第29章 連結会計（高野）",
+  "第29章 連結会計（田中）",
   "第30章 持分法会計",
   "第31章 包括利益",
   "第32章 連結退職給付",
@@ -604,7 +607,8 @@ const CHAPTER_TEXT_NUM = {
   "第26章 会計方針の開示、会計上の変更及び誤謬の訂正": "5",
   "第27章 中間財務諸表": "5",
   "第28章 収益認識": "5",
-  "第29章 連結会計": "6・7",
+  "第29章 連結会計（高野）": "6・7",
+  "第29章 連結会計（田中）": "6・7",
   "第30章 持分法会計": "8",
   "第31章 包括利益": "8",
   "第32章 連結退職給付": "8",
@@ -616,81 +620,343 @@ const CHAPTER_TEXT_NUM = {
   "第40章 事業分離会計": "10",
 };
 
+// ── 29章 高野問題（復活分。記録は通常の5段階） ──
+const TAKANO_PROBLEMS = [
+ {
+  "id": "1-1",
+  "ch": "第29章 連結会計（高野）",
+  "title": "支配獲得日の資本連結",
+  "imp": "A"
+ },
+ {
+  "id": "1-2",
+  "ch": "第29章 連結会計（高野）",
+  "title": "支配獲得後の資本連結―開始仕訳",
+  "imp": "A"
+ },
+ {
+  "id": "1-3",
+  "ch": "第29章 連結会計（高野）",
+  "title": "評価差額の計上",
+  "imp": "A"
+ },
+ {
+  "id": "1-4",
+  "ch": "第29章 連結会計（高野）",
+  "title": "剰余金の配当",
+  "imp": "A"
+ },
+ {
+  "id": "1-6",
+  "ch": "第29章 連結会計（高野）",
+  "title": "取得関連費用（連結）",
+  "imp": "A"
+ },
+ {
+  "id": "1-8",
+  "ch": "第29章 連結会計（高野）",
+  "title": "評価差額の実現",
+  "imp": "A"
+ },
+ {
+  "id": "1-9",
+  "ch": "第29章 連結会計（高野）",
+  "title": "識別可能無形資産の区分認識",
+  "imp": "A"
+ },
+ {
+  "id": "2-0",
+  "ch": "第29章 連結会計（高野）",
+  "title": "商品売買の基本的な調整（総論）",
+  "imp": "-"
+ },
+ {
+  "id": "2-1",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結会社間の商品売買（ダウンストリーム）",
+  "imp": "A"
+ },
+ {
+  "id": "2-2",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結会社間の商品売買（アップストリーム）",
+  "imp": "A"
+ },
+ {
+  "id": "2-3",
+  "ch": "第29章 連結会計（高野）",
+  "title": "未達取引",
+  "imp": "B"
+ },
+ {
+  "id": "2-4",
+  "ch": "第29章 連結会計（高野）",
+  "title": "未実現損失",
+  "imp": "C"
+ },
+ {
+  "id": "2-6",
+  "ch": "第29章 連結会計（高野）",
+  "title": "固定資産の売買（土地）",
+  "imp": "A"
+ },
+ {
+  "id": "2-7",
+  "ch": "第29章 連結会計（高野）",
+  "title": "固定資産の売買（建物）",
+  "imp": "A"
+ },
+ {
+  "id": "2-8",
+  "ch": "第29章 連結会計（高野）",
+  "title": "資金取引・利息の相殺",
+  "imp": "A"
+ },
+ {
+  "id": "2-9",
+  "ch": "第29章 連結会計（高野）",
+  "title": "社債（発行時取得）",
+  "imp": "C"
+ },
+ {
+  "id": "2-10",
+  "ch": "第29章 連結会計（高野）",
+  "title": "社債（発行後取得・実質的な償還）",
+  "imp": "A"
+ },
+ {
+  "id": "2-11",
+  "ch": "第29章 連結会計（高野）",
+  "title": "決算日差異の調整",
+  "imp": "B"
+ },
+ {
+  "id": "2-12",
+  "ch": "第29章 連結会計（高野）",
+  "title": "子会社間取引",
+  "imp": "B"
+ },
+ {
+  "id": "2-13",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結に係る税効果の整理",
+  "imp": "A"
+ },
+ {
+  "id": "2-14",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結応用① ソフトウェアの開発",
+  "imp": "B"
+ },
+ {
+  "id": "2-15",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結応用② 商品の備品への転用",
+  "imp": "B"
+ },
+ {
+  "id": "2-16",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結応用③ 使用料・出向者給与等の相殺",
+  "imp": "B"
+ },
+ {
+  "id": "2-17",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結応用④ 評価差額が絡む土地の売買",
+  "imp": "A"
+ },
+ {
+  "id": "2-18",
+  "ch": "第29章 連結会計（高野）",
+  "title": "成果連結応用⑤ 親子会社間のリース取引",
+  "imp": "B"
+ },
+ {
+  "id": "3-2",
+  "ch": "第29章 連結会計（高野）",
+  "title": "段階的に連結子会社となる場合（段階取得に係る差損益）",
+  "imp": "A"
+ },
+ {
+  "id": "3-5",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結子会社の追加取得",
+  "imp": "A"
+ },
+ {
+  "id": "3-6",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結子会社の一部売却",
+  "imp": "A"
+ },
+ {
+  "id": "3-7",
+  "ch": "第29章 連結会計（高野）",
+  "title": "一部売却と投資に対する税効果",
+  "imp": "A"
+ },
+ {
+  "id": "3-8",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結から持分法への移行",
+  "imp": "A"
+ },
+ {
+  "id": "3-9",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結除外",
+  "imp": "A"
+ },
+ {
+  "id": "3-12",
+  "ch": "第29章 連結会計（高野）",
+  "title": "資本剰余金の補填",
+  "imp": "C"
+ },
+ {
+  "id": "3-13",
+  "ch": "第29章 連結会計（高野）",
+  "title": "連結除外（資本剰余金がある場合）",
+  "imp": "A"
+ },
+ {
+  "id": "3-14",
+  "ch": "第29章 連結会計（高野）",
+  "title": "評価差額の実現と一部売却",
+  "imp": "A"
+ },
+ {
+  "id": "3-15",
+  "ch": "第29章 連結会計（高野）",
+  "title": "アップストリームと一部売却",
+  "imp": "A"
+ },
+ {
+  "id": "3-16",
+  "ch": "第29章 連結会計（高野）",
+  "title": "一部売却と投資に対する税効果（売却年度の処理）",
+  "imp": "A"
+ },
+ {
+  "id": "4-1",
+  "ch": "第29章 連結会計（高野）",
+  "title": "持分比率が増加する増資",
+  "imp": "B"
+ },
+ {
+  "id": "4-2",
+  "ch": "第29章 連結会計（高野）",
+  "title": "持分比率が減少する増資",
+  "imp": "A"
+ },
+ {
+  "id": "4-3",
+  "ch": "第29章 連結会計（高野）",
+  "title": "間接所有",
+  "imp": "A"
+ },
+ {
+  "id": "4-4",
+  "ch": "第29章 連結会計（高野）",
+  "title": "子会社の欠損",
+  "imp": "A"
+ },
+ {
+  "id": "4-10",
+  "ch": "第29章 連結会計（高野）",
+  "title": "間接所有と未実現利益（孫会社）",
+  "imp": "B"
+ },
+ {
+  "id": "4-11",
+  "ch": "第29章 連結会計（高野）",
+  "title": "自己株式の取得・処分",
+  "imp": "C"
+ },
+ {
+  "id": "4-12",
+  "ch": "第29章 連結会計（高野）",
+  "title": "親会社株式",
+  "imp": "C"
+ }
+];
+
 // ── MASTER DATA ──
 const ALL_PROBLEMS = [
  {
   "id": "renketu-kiso-1",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "基礎-1",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-kiso-2",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "基礎-2",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-kiso-3",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "基礎-3",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-kiso-4",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "基礎-4",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-1",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-1",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-2",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-2",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-3",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-3",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-4",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-4",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-5",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-5",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-6",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-6",
   "imp": "-",
   "num": ""
  },
  {
   "id": "renketu-oyo-7",
-  "ch": "第29章 連結会計",
+  "ch": "第29章 連結会計（田中）",
   "title": "応用-7",
   "imp": "-",
   "num": ""
@@ -1486,11 +1752,12 @@ const ALL_PROBLEMS = [
 const STORE_KEY = 'zaimu-keisan-offline-v1';
 const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
 
-let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 3 };
+let state = { problems: [...TAKANO_PROBLEMS, ...ALL_PROBLEMS].map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 4 };
 
 function load() {
   try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
   migrateState();
+  try { const savedCh = localStorage.getItem('zaimu-keisan-offline-chapter'); if (savedCh) currentChapter = savedCh; } catch(e){}
   syncNewProblems();
   save();
 }
@@ -1500,10 +1767,11 @@ function migrateState() {
   if (!Array.isArray(state.problems)) state.problems = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
-  const isOld = !(state.schemaVersion >= 3);
+  const prevSchema = state.schemaVersion || 0;
+  const isOld = !(prevSchema >= 3);
   if (isOld) {
     // 旧29章問題（高野問題・旧形式で追加された29章問題）とその記録・メモを除去
-    const oldCustomIds = (state.customProblems || []).filter(pr => pr.ch === RENKETU_CH).map(pr => pr.id);
+    const oldCustomIds = (state.customProblems || []).filter(pr => pr.ch === OLD_RENKETU_CH).map(pr => pr.id);
     const removeIds = new Set([...OLD_RENKETU_IDS, ...oldCustomIds]);
     const firstRemovedIdx = state.problems.findIndex(id => removeIds.has(id));
     state.problems = state.problems.filter(id => !removeIds.has(id));
@@ -1521,13 +1789,33 @@ function migrateState() {
       state.problems.splice(insertAt, 0, ...missing);
     }
   }
+  if (prevSchema < 4) {
+    // 29章を高野／田中に分離: 旧章名で追加されたカスタム問題は田中側へ
+    (state.customProblems || []).forEach(pr => { if (pr.ch === OLD_RENKETU_CH) pr.ch = RENKETU_CH; });
+    // 選択中だった旧「29章 連結会計」は田中側に引き継ぐ
+    try {
+      if (localStorage.getItem('zaimu-keisan-offline-chapter') === OLD_RENKETU_CH) {
+        localStorage.setItem('zaimu-keisan-offline-chapter', RENKETU_CH);
+      }
+    } catch(e){}
+    // 高野43問を一度だけ追加（田中11問の前に置く）。過去記録は復元しない
+    const missingTakano = TAKANO_PROBLEMS.map(pr => pr.id).filter(id => !state.problems.includes(id));
+    if (missingTakano.length) {
+      let insertAt = state.problems.findIndex(id => {
+        const pr = [...TAKANO_PROBLEMS, ...ALL_PROBLEMS, ...(state.customProblems || [])].find(x => x.id === id);
+        return pr && pr.ch === RENKETU_CH;
+      });
+      if (insertAt === -1) insertAt = state.problems.length;
+      state.problems.splice(insertAt, 0, ...missingTakano);
+    }
+  }
   // 旧データの除去（記録の問題評価・時間・理由・メモは保持）
   delete state.ronten;
   Object.values(state.history).forEach(hist => {
     if (Array.isArray(hist)) hist.forEach(entry => { if (entry) delete entry.ronten; });
   });
   (state.customProblems || []).forEach(pr => { delete pr.defaultRonten; });
-  state.schemaVersion = 3;
+  if (prevSchema < 4) state.schemaVersion = 4;
 }
 function syncNewProblems() {
   if (!state.problems) state.problems = [];
@@ -1548,7 +1836,7 @@ function save() {
 }
 function today() { return new Date().toISOString().split('T')[0]; }
 function getAllProblems() {
-  return [...ALL_PROBLEMS, ...(state.customProblems || [])];
+  return [...TAKANO_PROBLEMS, ...ALL_PROBLEMS, ...(state.customProblems || [])];
 }
 function getProbById(id) {
   return getAllProblems().find(p => p.id === id);
@@ -2251,7 +2539,7 @@ function saveSpotEdit() {
 
 // ── BACKUP / RESTORE ──
 async function exportData() {
-  const data = { version:3, label:'財務ー計算', exportedAt: new Date().toISOString(), state };
+  const data = { version:4, label:'財務ー計算', exportedAt: new Date().toISOString(), state };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const file = new File([blob], 'zaimu_keisan_backup.json', {type:'application/json'});
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
