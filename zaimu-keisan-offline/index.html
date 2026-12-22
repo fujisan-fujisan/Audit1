@@ -233,7 +233,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 .prob-detail-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
 .prob-detail-overlay.open { display: flex; }
 .prob-detail-modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,.25); }
-.prob-detail-header { background: var(--bg); border-radius: 14px 14px 0 0; padding: 16px 16px 14px; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--border); }
+.prob-detail-header { background: var(--bg); border-radius: 14px 14px 0 0; padding: 16px 16px 14px; position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--border); }
 .prob-detail-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 10px; }
 .prob-detail-meta { display: flex; gap: 16px; align-items: center; }
 .prob-detail-close { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.08); border: none; color: var(--text-2); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -344,7 +344,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 .matrix-date { font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .matrix-head-score { font-size: 10px; color: var(--text-3); font-weight: 700; margin-top: 2px; }
 .matrix-spot-cell { text-align: left !important; position: sticky; left: 0; background: var(--surface); z-index: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-.matrix-table thead .matrix-spot-cell { background: var(--bg); }
+.matrix-table thead .matrix-spot-cell { background: var(--bg); z-index: 2; }
 .matrix-rank { font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; margin-right: 2px; }
 .mx-ok { color: var(--text-2); }
 .mx-none { color: var(--text-3); }
