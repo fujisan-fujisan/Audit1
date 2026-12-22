@@ -254,8 +254,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 .hist-entry-date { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .hist-entry-time { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .hist-entry-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
-.hist-ronten-row { display: flex; align-items: center; gap: 6px; }
-.hist-ronten-name { font-size: 11px; color: var(--text); flex: 1; line-height: 1.4; }
+.hist-score-raw { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .prob-meta-badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; }
 .badge-oo { background: #e8f7f0; color: #1a7a4a; }
@@ -281,14 +280,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 .modal-handle { width: 32px; height: 3px; background: var(--border-strong); border-radius: 999px; margin: 0 auto 16px; }
 .modal-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .modal-subtitle { font-size: 11px; color: var(--text-2); margin-bottom: 16px; }
-.modal-step { display: none; }
-.modal-step.active { display: block; }
-
-/* step indicator */
-.step-indicator { display: flex; gap: 6px; align-items: center; margin-bottom: 16px; }
-.step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); transition: background .2s; }
-.step-dot.active { background: var(--text); }
-.step-label { font-size: 11px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 /* form elements */
 .form-section { margin-bottom: 14px; }
@@ -318,10 +309,13 @@ body.drawer-open #drawer-backdrop { display: block; }
 .rb.sel-x  { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
 .rb.sel-xx { background: #fde; border-color: #900; color: #900; }
 
-/* ronten item in modal */
-.modal-ronten-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
-.modal-ronten-item:last-child { border-bottom: none; }
-.modal-ronten-name { font-size: 12px; color: var(--text); margin-bottom: 6px; line-height: 1.5; }
+/* 回答箇所（29章）記録 */
+.spot-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.spot-item:last-child { border-bottom: none; }
+.spot-rank { font-size: 12px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; flex-shrink: 0; min-width: 14px; text-align: center; }
+.spot-name { flex: 1; min-width: 0; font-size: 13px; color: var(--text); line-height: 1.5; word-break: break-all; }
+.spot-empty-msg { font-size: 13px; color: var(--text-2); text-align: center; padding: 14px 0; line-height: 1.7; }
+.spot-score-preview { font-size: 12px; color: var(--text-2); text-align: right; margin-top: 10px; font-weight: 700; }
 
 /* modal buttons */
 .modal-btns { display: flex; gap: 8px; margin-top: 16px; }
@@ -329,14 +323,34 @@ body.drawer-open #drawer-backdrop { display: block; }
 .btn-next { flex: 2; padding: 11px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
 .btn-next:disabled { opacity: .4; pointer-events: none; }
 
-/* RONTEN EDIT MODAL */
-.ronten-edit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-.ronten-edit-item { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.ronten-edit-name { flex: 1; font-size: 12px; }
-.ronten-edit-del { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.ronten-edit-del:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
-.ronten-add-row { display: flex; gap: 6px; }
-.btn-add-ronten { padding: 7px 12px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+/* 回答箇所編集（29章） */
+.spot-edit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.spot-edit-row { display: flex; align-items: center; gap: 6px; }
+.spot-edit-input { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; }
+.spot-edit-input:focus { border-color: var(--text); }
+.rank-btn { width: 38px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-3); font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; flex-shrink: 0; touch-action: manipulation; }
+.rank-btn.sel-A { background: #fdf0ee; border-color: #c0392b; color: #c0392b; }
+.rank-btn.sel-B { background: #fdf4e3; border-color: #7c5c00; color: #7c5c00; }
+.rank-btn.sel-C { background: #efefed; border-color: #888888; color: #888888; }
+.spot-edit-del { width: 30px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.spot-edit-del:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
+.btn-add-spot { width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 1px dashed var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* ○×マトリクス（29章・過去評価） */
+.matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.matrix-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.matrix-table th, .matrix-table td { padding: 5px 7px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.matrix-table thead th { background: var(--bg); font-size: 11px; color: var(--text-2); vertical-align: top; }
+.matrix-date { font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.matrix-head-score { font-size: 10px; color: var(--text-3); font-weight: 700; margin-top: 2px; }
+.matrix-spot-cell { text-align: left !important; position: sticky; left: 0; background: var(--surface); z-index: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.matrix-table thead .matrix-spot-cell { background: var(--bg); }
+.matrix-rank { font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; margin-right: 2px; }
+.mx-ok { color: var(--text-2); }
+.mx-none { color: var(--text-3); }
+.mx-ng-A { background: #fdf0ee; color: #c0392b; font-weight: 700; }
+.mx-ng-B { background: #fdf4e3; color: #7c5c00; font-weight: 700; }
+.mx-ng-C { color: var(--text); }
 
 /* ADD PROBLEM */
 .add-section { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
@@ -398,7 +412,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 <div id="prob-search-wrap" class="prob-search-wrap">
   <div class="prob-search-bar">
     <span class="prob-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
-    <input id="prob-search-input" type="search" placeholder="問題番号・タイトル・論点で検索" autocomplete="off" oninput="onProbSearchInput(this)">
+    <input id="prob-search-input" type="search" placeholder="問題番号・タイトルで検索" autocomplete="off" oninput="onProbSearchInput(this)">
     <span id="prob-search-count"></span>
     <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
   </div>
@@ -411,14 +425,8 @@ body.drawer-open #drawer-backdrop { display: block; }
     <div class="modal-handle"></div>
     <div class="modal-title" id="modal-title"></div>
     <div class="modal-subtitle" id="modal-subtitle"></div>
-    <div class="step-indicator">
-      <div class="step-dot active" id="step-dot-1"></div>
-      <div class="step-dot" id="step-dot-2"></div>
-      <div class="step-label" id="step-label">ステップ 1 / 2</div>
-    </div>
 
-    <!-- STEP 1: 問題評価 -->
-    <div class="modal-step active" id="modal-step1">
+    <div id="modal-eval-section">
       <div class="form-section">
         <label class="form-label">問題の評価</label>
         <div class="u-btns" id="modal-prob-btns">
@@ -429,57 +437,56 @@ body.drawer-open #drawer-backdrop { display: block; }
           <button class="ub" onclick="selectModalEval('xx')">××</button>
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-section">
-          <label class="form-label">実施日</label>
-          <input type="date" class="form-input" id="modal-date">
+    </div>
+
+    <div id="modal-spot-section" style="display:none">
+      <div class="form-section">
+        <label class="form-label">回答箇所（落とした箇所に×）</label>
+        <div id="modal-spot-list"></div>
+        <div class="spot-score-preview" id="modal-spot-preview"></div>
+        <div class="modal-btns" id="modal-spot-fill-btns">
+          <button type="button" class="btn-cancel" onclick="fillRestOk()">残り全部○</button>
         </div>
-        <div class="form-section">
-          <label class="form-label">所要時間（分）</label>
-          <input type="text" inputmode="numeric" class="form-input" id="modal-time" placeholder="例: 30">
-        </div>
-      </div>
-      <div class="modal-btns">
-        <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-        <button class="btn-next" id="step1-next" onclick="goStep2()" disabled>次へ →</button>
       </div>
     </div>
 
-    <!-- STEP 2: 論点評価 -->
-    <div class="modal-step" id="modal-step2">
-      <div id="modal-ronten-list"></div>
-      <div class="form-section reason-section">
-        <label class="form-label">間違い理由（任意・複数可）</label>
-        <div class="reason-chips" id="reason-chips"></div>
+    <div class="form-row">
+      <div class="form-section">
+        <label class="form-label">実施日</label>
+        <input type="date" class="form-input" id="modal-date">
       </div>
-      <div class="form-section memo-input-section">
-        <label class="form-label">メモ（任意・追記されます）</label>
-        <div class="memo-trigger empty" id="memo-trigger" onclick="openMemoInputPopup()">気づいたことや間違えたポイントを記録...</div>
-        <textarea class="memo-textarea" id="modal-memo" style="display:none"></textarea>
+      <div class="form-section">
+        <label class="form-label">所要時間（分）</label>
+        <input type="text" inputmode="numeric" class="form-input" id="modal-time" placeholder="例: 30">
       </div>
-      <div class="modal-btns">
-        <button class="btn-cancel" onclick="goStep1()">← 戻る</button>
-        <button class="btn-next" onclick="saveRecord()">記録する</button>
-      </div>
+    </div>
+    <div class="form-section reason-section">
+      <label class="form-label">間違い理由（任意・複数可）</label>
+      <div class="reason-chips" id="reason-chips"></div>
+    </div>
+    <div class="form-section memo-input-section">
+      <label class="form-label">メモ（任意・追記されます）</label>
+      <div class="memo-trigger empty" id="memo-trigger" onclick="openMemoInputPopup()">気づいたことや間違えたポイントを記録...</div>
+      <textarea class="memo-textarea" id="modal-memo" style="display:none"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-next" id="record-save-btn" onclick="saveRecord()" disabled>記録する</button>
     </div>
   </div>
 </div>
 
-<!-- RONTEN EDIT MODAL -->
+<!-- SPOT EDIT MODAL -->
 <div class="modal-overlay" id="edit-modal">
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="edit-modal-title"></div>
-    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">論点を追加・削除できます（章の論点プールから選択）</div>
-    <div class="ronten-edit-list" id="ronten-edit-list"></div>
-    <div class="ronten-add-row">
-      <select class="add-select" id="ronten-add-select" style="flex:1;font-size:12px;padding:7px 10px;">
-        <option value="">論点を選択して追加...</option>
-      </select>
-      <button class="btn-add-ronten" onclick="addRonten()">追加</button>
-    </div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">回答箇所をテキストの順番に登録します</div>
+    <div class="spot-edit-list" id="spot-edit-list"></div>
+    <button type="button" class="btn-add-spot" onclick="addSpotRow()">＋ 回答箇所を追加</button>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeEditModal()">閉じる</button>
+      <button class="btn-cancel" onclick="closeEditModal()">キャンセル</button>
+      <button class="btn-next" onclick="saveSpotEdit()">保存する</button>
     </div>
   </div>
 </div>
@@ -508,7 +515,7 @@ body.drawer-open #drawer-backdrop { display: block; }
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title">問題を追加</div>
-    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">章・問題名・論点を設定して追加します</div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">章・問題名を設定して追加します</div>
 
     <div class="form-section">
       <label class="form-label">章</label>
@@ -532,22 +539,6 @@ body.drawer-open #drawer-backdrop { display: block; }
         <button type="button" class="ub" onclick="selectNewProbImp('C')">C</button>
       </div>
     </div>
-    <div class="form-section">
-      <label class="form-label">論点（複数の章から選択可）</label>
-      <div class="ronten-edit-list" id="new-prob-ronten-list" style="margin-bottom:8px;"></div>
-      <div class="ronten-add-row" style="margin-bottom:6px;">
-        <select class="add-select" id="new-prob-ronten-ch" onchange="onRontenChChange()" style="flex:1;font-size:12px;padding:7px 10px;">
-          <option value="">① 章を選択...</option>
-        </select>
-      </div>
-      <div class="ronten-add-row">
-        <select class="add-select" id="new-prob-ronten-select" style="flex:1;font-size:12px;padding:7px 10px;">
-          <option value="">まず章を選択してください</option>
-        </select>
-        <button type="button" class="btn-add-ronten" onclick="addNewProbRonten()">追加</button>
-      </div>
-    </div>
-
     <div class="modal-btns">
       <button type="button" class="btn-cancel" onclick="closeNewProbModal()">キャンセル</button>
       <button type="button" class="btn-next" id="new-prob-confirm" onclick="saveNewProblem()" style="opacity:.4;pointer-events:none;">追加する</button>
@@ -556,323 +547,10 @@ body.drawer-open #drawer-backdrop { display: block; }
 </div>
 
 <script>
-// ── 章ごとの論点プール ──
-// 章名はテキストの章番号に合わせて統一
-const CHAPTER_RONTEN_POOL = {
-  // テキスト②
-  "第9章 有価証券": [
-    "有価証券の取得・売却","株式分割・株式併合","端数利息",
-    "その他資本剰余金の処分による配当を受けた場合","新株予約権付社債",
-    "売買目的有価証券の分類と評価","満期保有目的の債券の分類と評価",
-    "子会社株式及び関連会社株式の分類と評価",
-    "その他有価証券（全部純資産直入法）","その他有価証券（部分純資産直入法）",
-    "評価・換算差額等に係る税効果","貸借対照表の表示区分",
-    "償却原価法（利息法）","償却原価法（定額法）","市場価格のない株式等",
-    "有価証券の減損処理（市場価格のない株式等以外）","有価証券の減損処理（市場価格のない株式等）",
-    "損益計算書の表示（売却損益）","損益計算書の表示（評価損益）",
-    "損益計算書の表示（減損処理による評価損）","親会社株式",
-    "有価証券の保有目的区分の変更",
-  ],
-  "第11章 債権債務": [
-    "金融資産及び金融負債の発生の認識",
-    "財務構成要素アプローチ","ローン・パーティシペーション",
-    "消滅に該当しない取引（クロス取引・有価証券の現先取引）","消滅の会計処理",
-    "ゴルフ会員権","運用目的の金銭の信託",
-    "コマーシャル・ペーパー（CP）","譲渡性預金（CD）",
-    "未収利息の不計上","有価証券の空売り","有価証券の貸借","建設協力金",
-  ],
-  "第12章 貸倒引当金": [
-    "一般債権","貸倒懸念債権","破産更生債権等",
-    "財務内容評価法","キャッシュ・フロー見積法",
-    "発生年度ごとの貸倒実績率の平均値による方法",
-    "合計残高ごとの貸倒実績率の平均値による方法",
-    "貸倒引当金の繰入れと取崩し","相殺適状",
-    "損益計算書の表示","貸借対照表の表示",
-  ],
-  "第13章 デリバティブ取引": [
-    "先物取引・先渡取引","オプション取引","スワップ取引",
-    "ヘッジ会計（繰延ヘッジ）","ヘッジ会計（時価ヘッジ）",
-    "ヘッジ会計の中止","ヘッジ会計の終了",
-    "金利スワップの特例処理","予定取引",
-  ],
-  // テキスト③
-  "第14章 リース会計（旧基準）": [
-    "リース取引の分類",
-    "所有権移転ファイナンス・リース（借手）",
-    "所有権移転外ファイナンス・リース（借手）",
-    "リース資産・リース債務計上額の算定",
-    "利息相当額の計算（利息法）","利息相当額の計算（定額法）",
-    "維持管理費用相当額","割安購入選択権","残価保証",
-    "ファイナンス・リース取引の中途解約","貸借対照表の表示（借手）",
-    "貸手の会計処理（所有権移転・リース取引開始日に売上高と売上原価を計上）",
-    "貸手の会計処理（所有権移転・リース料受取時に売上高と売上原価を計上）",
-    "貸手の会計処理（所有権移転・売上高を計上せずに利息相当額を各期へ配分）",
-    "貸手の会計処理（所有権移転外・リース取引開始日に売上高と売上原価を計上）",
-    "貸手の会計処理（所有権移転外・リース料受取時に売上高と売上原価を計上）",
-    "貸手の会計処理（所有権移転外・売上高を計上せずに利息相当額を各期へ配分）",
-    "見積残存価額",
-    "貸手の製作価額または現金購入価額と借手に対する現金販売価額に差がある場合",
-    "貸借対照表の表示（貸手）",
-    "セール・アンド・リースバック取引","転リース取引",
-  ],
-  "第14章 リース会計（新基準）": [
-    "リースを構成する部分とリースを構成しない部分の区分","リース期間",
-    "使用権資産・リース負債計上額の算定",
-    "使用権資産の減価償却（所有権が借手に移転すると認められるリース）",
-    "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）",
-    "変動リース料","残価保証","購入オプション",
-    "リースの契約条件の変更（独立したリースとして会計処理を行うケース）",
-    "リースの契約条件の変更（リース負債の計上額の見直しを行うケース）",
-    "リースの契約条件を伴わないリース負債の見直し","貸借対照表の表示（借手）",
-    "貸手のリースの分類",
-    "所有権移転ファイナンス・リース（製造または販売を事業とする貸手）",
-    "所有権移転ファイナンス・リース（製造または販売以外を事業とする貸手）",
-    "所有権移転外ファイナンス・リース（製造または販売を事業とする貸手）",
-    "所有権移転外ファイナンス・リース（製造または販売以外を事業とする貸手）",
-    "所有権移転外ファイナンス・リース（事業の一環以外で行うリース）",
-    "所有権移転外ファイナンス・リース（残価保証）","貸借対照表の表示（貸手）",
-    "セール・アンド・リースバック取引","サブリース取引","転リース取引","建設協力金",
-  ],
-  "第15章 研究開発費・ソフトウェア": [
-    "研究開発費の会計処理","特定の研究開発目的資産",
-    "市場販売目的のソフトウェア（資産計上額の算定）",
-    "市場販売目的のソフトウェア（減価償却）",
-    "自社利用のソフトウェア（導入費用）","自社利用のソフトウェア（減価償却）",
-  ],
-  "第16章 減損会計": [
-    "減損会計の手続一巡","減損損失の配分",
-    "将来キャッシュ・フローの見積り方法",
-    "固定資産の減損会計における将来キャッシュ・フローの見積りと資産除去債務",
-    "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数≦20年）",
-    "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数＞20年）",
-    "他の構成資産に係るキャッシュ・フロー","使用価値の算定",
-    "共用資産の減損処理（通常のケース）",
-    "共用資産の減損処理（帳簿価額と正味売却価額の差額を超過するケース）",
-    "共用資産の帳簿価額を各資産または資産グループに配分する方法",
-    "のれんの帳簿価額の分割","のれんの減損処理（通常のケース）",
-    "のれんの減損処理（のれんの帳簿価額を超過するケース）",
-    "のれんの帳簿価額を各資産または資産グループに配分する方法",
-  ],
-  "第17章 税金及び税効果会計": [
-    "法定実効税率","将来減算一時差異","将来加算一時差異","繰越欠損金",
-    "繰延税金資産及び繰延税金負債の計上（評価・換算差額等以外）",
-    "繰延税金資産及び繰延税金負債の計上（評価・換算差額等）",
-    "貸借対照表の表示","税率の変更",
-    "繰延税金資産の回収可能性（簡便的な計算）",
-    "繰延税金資産の回収可能性（スケジューリング）",
-    "繰延税金資産の回収可能性（繰越欠損金等）",
-  ],
-  // テキスト④
-  "第18章 外貨建取引": [
-    "取引発生時の処理（通常の取引）","取引発生時の処理（前渡金・前受金を含む取引）",
-    "決済時の処理","決算時の処理（外貨建資産・負債の換算）",
-    "外貨建新株予約権","外貨建新株予約権付社債","換算差額・決済差額の表示",
-    "外貨建有価証券の評価（売買目的有価証券）",
-    "外貨建有価証券の評価（満期保有目的の債券）",
-    "外貨建有価証券の評価（子会社株式及び関連会社株式）",
-    "外貨建有価証券の評価（その他有価証券・債券以外）",
-    "外貨建有価証券の評価（その他有価証券・債券）",
-    "外貨建有価証券の評価（市場価格のない株式等）",
-    "外貨建有価証券の評価（貸借対照表の表示区分）",
-    "外貨建有価証券の減損処理（市場価格のない株式等以外）",
-    "外貨建有価証券の減損処理（市場価格のない株式等）",
-    "為替予約の振当処理（非資金取引・取引発生時以前）",
-    "為替予約の振当処理（非資金取引・取引発生時以後）",
-    "為替予約の振当処理（資金取引・取引発生時以前）",
-    "為替予約の振当処理（資金取引・取引発生時以後）",
-    "振当処理の適用範囲",
-    "外貨建債券等を外貨による非貨幣性資産等に再投資する場合",
-    "在外支店の外貨表示財務諸表項目の換算",
-  ],
-  "第19章 社債": [
-    "貸借対照表価額","貸借対照表の表示",
-    "償却原価法（利息法）","償却原価法（定額法）",
-    "一括償還社債（満期償還）","一括償還社債（買入償還）",
-    "分割償還社債（定時償還・抽選償還）","分割償還社債（繰上償還）",
-  ],
-  "第21章 退職給付会計": [
-    "退職給付見込額の配分方法（期間定額基準）",
-    "退職給付見込額の配分方法（給付算定式基準）",
-    "退職給付債務の見積り","前払年金費用の計上","退職給付費用の算定",
-    "従業員拠出がある企業年金制度","数理計算上の差異","過去勤務費用",
-    "退職給付信託","年金資産の返還","簡便法","退職給付制度の終了","退職給付債務の増減",
-  ],
-  "第22章 資産除去債務": [
-    "資産除去債務の基本的な会計処理",
-    "割引前将来キャッシュ・フローの見積り","割引率の選択",
-    "割引前将来キャッシュ・フローが増加する場合",
-    "割引前将来キャッシュ・フローが減少する場合",
-    "資産除去債務が複数の有形固定資産から構成される場合",
-    "資産除去債務が使用の都度発生する場合",
-    "賃借契約に関連して敷金を支出している場合の容認処理",
-  ],
-  // テキスト⑤
-  "第23章 純資産": [
-    "新株の発行等",
-    "剰余金の配当の原資と剰余金の配当に伴う準備金の積立て","現物配当",
-    "株主資本の計数の変動",
-    "自己株式の会計処理","自己株式の処分と新株の発行を同時に行った場合",
-    "その他資本剰余金の残高が負の値になった場合",
-    "評価・換算差額等の会計処理","土地再評価差額金",
-    "新株予約権の会計処理（発行者側）","自己新株予約権の会計処理",
-    "転換社債型新株予約権付社債","その他の新株予約権付社債",
-    "株主資本の各項目",
-    "株主資本以外の各項目（原則・当期変動額を純額で表示）",
-    "株主資本以外の各項目（容認・当期変動額について主な変動事由ごとにその金額を表示）",
-    "包括利益計算書の様式（2計算書方式）","その他の包括利益の算定",
-    "その他の包括利益の内訳に係る注記（当期発生額）",
-    "その他の包括利益の内訳に係る注記（組替調整額）",
-  ],
-  "第25章 ストック・オプション等": [
-    "各会計期間における費用計上額の算定",
-    "複数の権利確定条件が付されている場合",
-    "段階的に権利行使が可能となるストック・オプション",
-    "権利行使された場合","権利不行使による失効が生じた場合",
-    "公正な評価単価を変動させる条件変更",
-    "ストック・オプション数を変動させる条件変更",
-    "費用の合理的な計上期間を変動させる条件変更",
-    "取締役の報酬等として株式を無償交付する取引（事前交付型・新株の発行）",
-    "取締役の報酬等として株式を無償交付する取引（事前交付型・自己株式の処分）",
-    "取締役の報酬等として株式を無償交付する取引（事後交付型・新株の発行）",
-    "取締役の報酬等として株式を無償交付する取引（事後交付型・自己株式の処分）",
-    "有償ストック・オプション（費用計上額の算定）",
-    "有償ストック・オプション（新株予約権の会計処理）",
-    "有償ストック・オプション（権利不確定による失効が生じた場合）",
-  ],
-  "第26章 会計方針の開示、会計上の変更及び誤謬の訂正": [
-    "会計方針の変更（会計処理）","会計方針の変更（比較情報）","表示方法の変更",
-    "会計上の見積りの変更（変更期間のみに影響する場合）",
-    "会計上の見積りの変更（将来の期間にも影響する場合）",
-    "会計方針の変更を会計上の見積りの変更と区別することが困難な場合の取扱い",
-    "過去の誤謬の訂正（会計処理）","過去の誤謬の訂正（比較情報）",
-    "会計上の見積りの変更と過去の誤謬の訂正の区別",
-  ],
-  "第27章 中間財務諸表": [
-    "原価差異の繰延","税金費用の計算","簡便的な会計処理",
-  ],
-  "第28章 収益認識": [
-    "契約変更",
-    "財またはサービスに対する保証","本人と代理人の区分",
-    "追加の財またはサービスを取得するオプションの付与",
-    "顧客により行使されない権利（非行使部分）",
-    "第三者のために回収する額","変動対価","契約における重要な金融要素",
-    "顧客に支払われる対価","返品権付きの販売",
-    "値引きの配分","変動対価の配分",
-    "一定の期間にわたり充足される履行義務",
-    "一時点で充足される履行義務",
-    "買戻契約","委託販売契約","請求済未出荷契約","工事損失引当金",
-    "契約資産・契約負債及び顧客との契約から生じた債権",
-  ],
-  // テキスト⑥⑦⑧
-  "第29章 連結会計": [
-    "連結財務諸表の作成",
-    "追加取得","一部売却","段階取得による子会社化","持分法から連結への移行",
-    "連結から持分法への移行","連結除外",
-    "追加取得（その他の包括利益累計額あり）",
-    "一部売却（その他の包括利益累計額あり）",
-    "段階取得による子会社化（その他の包括利益累計額あり）",
-    "持分法から連結への移行（その他の包括利益累計額あり）",
-    "付随費用（支配獲得時）","付随費用（追加取得）","付随費用（一部売却）",
-    "付随費用（段階取得による子会社化）","付随費用（持分法から連結への移行）",
-    "評価差額の実現","アップ・ストリームと持分変動","子会社の増資",
-    "子会社の自己株式","子会社の新株予約権","負ののれん",
-    "資本剰余金が負の値となる場合","識別可能無形資産","条件付取得対価",
-    "のれんの一時償却","子会社の欠損","権利落ち株式",
-    "取引高・債権債務の相殺消去（営業取引）",
-    "取引高・債権債務の相殺消去（社債取引）",
-    "取引高・債権債務の相殺消去（その他）","未達取引",
-    "貸倒引当金の修正（アップ・ストリーム）","貸倒引当金の修正（ダウン・ストリーム）",
-    "未実現利益の消去・棚卸資産（アップ・ストリーム）",
-    "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
-    "未実現利益の消去・償却性資産（アップ・ストリーム）",
-    "未実現利益の消去・償却性資産（ダウン・ストリーム）",
-    "未実現利益の消去・その他（アップ・ストリーム）",
-    "未実現利益の消去・その他（ダウン・ストリーム）",
-    "税効果・評価差額","税効果・未実現利益の消去","税効果・貸倒引当金の修正",
-    "税効果・社債償還損益","税効果・退職給付に係る調整累計額",
-    "税効果・子会社への投資に係る税効果","税効果・税率の変更","税効果・貸借対照表の表示",
-    "連結財務諸表における退職給付会計（未認識差異がないケース）",
-    "連結財務諸表における退職給付会計（未認識差異があるケース）",
-    "間接所有の子会社",
-    "在外子会社（持分変動・追加取得）","在外子会社（持分変動・一部売却）",
-    "在外子会社（未実現利益の消去）","子会社が保有する親会社株式",
-    "連結財務諸表における1株当たり情報","決算日の異なる子会社",
-    "持分法（基本的処理）",
-    "持分法・追加取得","持分法・一部売却","持分法・段階取得による関連会社化",
-    "持分法・その他の包括利益累計額（追加取得）",
-    "持分法・その他の包括利益累計額（一部売却）",
-    "持分法・その他の包括利益累計額（段階取得による関連会社化）",
-    "持分法・負ののれん","持分法・未実現利益の消去","持分法・付随費用",
-    "包括利益計算書（2計算書方式）","包括利益計算書（1計算書方式）",
-    "その他の包括利益（その他有価証券評価差額金）",
-    "その他の包括利益（退職給付に係る調整額）",
-    "その他の包括利益（為替換算調整勘定）",
-    "その他の包括利益（持分法適用会社に対する持分相当額）",
-    "その他の包括利益の内訳に係る注記（当期発生額）",
-    "その他の包括利益の内訳に係る注記（組替調整額）",
-    "株主資本等変動計算書（株主資本の各項目）",
-    "株主資本等変動計算書（株主資本以外の各項目・原則）",
-    "株主資本等変動計算書（株主資本以外の各項目・容認）",
-    "包括利益計算書の様式（2計算書方式）","包括利益計算書の様式（1計算書方式）",
-    "その他の包括利益の算定",
-  ],
-  // テキスト⑨
-  "第30章 持分法会計": ["持分法（基本的処理）", "持分法・負ののれん", "持分法・付随費用", "持分法・未実現利益の消去", "持分法・段階取得による関連会社化", "持分法・追加取得", "持分法から連結への移行", "付随費用（持分法から連結への移行）", "段階取得による子会社化", "持分法・一部売却"],
-  "第31章 包括利益": ["その他の包括利益の算定", "包括利益計算書の様式（2計算書方式）", "その他の包括利益（その他有価証券評価差額金）", "その他の包括利益（退職給付に係る調整額）", "包括利益計算書（2計算書方式）", "包括利益計算書（1計算書方式）", "その他の包括利益の内訳に係る注記（組替調整額）", "その他の包括利益の内訳に係る注記（当期発生額）", "その他の包括利益（為替換算調整勘定）", "追加取得（その他の包括利益累計額あり）", "一部売却（その他の包括利益累計額あり）", "段階取得による子会社化（その他の包括利益累計額あり）", "持分法から連結への移行（その他の包括利益累計額あり）", "その他の包括利益（持分法適用会社に対する持分相当額）", "持分法・その他の包括利益累計額（追加取得）", "持分法・その他の包括利益累計額（一部売却）"],
-  "第32章 連結退職給付": ["退職給付費用の算定", "数理計算上の差異", "退職給付債務の増減", "過去勤務費用"],
-  "第34章 在外子会社": ["その他の包括利益（為替換算調整勘定）", "連結財務諸表の作成", "在外子会社（未実現利益の消去）", "連結除外", "在外子会社（持分変動・一部売却）"],
-  "第37章 連結キャッシュ・フロー計算書": ["連結CF計算書・原則法（直接法）", "連結CF計算書・原則法（間接法）", "連結CF計算書・簡便法（間接法）", "投資活動によるキャッシュ・フロー"],
-  "第38章 在外連結キャッシュ・フロー計算書": ["在外子会社を含む連結CF計算書・原則法（直接法）", "在外子会社の外貨表示キャッシュ・フローの換算", "在外子会社を含む連結CF計算書・原則法（間接法）", "現金及び現金同等物に係る換算差額"],
-  "第36章 個別キャッシュ・フロー計算書": [
-    "資金の範囲",
-    "営業活動によるキャッシュ・フロー・直接法",
-    "営業収入",
-    "仕入支出",
-    "人件費支出",
-    "その他の営業支出",
-    "営業活動によるキャッシュ・フロー・間接法",
-    "利息及び配当金の表示区分（損益計算の観点）",
-    "利息及び配当金の表示区分（活動区分の観点）",
-    "投資活動によるキャッシュ・フロー",
-    "財務活動によるキャッシュ・フロー",
-    "現金及び現金同等物に係る換算差額",
-    "リース取引に係る借手側の支払いリース料の取り扱い",
-    "連結CF計算書・原則法（直接法）","連結CF計算書・原則法（間接法）",
-    "連結CF計算書・簡便法（間接法）",
-    "在外子会社の外貨表示キャッシュ・フローの換算",
-    "在外子会社を含む連結CF計算書・原則法（直接法）",
-    "在外子会社を含む連結CF計算書・原則法（間接法）",
-    "在外子会社を含む連結CF計算書・簡便法（間接法）",
-  ],
-  // テキスト⑩
-  "第39章 企業結合会計": [
-    "取得企業の決定",
-    "取得原価の算定（段階取得以外）","取得原価の算定（段階取得）",
-    "取得関連費用の取扱い","識別可能無形資産","企業結合に係る特定勘定",
-    "合併（通常の取得）","合併（逆取得）",
-    "株式交換（通常の取得）","株式交換（逆取得）","株式移転","合併比率等の算定",
-    "共通支配下・親会社による子会社の合併",
-    "共通支配下・親会社と子会社による株式交換",
-    "共通支配下・親会社と子会社による株式移転",
-    "共通支配下・子会社同士の合併（対価が株式のみ）",
-    "共通支配下・子会社同士の合併（対価が現金等の財産のみ）",
-    "共同支配企業の形成・完全子会社同士の合併",
-    "共同支配企業の形成・共同新設分割",
-  ],
-  "第40章 事業分離会計": [
-    "事業分離（受取対価が現金等・分離先が子会社）",
-    "事業分離（受取対価が現金等・分離先が子会社・関連会社以外）",
-    "事業分離（受取対価が株式のみ・分離先が子会社）",
-    "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）",
-    "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得）",
-    "事業分離（受取対価が株式のみ・分離先が新たに関連会社）",
-    "事業分離（受取対価が株式のみ・分離先が子会社・関連会社以外）",
-    "事業分離（受取対価が現金等の財産と株式・分離先が子会社）",
-    "共同新設分割（分離先が子会社になるケース）",
-    "共同新設分割（分離先が共同支配企業になるケース）",
-    "結合当事企業の株主の会計処理",
-  ],
-};
+// ── 連結（29章）総合問題 ──
+const RENKETU_CH = '第29章 連結会計';
+// 移行用: 旧29章問題のID（記録・メモの除去対象）
+const OLD_RENKETU_IDS = ["1-1", "1-2", "1-3", "1-4", "1-6", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4", "2-6", "2-7", "2-8", "2-9", "2-10", "2-11", "2-12", "2-13", "2-14", "2-15", "2-16", "2-17", "2-18", "3-2", "3-5", "3-6", "3-7", "3-8", "3-9", "3-12", "3-13", "3-14", "3-15", "3-16", "4-1", "4-2", "4-3", "4-4", "4-10", "4-11", "4-12"];
 
 // ── 章の表示順（テキスト章番号順） ──
 const CHAPTER_ORDER = [
@@ -941,1794 +619,915 @@ const CHAPTER_TEXT_NUM = {
 // ── MASTER DATA ──
 const ALL_PROBLEMS = [
  {
-  "id": "1-1",
+  "id": "renketu-kiso-1",
   "ch": "第29章 連結会計",
-  "title": "支配獲得日の資本連結",
-  "imp": "A",
-  "defaultRonten": [
-   "連結財務諸表の作成",
-   "識別可能無形資産",
-   "付随費用（支配獲得時）",
-   "負ののれん"
-  ]
+  "title": "基礎-1",
+  "imp": "-",
+  "num": ""
  },
  {
-  "id": "1-2",
+  "id": "renketu-kiso-2",
   "ch": "第29章 連結会計",
-  "title": "支配獲得後の資本連結―開始仕訳",
-  "imp": "A",
-  "defaultRonten": [
-   "連結財務諸表の作成",
-   "株主資本等変動計算書（株主資本の各項目）"
-  ]
+  "title": "基礎-2",
+  "imp": "-",
+  "num": ""
  },
  {
-  "id": "1-3",
+  "id": "renketu-kiso-3",
   "ch": "第29章 連結会計",
-  "title": "評価差額の計上",
-  "imp": "A",
-  "defaultRonten": [
-   "税効果・評価差額",
-   "識別可能無形資産",
-   "のれんの一時償却"
-  ]
+  "title": "基礎-3",
+  "imp": "-",
+  "num": ""
  },
  {
-  "id": "1-4",
+  "id": "renketu-kiso-4",
   "ch": "第29章 連結会計",
-  "title": "剰余金の配当",
-  "imp": "A",
-  "defaultRonten": [
-   "連結財務諸表の作成",
-   "取引高・債権債務の相殺消去（その他）",
-   "株主資本等変動計算書（株主資本の各項目）"
-  ]
+  "title": "基礎-4",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-1",
+  "ch": "第29章 連結会計",
+  "title": "応用-1",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-2",
+  "ch": "第29章 連結会計",
+  "title": "応用-2",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-3",
+  "ch": "第29章 連結会計",
+  "title": "応用-3",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-4",
+  "ch": "第29章 連結会計",
+  "title": "応用-4",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-5",
+  "ch": "第29章 連結会計",
+  "title": "応用-5",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-6",
+  "ch": "第29章 連結会計",
+  "title": "応用-6",
+  "imp": "-",
+  "num": ""
+ },
+ {
+  "id": "renketu-oyo-7",
+  "ch": "第29章 連結会計",
+  "title": "応用-7",
+  "imp": "-",
+  "num": ""
  },
  {
   "id": "1-5",
   "ch": "第30章 持分法会計",
   "title": "持分法",
-  "imp": "A",
-  "defaultRonten": [
-   "持分法（基本的処理）",
-   "持分法・負ののれん"
-  ]
- },
- {
-  "id": "1-6",
-  "ch": "第29章 連結会計",
-  "title": "取得関連費用（連結）",
-  "imp": "A",
-  "defaultRonten": [
-   "付随費用（支配獲得時）"
-  ]
+  "imp": "A"
  },
  {
   "id": "1-7",
   "ch": "第30章 持分法会計",
   "title": "取得関連費用（持分法）",
-  "imp": "A",
-  "defaultRonten": [
-   "持分法・付随費用"
-  ]
- },
- {
-  "id": "1-8",
-  "ch": "第29章 連結会計",
-  "title": "評価差額の実現",
-  "imp": "A",
-  "defaultRonten": [
-   "評価差額の実現",
-   "税効果・評価差額"
-  ]
- },
- {
-  "id": "1-9",
-  "ch": "第29章 連結会計",
-  "title": "識別可能無形資産の区分認識",
-  "imp": "A",
-  "defaultRonten": [
-   "識別可能無形資産",
-   "税効果・評価差額"
-  ]
- },
- {
-  "id": "2-0",
-  "ch": "第29章 連結会計",
-  "title": "商品売買の基本的な調整（総論）",
-  "imp": "-",
-  "defaultRonten": [
-   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
-  ]
- },
- {
-  "id": "2-1",
-  "ch": "第29章 連結会計",
-  "title": "連結会社間の商品売買（ダウンストリーム）",
-  "imp": "A",
-  "defaultRonten": [
-   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
-   "取引高・債権債務の相殺消去（営業取引）",
-   "貸倒引当金の修正（ダウン・ストリーム）",
-   "税効果・未実現利益の消去",
-   "税効果・貸倒引当金の修正"
-  ]
- },
- {
-  "id": "2-2",
-  "ch": "第29章 連結会計",
-  "title": "連結会社間の商品売買（アップストリーム）",
-  "imp": "A",
-  "defaultRonten": [
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
-   "取引高・債権債務の相殺消去（営業取引）",
-   "貸倒引当金の修正（アップ・ストリーム）",
-   "税効果・未実現利益の消去",
-   "税効果・貸倒引当金の修正"
-  ]
- },
- {
-  "id": "2-3",
-  "ch": "第29章 連結会計",
-  "title": "未達取引",
-  "imp": "B",
-  "defaultRonten": [
-   "未達取引"
-  ]
- },
- {
-  "id": "2-4",
-  "ch": "第29章 連結会計",
-  "title": "未実現損失",
-  "imp": "C",
-  "defaultRonten": [
-   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
-  ]
+  "imp": "A"
  },
  {
   "id": "2-5",
   "ch": "第30章 持分法会計",
   "title": "持分法適用会社との取引",
-  "imp": "A",
-  "defaultRonten": [
-   "持分法・未実現利益の消去",
-   "持分法（基本的処理）"
-  ]
- },
- {
-  "id": "2-6",
-  "ch": "第29章 連結会計",
-  "title": "固定資産の売買（土地）",
-  "imp": "A",
-  "defaultRonten": [
-   "未実現利益の消去・その他（ダウン・ストリーム）",
-   "未実現利益の消去・その他（アップ・ストリーム）",
-   "税効果・未実現利益の消去"
-  ]
- },
- {
-  "id": "2-7",
-  "ch": "第29章 連結会計",
-  "title": "固定資産の売買（建物）",
-  "imp": "A",
-  "defaultRonten": [
-   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
-   "未実現利益の消去・償却性資産（アップ・ストリーム）",
-   "税効果・未実現利益の消去"
-  ]
- },
- {
-  "id": "2-8",
-  "ch": "第29章 連結会計",
-  "title": "資金取引・利息の相殺",
-  "imp": "A",
-  "defaultRonten": [
-   "取引高・債権債務の相殺消去（その他）",
-   "貸倒引当金の修正（ダウン・ストリーム）"
-  ]
- },
- {
-  "id": "2-9",
-  "ch": "第29章 連結会計",
-  "title": "社債（発行時取得）",
-  "imp": "C",
-  "defaultRonten": [
-   "取引高・債権債務の相殺消去（社債取引）"
-  ]
- },
- {
-  "id": "2-10",
-  "ch": "第29章 連結会計",
-  "title": "社債（発行後取得・実質的な償還）",
-  "imp": "A",
-  "defaultRonten": [
-   "取引高・債権債務の相殺消去（社債取引）",
-   "税効果・社債償還損益"
-  ]
- },
- {
-  "id": "2-11",
-  "ch": "第29章 連結会計",
-  "title": "決算日差異の調整",
-  "imp": "B",
-  "defaultRonten": [
-   "決算日の異なる子会社"
-  ]
- },
- {
-  "id": "2-12",
-  "ch": "第29章 連結会計",
-  "title": "子会社間取引",
-  "imp": "B",
-  "defaultRonten": [
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
-   "取引高・債権債務の相殺消去（営業取引）",
-   "貸倒引当金の修正（アップ・ストリーム）"
-  ]
- },
- {
-  "id": "2-13",
-  "ch": "第29章 連結会計",
-  "title": "成果連結に係る税効果の整理",
-  "imp": "A",
-  "defaultRonten": [
-   "税効果・未実現利益の消去",
-   "税効果・貸倒引当金の修正",
-   "税効果・評価差額"
-  ]
- },
- {
-  "id": "2-14",
-  "ch": "第29章 連結会計",
-  "title": "成果連結応用① ソフトウェアの開発",
-  "imp": "B",
-  "defaultRonten": [
-   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
-   "未実現利益の消去・償却性資産（アップ・ストリーム）",
-   "取引高・債権債務の相殺消去（営業取引）"
-  ]
- },
- {
-  "id": "2-15",
-  "ch": "第29章 連結会計",
-  "title": "成果連結応用② 商品の備品への転用",
-  "imp": "B",
-  "defaultRonten": [
-   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
-   "未実現利益の消去・棚卸資産（ダウン・ストリーム）",
-   "取引高・債権債務の相殺消去（営業取引）"
-  ]
- },
- {
-  "id": "2-16",
-  "ch": "第29章 連結会計",
-  "title": "成果連結応用③ 使用料・出向者給与等の相殺",
-  "imp": "B",
-  "defaultRonten": [
-   "取引高・債権債務の相殺消去（その他）"
-  ]
- },
- {
-  "id": "2-17",
-  "ch": "第29章 連結会計",
-  "title": "成果連結応用④ 評価差額が絡む土地の売買",
-  "imp": "A",
-  "defaultRonten": [
-   "評価差額の実現",
-   "未実現利益の消去・その他（ダウン・ストリーム）",
-   "税効果・評価差額"
-  ]
- },
- {
-  "id": "2-18",
-  "ch": "第29章 連結会計",
-  "title": "成果連結応用⑤ 親子会社間のリース取引",
-  "imp": "B",
-  "defaultRonten": [
-   "取引高・債権債務の相殺消去（その他）",
-   "未実現利益の消去・償却性資産（ダウン・ストリーム）",
-   "未実現利益の消去・その他（ダウン・ストリーム）"
-  ]
+  "imp": "A"
  },
  {
   "id": "3-1",
   "ch": "第30章 持分法会計",
   "title": "段階的に持分法適用会社となる場合",
-  "imp": "A",
-  "defaultRonten": [
-   "持分法・段階取得による関連会社化"
-  ]
- },
- {
-  "id": "3-2",
-  "ch": "第29章 連結会計",
-  "title": "段階的に連結子会社となる場合（段階取得に係る差損益）",
-  "imp": "A",
-  "defaultRonten": [
-   "段階取得による子会社化",
-   "付随費用（段階取得による子会社化）",
-   "負ののれん"
-  ]
+  "imp": "A"
  },
  {
   "id": "3-3",
   "ch": "第30章 持分法会計",
   "title": "持分法における追加取得",
-  "imp": "B",
-  "defaultRonten": [
-   "持分法・追加取得"
-  ]
+  "imp": "B"
  },
  {
   "id": "3-4",
   "ch": "第30章 持分法会計",
   "title": "持分法から連結への移行",
-  "imp": "A",
-  "defaultRonten": [
-   "持分法から連結への移行",
-   "付随費用（持分法から連結への移行）",
-   "段階取得による子会社化"
-  ]
- },
- {
-  "id": "3-5",
-  "ch": "第29章 連結会計",
-  "title": "連結子会社の追加取得",
-  "imp": "A",
-  "defaultRonten": [
-   "追加取得",
-   "付随費用（追加取得）",
-   "資本剰余金が負の値となる場合"
-  ]
- },
- {
-  "id": "3-6",
-  "ch": "第29章 連結会計",
-  "title": "連結子会社の一部売却",
-  "imp": "A",
-  "defaultRonten": [
-   "一部売却",
-   "付随費用（一部売却）",
-   "資本剰余金が負の値となる場合"
-  ]
- },
- {
-  "id": "3-7",
-  "ch": "第29章 連結会計",
-  "title": "一部売却と投資に対する税効果",
-  "imp": "A",
-  "defaultRonten": [
-   "一部売却",
-   "税効果・子会社への投資に係る税効果"
-  ]
- },
- {
-  "id": "3-8",
-  "ch": "第29章 連結会計",
-  "title": "連結から持分法への移行",
-  "imp": "A",
-  "defaultRonten": [
-   "連結から持分法への移行",
-   "持分法（基本的処理）"
-  ]
- },
- {
-  "id": "3-9",
-  "ch": "第29章 連結会計",
-  "title": "連結除外",
-  "imp": "A",
-  "defaultRonten": [
-   "連結除外",
-   "一部売却"
-  ]
+  "imp": "A"
  },
  {
   "id": "3-10",
   "ch": "第30章 持分法会計",
   "title": "持分法の一部売却",
-  "imp": "B",
-  "defaultRonten": [
-   "持分法・一部売却"
-  ]
+  "imp": "B"
  },
  {
   "id": "3-11",
   "ch": "第30章 持分法会計",
   "title": "持分法適用除外",
-  "imp": "B",
-  "defaultRonten": [
-   "持分法・一部売却"
-  ]
- },
- {
-  "id": "3-12",
-  "ch": "第29章 連結会計",
-  "title": "資本剰余金の補填",
-  "imp": "C",
-  "defaultRonten": [
-   "資本剰余金が負の値となる場合"
-  ]
- },
- {
-  "id": "3-13",
-  "ch": "第29章 連結会計",
-  "title": "連結除外（資本剰余金がある場合）",
-  "imp": "A",
-  "defaultRonten": [
-   "連結除外",
-   "資本剰余金が負の値となる場合"
-  ]
- },
- {
-  "id": "3-14",
-  "ch": "第29章 連結会計",
-  "title": "評価差額の実現と一部売却",
-  "imp": "A",
-  "defaultRonten": [
-   "評価差額の実現",
-   "一部売却",
-   "税効果・評価差額"
-  ]
- },
- {
-  "id": "3-15",
-  "ch": "第29章 連結会計",
-  "title": "アップストリームと一部売却",
-  "imp": "A",
-  "defaultRonten": [
-   "アップ・ストリームと持分変動",
-   "一部売却",
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）"
-  ]
- },
- {
-  "id": "3-16",
-  "ch": "第29章 連結会計",
-  "title": "一部売却と投資に対する税効果（売却年度の処理）",
-  "imp": "A",
-  "defaultRonten": [
-   "一部売却",
-   "税効果・子会社への投資に係る税効果"
-  ]
- },
- {
-  "id": "4-1",
-  "ch": "第29章 連結会計",
-  "title": "持分比率が増加する増資",
-  "imp": "B",
-  "defaultRonten": [
-   "子会社の増資",
-   "追加取得"
-  ]
- },
- {
-  "id": "4-2",
-  "ch": "第29章 連結会計",
-  "title": "持分比率が減少する増資",
-  "imp": "A",
-  "defaultRonten": [
-   "子会社の増資",
-   "一部売却"
-  ]
- },
- {
-  "id": "4-3",
-  "ch": "第29章 連結会計",
-  "title": "間接所有",
-  "imp": "A",
-  "defaultRonten": [
-   "間接所有の子会社",
-   "連結財務諸表の作成"
-  ]
- },
- {
-  "id": "4-4",
-  "ch": "第29章 連結会計",
-  "title": "子会社の欠損",
-  "imp": "A",
-  "defaultRonten": [
-   "子会社の欠損",
-   "連結財務諸表の作成"
-  ]
+  "imp": "B"
  },
  {
   "id": "4-5",
   "ch": "第30章 持分法会計",
   "title": "関連会社の欠損",
-  "imp": "B",
-  "defaultRonten": [
-   "持分法（基本的処理）"
-  ]
+  "imp": "B"
  },
  {
   "id": "4-6",
   "ch": "第34章 在外子会社",
   "title": "在外子会社の財務諸表の換算",
-  "imp": "A",
-  "defaultRonten": [
-   "その他の包括利益（為替換算調整勘定）",
-   "連結財務諸表の作成"
-  ]
+  "imp": "A"
  },
  {
   "id": "4-7",
   "ch": "第34章 在外子会社",
   "title": "在外子会社の資本連結",
-  "imp": "A",
-  "defaultRonten": [
-   "連結財務諸表の作成",
-   "その他の包括利益（為替換算調整勘定）"
-  ]
+  "imp": "A"
  },
  {
   "id": "4-8",
   "ch": "第34章 在外子会社",
   "title": "在外子会社の成果連結",
-  "imp": "A",
-  "defaultRonten": [
-   "在外子会社（未実現利益の消去）"
-  ]
+  "imp": "A"
  },
  {
   "id": "4-9",
   "ch": "第34章 在外子会社",
   "title": "実務対応報告第 18 号（在外子会社の修正）",
-  "imp": "B",
-  "defaultRonten": [
-   "連結財務諸表の作成"
-  ]
- },
- {
-  "id": "4-10",
-  "ch": "第29章 連結会計",
-  "title": "間接所有と未実現利益（孫会社）",
-  "imp": "B",
-  "defaultRonten": [
-   "間接所有の子会社",
-   "未実現利益の消去・棚卸資産（アップ・ストリーム）",
-   "未実現利益の消去・棚卸資産（ダウン・ストリーム）"
-  ]
- },
- {
-  "id": "4-11",
-  "ch": "第29章 連結会計",
-  "title": "自己株式の取得・処分",
-  "imp": "C",
-  "defaultRonten": [
-   "子会社の自己株式",
-   "子会社が保有する親会社株式"
-  ]
- },
- {
-  "id": "4-12",
-  "ch": "第29章 連結会計",
-  "title": "親会社株式",
-  "imp": "C",
-  "defaultRonten": [
-   "子会社が保有する親会社株式",
-   "子会社の自己株式"
-  ]
+  "imp": "B"
  },
  {
   "id": "4-13",
   "ch": "第34章 在外子会社",
   "title": "在外子会社の持分変動（連結除外と為替換算調整勘定）",
-  "imp": "A",
-  "defaultRonten": [
-   "連結除外",
-   "在外子会社（持分変動・一部売却）",
-   "その他の包括利益（為替換算調整勘定）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-1",
   "ch": "第31章 包括利益",
   "title": "その他の包括利益の基本",
-  "imp": "A",
-  "defaultRonten": [
-   "その他の包括利益の算定",
-   "包括利益計算書の様式（2計算書方式）",
-   "その他の包括利益（その他有価証券評価差額金）",
-   "その他の包括利益（退職給付に係る調整額）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-2",
   "ch": "第31章 包括利益",
   "title": "連結包括利益計算書の作成",
-  "imp": "A",
-  "defaultRonten": [
-   "包括利益計算書（2計算書方式）",
-   "包括利益計算書（1計算書方式）",
-   "その他の包括利益の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-3",
   "ch": "第31章 包括利益",
   "title": "組替調整額の注記（税効果あり）",
-  "imp": "B",
-  "defaultRonten": [
-   "その他の包括利益の内訳に係る注記（組替調整額）",
-   "その他の包括利益の内訳に係る注記（当期発生額）"
-  ]
+  "imp": "B"
  },
  {
   "id": "5-4",
   "ch": "第31章 包括利益",
   "title": "非支配株主がいる場合の包括利益",
-  "imp": "A",
-  "defaultRonten": [
-   "包括利益計算書（2計算書方式）",
-   "その他の包括利益（その他有価証券評価差額金）",
-   "その他の包括利益（為替換算調整勘定）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-5",
   "ch": "第31章 包括利益",
   "title": "その他の包括利益と資本連結",
-  "imp": "A",
-  "defaultRonten": [
-   "追加取得（その他の包括利益累計額あり）",
-   "一部売却（その他の包括利益累計額あり）",
-   "段階取得による子会社化（その他の包括利益累計額あり）",
-   "持分法から連結への移行（その他の包括利益累計額あり）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-6",
   "ch": "第31章 包括利益",
   "title": "在外子会社と為替換算調整勘定",
-  "imp": "A",
-  "defaultRonten": [
-   "その他の包括利益（為替換算調整勘定）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-7",
   "ch": "第31章 包括利益",
   "title": "持分法適用会社のその他の包括利益",
-  "imp": "A",
-  "defaultRonten": [
-   "その他の包括利益（持分法適用会社に対する持分相当額）",
-   "持分法・その他の包括利益累計額（追加取得）",
-   "持分法・その他の包括利益累計額（一部売却）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-8",
   "ch": "第21章 退職給付会計",
   "title": "退職給付の個別① 基本的な処理",
-  "imp": "A",
-  "defaultRonten": [
-   "退職給付費用の算定",
-   "退職給付債務の見積り",
-   "退職給付見込額の配分方法（期間定額基準）"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-9",
   "ch": "第21章 退職給付会計",
   "title": "退職給付の個別② 数理計算上の差異",
-  "imp": "A",
-  "defaultRonten": [
-   "数理計算上の差異",
-   "退職給付費用の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-10",
   "ch": "第21章 退職給付会計",
   "title": "退職給付の個別③ 過去勤務費用",
-  "imp": "A",
-  "defaultRonten": [
-   "過去勤務費用",
-   "退職給付費用の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-11",
   "ch": "第21章 退職給付会計",
   "title": "退職給付の個別④ 従業員拠出と増減表",
-  "imp": "A",
-  "defaultRonten": [
-   "従業員拠出がある企業年金制度",
-   "退職給付債務の増減"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-12",
   "ch": "第21章 退職給付会計",
   "title": "退職給付債務の計算",
-  "imp": "B",
-  "defaultRonten": [
-   "退職給付債務の見積り",
-   "退職給付見込額の配分方法（期間定額基準）",
-   "退職給付見込額の配分方法（給付算定式基準）"
-  ]
+  "imp": "B"
  },
  {
   "id": "5-13",
   "ch": "第32章 連結退職給付",
   "title": "連結上の退職給付① 未認識項目のオンバランス",
-  "imp": "A",
-  "defaultRonten": [
-   "退職給付費用の算定",
-   "数理計算上の差異",
-   "退職給付債務の増減"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-14",
   "ch": "第32章 連結退職給付",
   "title": "連結上の退職給付② 過去勤務費用と調整額",
-  "imp": "A",
-  "defaultRonten": [
-   "過去勤務費用",
-   "数理計算上の差異",
-   "退職給付債務の増減"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-15",
   "ch": "第32章 連結退職給付",
   "title": "連結退職給付の総合 子会社の退職給付制度",
-  "imp": "A",
-  "defaultRonten": [
-   "退職給付費用の算定",
-   "退職給付債務の増減",
-   "数理計算上の差異",
-   "過去勤務費用"
-  ]
+  "imp": "A"
  },
  {
   "id": "5-16",
   "ch": "第21章 退職給付会計",
   "title": "退職給付のＩＦＲＳ差異",
-  "imp": "B",
-  "defaultRonten": [
-   "退職給付費用の算定"
-  ]
+  "imp": "B"
  },
  {
   "id": "5-17",
   "ch": "第21章 退職給付会計",
   "title": "前払年金費用と退職給付信託",
-  "imp": "B",
-  "defaultRonten": [
-   "前払年金費用の計上",
-   "退職給付信託",
-   "年金資産の返還"
-  ]
+  "imp": "B"
  },
  {
   "id": "6-1",
   "ch": "第39章 企業結合会計",
   "title": "取得の基本 吸収合併とパーチェス法",
-  "imp": "A",
-  "defaultRonten": [
-   "合併（通常の取得）",
-   "取得原価の算定（段階取得以外）",
-   "取得企業の決定"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-2",
   "ch": "第39章 企業結合会計",
   "title": "交付株式数と抱合せ株式（段階取得）",
-  "imp": "A",
-  "defaultRonten": [
-   "取得原価の算定（段階取得）",
-   "合併比率等の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-3",
   "ch": "第39章 企業結合会計",
   "title": "取得関連費用・負ののれん・条件付取得対価",
-  "imp": "A",
-  "defaultRonten": [
-   "取得関連費用の取扱い",
-   "企業結合に係る特定勘定",
-   "取得原価の算定（段階取得以外）"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-4",
   "ch": "第39章 企業結合会計",
   "title": "取得原価の配分",
-  "imp": "B",
-  "defaultRonten": [
-   "識別可能無形資産",
-   "取得原価の算定（段階取得以外）"
-  ]
+  "imp": "B"
  },
  {
   "id": "6-5",
   "ch": "第39章 企業結合会計",
   "title": "自己株式を処分した場合の吸収合併",
-  "imp": "A",
-  "defaultRonten": [
-   "合併（通常の取得）",
-   "取得原価の算定（段階取得以外）"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-6",
   "ch": "第39章 企業結合会計",
   "title": "株式交換",
-  "imp": "A",
-  "defaultRonten": [
-   "株式交換（通常の取得）",
-   "合併比率等の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-7",
   "ch": "第39章 企業結合会計",
   "title": "株式移転",
-  "imp": "B",
-  "defaultRonten": [
-   "株式移転"
-  ]
+  "imp": "B"
  },
  {
   "id": "6-8",
   "ch": "第39章 企業結合会計",
   "title": "共通支配下の取引① 子会社の吸収合併",
-  "imp": "A",
-  "defaultRonten": [
-   "共通支配下・親会社による子会社の合併",
-   "共通支配下・親会社と子会社による株式移転"
-  ]
+  "imp": "A"
  },
  {
   "id": "6-9",
   "ch": "第39章 企業結合会計",
   "title": "共通支配下の取引② 株式交換による完全子会社化",
-  "imp": "B",
-  "defaultRonten": [
-   "共通支配下・親会社と子会社による株式交換"
-  ]
+  "imp": "B"
  },
  {
   "id": "6-10",
   "ch": "第39章 企業結合会計",
   "title": "子会社同士の合併",
-  "imp": "C",
-  "defaultRonten": [
-   "共通支配下・子会社同士の合併（対価が株式のみ）",
-   "共通支配下・子会社同士の合併（対価が現金等の財産のみ）",
-   "共同支配企業の形成・完全子会社同士の合併"
-  ]
+  "imp": "C"
  },
  {
   "id": "6-11",
   "ch": "第39章 企業結合会計",
   "title": "逆取得（参考）",
-  "imp": "C",
-  "defaultRonten": [
-   "合併（逆取得）",
-   "株式交換（逆取得）"
-  ]
+  "imp": "C"
  },
  {
   "id": "7-1",
   "ch": "第40章 事業分離会計",
   "title": "事業分離の基本 対価現金",
-  "imp": "A",
-  "defaultRonten": [
-   "事業分離（受取対価が現金等・分離先が子会社・関連会社以外）",
-   "事業分離（受取対価が現金等・分離先が子会社）"
-  ]
+  "imp": "A"
  },
  {
   "id": "7-2",
   "ch": "第40章 事業分離会計",
   "title": "分離先が子会社となる場合① 新規支配",
-  "imp": "A",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
-  ]
+  "imp": "A"
  },
  {
   "id": "7-3",
   "ch": "第40章 事業分離会計",
   "title": "分離先が子会社となる場合② 既存子会社への分離",
-  "imp": "A",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が子会社）"
-  ]
+  "imp": "A"
  },
  {
   "id": "7-4",
   "ch": "第40章 事業分離会計",
   "title": "分離先が子会社となる場合③ 持分法適用会社が子会社となる場合",
-  "imp": "A",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得）"
-  ]
+  "imp": "A"
  },
  {
   "id": "7-5",
   "ch": "第40章 事業分離会計",
   "title": "分離先が子会社となる場合④ その他有価証券が子会社となる場合",
-  "imp": "A",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
-  ]
+  "imp": "A"
  },
  {
   "id": "7-6",
   "ch": "第40章 事業分離会計",
   "title": "分離先が関連会社となる場合",
-  "imp": "B",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が新たに関連会社）"
-  ]
+  "imp": "B"
  },
  {
   "id": "7-7",
   "ch": "第40章 事業分離会計",
   "title": "受取対価が現金と株式の混合の場合",
-  "imp": "B",
-  "defaultRonten": [
-   "事業分離（受取対価が現金等の財産と株式・分離先が子会社）"
-  ]
+  "imp": "B"
  },
  {
   "id": "7-8",
   "ch": "第40章 事業分離会計",
   "title": "分離先が子会社・関連会社以外となる場合",
-  "imp": "C",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が子会社・関連会社以外）"
-  ]
+  "imp": "C"
  },
  {
   "id": "7-9",
   "ch": "第40章 事業分離会計",
   "title": "その他有価証券評価差額金がある場合",
-  "imp": "B",
-  "defaultRonten": [
-   "事業分離（受取対価が株式のみ・分離先が子会社）",
-   "事業分離（受取対価が株式のみ・分離先が新たに子会社・段階取得以外）"
-  ]
+  "imp": "B"
  },
  {
   "id": "7-10",
   "ch": "第40章 事業分離会計",
   "title": "共同支配企業の形成",
-  "imp": "A",
-  "defaultRonten": [
-   "共同新設分割（分離先が共同支配企業になるケース）",
-   "結合当事企業の株主の会計処理",
-   "共同新設分割（分離先が子会社になるケース）"
-  ]
+  "imp": "A"
  },
  {
   "id": "8-1",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "キャッシュ・フロー計算書の基礎",
-  "imp": "A",
-  "defaultRonten": [
-   "資金の範囲"
-  ]
+  "imp": "A"
  },
  {
   "id": "8-2",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "営業活動によるキャッシュ・フロー（直接法）",
-  "imp": "A",
-  "defaultRonten": [
-   "営業活動によるキャッシュ・フロー・直接法",
-   "営業収入",
-   "仕入支出",
-   "人件費支出",
-   "その他の営業支出"
-  ]
+  "imp": "A"
  },
  {
   "id": "8-3",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "営業活動によるキャッシュ・フロー（間接法）",
-  "imp": "A",
-  "defaultRonten": [
-   "営業活動によるキャッシュ・フロー・間接法",
-   "利息及び配当金の表示区分（損益計算の観点）"
-  ]
+  "imp": "A"
  },
  {
   "id": "8-4",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "投資活動によるキャッシュ・フロー",
-  "imp": "B",
-  "defaultRonten": [
-   "投資活動によるキャッシュ・フロー"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-5",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "財務活動によるキャッシュ・フロー",
-  "imp": "B",
-  "defaultRonten": [
-   "財務活動によるキャッシュ・フロー"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-6",
   "ch": "第36章 個別キャッシュ・フロー計算書",
   "title": "個別キャッシュ・フロー計算書の総合",
-  "imp": "B",
-  "defaultRonten": [
-   "営業活動によるキャッシュ・フロー・間接法",
-   "投資活動によるキャッシュ・フロー",
-   "財務活動によるキャッシュ・フロー",
-   "利息及び配当金の表示区分（活動区分の観点）"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-7",
   "ch": "第37章 連結キャッシュ・フロー計算書",
   "title": "連結キャッシュ・フロー計算書①（原則法・直接法）",
-  "imp": "B",
-  "defaultRonten": [
-   "連結CF計算書・原則法（直接法）"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-8",
   "ch": "第37章 連結キャッシュ・フロー計算書",
   "title": "連結キャッシュ・フロー計算書②（原則法・間接法）",
-  "imp": "B",
-  "defaultRonten": [
-   "連結CF計算書・原則法（間接法）"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-9",
   "ch": "第37章 連結キャッシュ・フロー計算書",
   "title": "連結キャッシュ・フロー計算書③（簡便法）",
-  "imp": "B",
-  "defaultRonten": [
-   "連結CF計算書・簡便法（間接法）",
-   "連結CF計算書・原則法（間接法）"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-10",
   "ch": "第37章 連結キャッシュ・フロー計算書",
   "title": "子会社株式の取得・売却に伴うキャッシュ・フロー",
-  "imp": "B",
-  "defaultRonten": [
-   "投資活動によるキャッシュ・フロー",
-   "連結CF計算書・原則法（間接法）",
-   "連結CF計算書・簡便法（間接法）"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-11",
   "ch": "第38章 在外連結キャッシュ・フロー計算書",
   "title": "在外子会社がある場合の連結キャッシュ・フロー計算書①（直接法）",
-  "imp": "B",
-  "defaultRonten": [
-   "在外子会社を含む連結CF計算書・原則法（直接法）",
-   "在外子会社の外貨表示キャッシュ・フローの換算"
-  ]
+  "imp": "B"
  },
  {
   "id": "8-12",
   "ch": "第38章 在外連結キャッシュ・フロー計算書",
   "title": "在外子会社がある場合の連結キャッシュ・フロー計算書②（間接法）",
-  "imp": "B",
-  "defaultRonten": [
-   "在外子会社を含む連結CF計算書・原則法（間接法）",
-   "現金及び現金同等物に係る換算差額"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-1",
   "ch": "第17章 税金及び税効果会計",
   "title": "一時差異の集計と法人税等調整額",
-  "imp": "B",
-  "defaultRonten": [
-   "将来減算一時差異",
-   "将来加算一時差異",
-   "繰延税金資産及び繰延税金負債の計上（評価・換算差額等以外）",
-   "貸借対照表の表示"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-2",
   "ch": "第17章 税金及び税効果会計",
   "title": "積立金方式・資産除去債務と永久差異",
-  "imp": "B",
-  "defaultRonten": [
-   "将来減算一時差異",
-   "繰延税金資産及び繰延税金負債の計上（評価・換算差額等）",
-   "繰越欠損金"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-3",
   "ch": "第17章 税金及び税効果会計",
   "title": "税率の変更",
-  "imp": "B",
-  "defaultRonten": [
-   "税率の変更",
-   "法定実効税率"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-4",
   "ch": "第17章 税金及び税効果会計",
   "title": "繰延税金資産の回収可能性",
-  "imp": "C",
-  "defaultRonten": [
-   "繰延税金資産の回収可能性（スケジューリング）",
-   "繰延税金資産の回収可能性（繰越欠損金等）",
-   "繰延税金資産の回収可能性（簡便的な計算）"
-  ]
+  "imp": "C"
  },
  {
   "id": "9-5",
   "ch": "第9章 有価証券",
   "title": "有価証券①（保有目的区分の変更・株式併合・新株予約権の行使）",
-  "imp": "B",
-  "defaultRonten": [
-   "有価証券の保有目的区分の変更",
-   "株式分割・株式併合",
-   "その他有価証券（全部純資産直入法）"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-6",
   "ch": "第9章 有価証券",
   "title": "有価証券②（市場価格のない株式等・配当金・親会社株式・約定日基準）",
-  "imp": "B",
-  "defaultRonten": [
-   "市場価格のない株式等",
-   "親会社株式",
-   "有価証券の取得・売却",
-   "有価証券の減損処理（市場価格のない株式等）"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-7",
   "ch": "第13章 デリバティブ取引",
   "title": "デリバティブ取引（先物取引・オプション取引）",
-  "imp": "A",
-  "defaultRonten": [
-   "先物取引・先渡取引",
-   "オプション取引",
-   "スワップ取引"
-  ]
+  "imp": "A"
  },
  {
   "id": "9-8",
   "ch": "第13章 デリバティブ取引",
   "title": "ヘッジ会計（繰延ヘッジ・時価ヘッジ）",
-  "imp": "C",
-  "defaultRonten": [
-   "ヘッジ会計（繰延ヘッジ）",
-   "ヘッジ会計（時価ヘッジ）",
-   "ヘッジ会計の中止",
-   "金利スワップの特例処理"
-  ]
+  "imp": "C"
  },
  {
   "id": "9-9",
   "ch": "第18章 外貨建取引",
   "title": "為替予約（振当処理・独立処理）",
-  "imp": "B",
-  "defaultRonten": [
-   "為替予約の振当処理（非資金取引・取引発生時以前）",
-   "為替予約の振当処理（資金取引・取引発生時以前）",
-   "振当処理の適用範囲",
-   "決済時の処理",
-   "換算差額・決済差額の表示"
-  ]
+  "imp": "B"
  },
  {
   "id": "9-10",
   "ch": "第9章 有価証券",
   "title": "外貨建有価証券",
-  "imp": "B",
-  "defaultRonten": [
-   "外貨建有価証券の評価（その他有価証券・債券）",
-   "外貨建有価証券の評価（その他有価証券・債券以外）",
-   "外貨建有価証券の評価（市場価格のない株式等）",
-   "外貨建有価証券の評価（貸借対照表の表示区分）",
-   "外貨建有価証券の減損処理（市場価格のない株式等）"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-1",
   "ch": "第14章 リース会計（新基準）",
   "title": "新リース会計の総論（識別・リース期間・処理の型）",
-  "imp": "-",
-  "defaultRonten": [
-   "リースを構成する部分とリースを構成しない部分の区分",
-   "リース期間",
-   "使用権資産・リース負債計上額の算定"
-  ]
+  "imp": "-"
  },
  {
   "id": "10-2",
   "ch": "第14章 リース会計（新基準）",
   "title": "借手の基本処理① リース料後払い",
-  "imp": "A",
-  "defaultRonten": [
-   "使用権資産・リース負債計上額の算定",
-   "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）",
-   "貸借対照表の表示（借手）"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-3",
   "ch": "第14章 リース会計（新基準）",
   "title": "借手の基本処理② リース料前払い",
-  "imp": "A",
-  "defaultRonten": [
-   "使用権資産・リース負債計上額の算定",
-   "使用権資産の減価償却（所有権が借手に移転すると認められるリース以外）"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-4",
   "ch": "第14章 リース会計（新基準）",
   "title": "借手の基本処理③ 購入オプション",
-  "imp": "A",
-  "defaultRonten": [
-   "購入オプション",
-   "使用権資産の減価償却（所有権が借手に移転すると認められるリース）"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-5",
   "ch": "第14章 リース会計（新基準）",
   "title": "残価保証",
-  "imp": "A",
-  "defaultRonten": [
-   "残価保証",
-   "使用権資産・リース負債計上額の算定"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-6",
   "ch": "第14章 リース会計（新基準）",
   "title": "リースを構成しない部分（対価の配分）",
-  "imp": "A",
-  "defaultRonten": [
-   "リースを構成する部分とリースを構成しない部分の区分"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-7",
   "ch": "第14章 リース会計（新基準）",
   "title": "期中開始・半年払いのリース",
-  "imp": "B",
-  "defaultRonten": [
-   "使用権資産・リース負債計上額の算定"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-8",
   "ch": "第14章 リース会計（新基準）",
   "title": "短期リース・少額リース",
-  "imp": "A",
-  "defaultRonten": [
-   "使用権資産・リース負債計上額の算定",
-   "リース期間"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-9",
   "ch": "第14章 リース会計（新基準）",
   "title": "リースの契約条件の変更",
-  "imp": "A",
-  "defaultRonten": [
-   "リースの契約条件の変更（独立したリースとして会計処理を行うケース）",
-   "リースの契約条件の変更（リース負債の計上額の見直しを行うケース）"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-10",
   "ch": "第14章 リース会計（新基準）",
   "title": "リース負債の見直し（変動リース料）",
-  "imp": "B",
-  "defaultRonten": [
-   "変動リース料",
-   "リースの契約条件を伴わないリース負債の見直し"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-11",
   "ch": "第14章 リース会計（新基準）",
   "title": "貸手の処理① ファイナンス・リース",
-  "imp": "A",
-  "defaultRonten": [
-   "所有権移転ファイナンス・リース（製造または販売を事業とする貸手）",
-   "所有権移転外ファイナンス・リース（製造または販売を事業とする貸手）",
-   "貸借対照表の表示（貸手）"
-  ]
+  "imp": "A"
  },
  {
   "id": "10-12",
   "ch": "第14章 リース会計（新基準）",
   "title": "貸手の処理② 判定とオペレーティング・リース",
-  "imp": "B",
-  "defaultRonten": [
-   "貸手のリースの分類",
-   "所有権移転外ファイナンス・リース（事業の一環以外で行うリース）",
-   "所有権移転外ファイナンス・リース（残価保証）"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-13",
   "ch": "第14章 リース会計（新基準）",
   "title": "セール・アンド・リースバック",
-  "imp": "B",
-  "defaultRonten": [
-   "セール・アンド・リースバック取引"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-14",
   "ch": "第14章 リース会計（新基準）",
   "title": "サブリース",
-  "imp": "B",
-  "defaultRonten": [
-   "サブリース取引"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-15",
   "ch": "第14章 リース会計（新基準）",
   "title": "転リース取引",
-  "imp": "B",
-  "defaultRonten": [
-   "転リース取引"
-  ]
+  "imp": "B"
  },
  {
   "id": "10-16",
   "ch": "第14章 リース会計（新基準）",
   "title": "建設協力金",
-  "imp": "C",
-  "defaultRonten": [
-   "建設協力金"
-  ]
+  "imp": "C"
  },
  {
   "id": "11-1",
   "ch": "第15章 研究開発費・ソフトウェア",
   "title": "研究開発費",
-  "imp": "A",
-  "defaultRonten": [
-   "研究開発費の会計処理",
-   "特定の研究開発目的資産"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-2",
   "ch": "第15章 研究開発費・ソフトウェア",
   "title": "市場販売目的のソフトウェア",
-  "imp": "A",
-  "defaultRonten": [
-   "市場販売目的のソフトウェア（資産計上額の算定）",
-   "市場販売目的のソフトウェア（減価償却）"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-3",
   "ch": "第15章 研究開発費・ソフトウェア",
   "title": "自社利用のソフトウェア",
-  "imp": "B",
-  "defaultRonten": [
-   "自社利用のソフトウェア（導入費用）",
-   "自社利用のソフトウェア（減価償却）"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-4",
   "ch": "第22章 資産除去債務",
   "title": "資産除去債務①（基本的な会計処理）",
-  "imp": "B",
-  "defaultRonten": [
-   "資産除去債務の基本的な会計処理",
-   "割引前将来キャッシュ・フローの見積り",
-   "割引率の選択"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-5",
   "ch": "第22章 資産除去債務",
   "title": "資産除去債務②（見積りの変更）",
-  "imp": "B",
-  "defaultRonten": [
-   "割引前将来キャッシュ・フローが増加する場合",
-   "割引前将来キャッシュ・フローが減少する場合"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-6",
   "ch": "第22章 資産除去債務",
   "title": "資産除去債務③（複数の有形固定資産から構成される場合）",
-  "imp": "B",
-  "defaultRonten": [
-   "資産除去債務が複数の有形固定資産から構成される場合"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-7",
   "ch": "第16章 減損会計",
   "title": "減損損失の認識と測定（基本）",
-  "imp": "A",
-  "defaultRonten": [
-   "減損会計の手続一巡",
-   "減損損失の配分",
-   "将来キャッシュ・フローの見積り方法"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-8",
   "ch": "第16章 減損会計",
   "title": "割引前将来キャッシュ・フローの見積り",
-  "imp": "A",
-  "defaultRonten": [
-   "将来キャッシュ・フローの見積り方法",
-   "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数≦20年）",
-   "割引前将来キャッシュ・フローの見積期間（経済的残存使用年数＞20年）"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-9",
   "ch": "第16章 減損会計",
   "title": "資産除去債務がある場合の将来キャッシュ・フロー",
-  "imp": "B",
-  "defaultRonten": [
-   "固定資産の減損会計における将来キャッシュ・フローの見積りと資産除去債務"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-10",
   "ch": "第16章 減損会計",
   "title": "使用価値の算定と割引率",
-  "imp": "B",
-  "defaultRonten": [
-   "使用価値の算定",
-   "将来キャッシュ・フローの見積り方法"
-  ]
+  "imp": "B"
  },
  {
   "id": "11-11",
   "ch": "第16章 減損会計",
   "title": "共用資産① より大きな単位で行う方法",
-  "imp": "A",
-  "defaultRonten": [
-   "共用資産の減損処理（通常のケース）",
-   "共用資産の減損処理（帳簿価額と正味売却価額の差額を超過するケース）"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-12",
   "ch": "第16章 減損会計",
   "title": "共用資産② 共用資産の帳簿価額を配分する方法",
-  "imp": "A",
-  "defaultRonten": [
-   "共用資産の帳簿価額を各資産または資産グループに配分する方法"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-13",
   "ch": "第16章 減損会計",
   "title": "のれん① より大きな単位で行う方法",
-  "imp": "A",
-  "defaultRonten": [
-   "のれんの減損処理（通常のケース）",
-   "のれんの減損処理（のれんの帳簿価額を超過するケース）"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-14",
   "ch": "第16章 減損会計",
   "title": "のれん② のれんの帳簿価額を配分する方法",
-  "imp": "A",
-  "defaultRonten": [
-   "のれんの帳簿価額を各資産または資産グループに配分する方法",
-   "のれんの帳簿価額の分割"
-  ]
+  "imp": "A"
  },
  {
   "id": "11-15",
   "ch": "第16章 減損会計",
   "title": "建設仮勘定・土地再評価差額金（参考）",
-  "imp": "C",
-  "defaultRonten": [
-   "減損会計の手続一巡"
-  ]
+  "imp": "C"
  },
  {
   "id": "12-1",
   "ch": "第23章 純資産",
   "title": "株主資本等変動計算書（純資産の総合）",
-  "imp": "A",
-  "defaultRonten": [
-   "株主資本の各項目",
-   "株主資本以外の各項目（原則・当期変動額を純額で表示）",
-   "株主資本の計数の変動",
-   "自己株式の会計処理",
-   "評価・換算差額等の会計処理"
-  ]
+  "imp": "A"
  },
  {
   "id": "12-2",
   "ch": "第23章 純資産",
   "title": "新株予約権・自己新株予約権と社債",
-  "imp": "B",
-  "defaultRonten": [
-   "新株予約権の会計処理（発行者側）",
-   "自己新株予約権の会計処理",
-   "転換社債型新株予約権付社債",
-   "その他の新株予約権付社債"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-3",
   "ch": "第25章 ストック・オプション等",
   "title": "ストック・オプション①（単価・勤務期間の条件変更）",
-  "imp": "B",
-  "defaultRonten": [
-   "公正な評価単価を変動させる条件変更",
-   "費用の合理的な計上期間を変動させる条件変更",
-   "各会計期間における費用計上額の算定"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-4",
   "ch": "第25章 ストック・オプション等",
   "title": "ストック・オプション②（権利確定条件の見直し）",
-  "imp": "B",
-  "defaultRonten": [
-   "ストック・オプション数を変動させる条件変更",
-   "各会計期間における費用計上額の算定"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-5",
   "ch": "第25章 ストック・オプション等",
   "title": "ストック・オプション③（権利行使）",
-  "imp": "B",
-  "defaultRonten": [
-   "権利行使された場合",
-   "権利不行使による失効が生じた場合"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-6",
   "ch": "第25章 ストック・オプション等",
   "title": "ストック・オプション④（段階的な権利確定）",
-  "imp": "B",
-  "defaultRonten": [
-   "段階的に権利行使が可能となるストック・オプション"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-7",
   "ch": "第25章 ストック・オプション等",
   "title": "取締役の報酬等として株式を無償交付する取引",
-  "imp": "B",
-  "defaultRonten": [
-   "取締役の報酬等として株式を無償交付する取引（事前交付型・新株の発行）",
-   "取締役の報酬等として株式を無償交付する取引（事後交付型・新株の発行）",
-   "取締役の報酬等として株式を無償交付する取引（事前交付型・自己株式の処分）",
-   "取締役の報酬等として株式を無償交付する取引（事後交付型・自己株式の処分）"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-8",
   "ch": "第26章 会計方針の開示、会計上の変更及び誤謬の訂正",
   "title": "会計方針の変更（遡及適用と比較情報）",
-  "imp": "B",
-  "defaultRonten": [
-   "会計方針の変更（会計処理）",
-   "会計方針の変更（比較情報）",
-   "表示方法の変更"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-9",
   "ch": "第26章 会計方針の開示、会計上の変更及び誤謬の訂正",
   "title": "会計上の見積りの変更・過去の誤謬の訂正",
-  "imp": "B",
-  "defaultRonten": [
-   "会計上の見積りの変更（将来の期間にも影響する場合）",
-   "過去の誤謬の訂正（会計処理）",
-   "過去の誤謬の訂正（比較情報）",
-   "会計上の見積りの変更（変更期間のみに影響する場合）"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-10",
   "ch": "第27章 中間財務諸表",
   "title": "半期財務諸表①（原価差異の繰延）",
-  "imp": "B",
-  "defaultRonten": [
-   "原価差異の繰延"
-  ]
+  "imp": "B"
  },
  {
   "id": "12-11",
   "ch": "第27章 中間財務諸表",
   "title": "半期財務諸表②（税金費用の計算）",
-  "imp": "B",
-  "defaultRonten": [
-   "税金費用の計算"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-1",
   "ch": "第28章 収益認識",
   "title": "基本原則と5つのステップ",
-  "imp": "A",
-  "defaultRonten": [
-   "一定の期間にわたり充足される履行義務",
-   "一時点で充足される履行義務",
-   "契約資産・契約負債及び顧客との契約から生じた債権"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-2",
   "ch": "第28章 収益認識",
   "title": "対価が契約書の価格と異なる場合",
-  "imp": "B",
-  "defaultRonten": [
-   "変動対価",
-   "第三者のために回収する額",
-   "顧客に支払われる対価"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-3",
   "ch": "第28章 収益認識",
   "title": "契約変更",
-  "imp": "A",
-  "defaultRonten": [
-   "契約変更"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-4",
   "ch": "第28章 収益認識",
   "title": "取引価格の算定① 消費税等・他社ポイントの付与",
-  "imp": "A",
-  "defaultRonten": [
-   "第三者のために回収する額",
-   "追加の財またはサービスを取得するオプションの付与",
-   "変動対価"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-5",
   "ch": "第28章 収益認識",
   "title": "取引価格の算定② 返品権付きの販売",
-  "imp": "A",
-  "defaultRonten": [
-   "返品権付きの販売"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-6",
   "ch": "第28章 収益認識",
   "title": "取引価格の算定③ 変動対価の見積りと事後的な変動",
-  "imp": "B",
-  "defaultRonten": [
-   "変動対価",
-   "変動対価の配分",
-   "返品権付きの販売"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-7",
   "ch": "第28章 収益認識",
   "title": "取引価格の算定④ 重要な金融要素・顧客に支払われる対価",
-  "imp": "B",
-  "defaultRonten": [
-   "契約における重要な金融要素",
-   "顧客に支払われる対価"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-8",
   "ch": "第28章 収益認識",
   "title": "取引価格の配分 値引きの配分",
-  "imp": "A",
-  "defaultRonten": [
-   "値引きの配分"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-9",
   "ch": "第28章 収益認識",
   "title": "履行義務の充足に係る進捗度の見積り",
-  "imp": "B",
-  "defaultRonten": [
-   "一定の期間にわたり充足される履行義務",
-   "一時点で充足される履行義務"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-10",
   "ch": "第28章 収益認識",
   "title": "契約資産と顧客との契約から生じた債権",
-  "imp": "A",
-  "defaultRonten": [
-   "契約資産・契約負債及び顧客との契約から生じた債権"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-11",
   "ch": "第28章 収益認識",
   "title": "財又はサービスに対する保証",
-  "imp": "A",
-  "defaultRonten": [
-   "財またはサービスに対する保証"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-12",
   "ch": "第28章 収益認識",
   "title": "本人と代理人の区分・消化仕入契約",
-  "imp": "A",
-  "defaultRonten": [
-   "本人と代理人の区分"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-13",
   "ch": "第28章 収益認識",
   "title": "追加の財又はサービスを取得するオプション",
-  "imp": "A",
-  "defaultRonten": [
-   "追加の財またはサービスを取得するオプションの付与",
-   "顧客により行使されない権利（非行使部分）"
-  ]
+  "imp": "A"
  },
  {
   "id": "13-14",
   "ch": "第28章 収益認識",
   "title": "工事契約 工事損失・原価回収基準",
-  "imp": "B",
-  "defaultRonten": [
-   "工事損失引当金",
-   "一定の期間にわたり充足される履行義務",
-   "契約資産・契約負債及び顧客との契約から生じた債権"
-  ]
+  "imp": "B"
  },
  {
   "id": "13-15",
   "ch": "第28章 収益認識",
   "title": "買戻契約（参考）",
-  "imp": "C",
-  "defaultRonten": [
-   "買戻契約"
-  ]
+  "imp": "C"
  }
 ];
 
 const STORE_KEY = 'zaimu-keisan-offline-v1';
 const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
 
-let state = { problems: ALL_PROBLEMS.map(p=>p.id), ronten: {}, history: {} };
+let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 3 };
 
 function load() {
   try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
+  migrateState();
   syncNewProblems();
+  save();
+}
+// 旧形式stateの移行（冪等）。旧バックアップ復元時にも通す。
+function migrateState() {
+  if (!state || typeof state !== 'object') state = { problems: [], history: {} };
+  if (!Array.isArray(state.problems)) state.problems = [];
+  if (!state.history || typeof state.history !== 'object') state.history = {};
+  if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
+  const isOld = !(state.schemaVersion >= 3);
+  if (isOld) {
+    // 旧29章問題（高野問題・旧形式で追加された29章問題）とその記録・メモを除去
+    const oldCustomIds = (state.customProblems || []).filter(pr => pr.ch === RENKETU_CH).map(pr => pr.id);
+    const removeIds = new Set([...OLD_RENKETU_IDS, ...oldCustomIds]);
+    const firstRemovedIdx = state.problems.findIndex(id => removeIds.has(id));
+    state.problems = state.problems.filter(id => !removeIds.has(id));
+    removeIds.forEach(id => {
+      delete state.history[id];
+      if (state.memos) delete state.memos[id];
+      delete state.answerSpots[id];
+    });
+    if (state.customProblems) state.customProblems = state.customProblems.filter(pr => !removeIds.has(pr.id));
+    // 11問を、旧29章があった位置に順番通り入れる
+    const renketuIds = ALL_PROBLEMS.filter(pr => pr.ch === RENKETU_CH).map(pr => pr.id);
+    const missing = renketuIds.filter(id => !state.problems.includes(id));
+    if (missing.length) {
+      let insertAt = firstRemovedIdx === -1 ? state.problems.length : Math.min(firstRemovedIdx, state.problems.length);
+      state.problems.splice(insertAt, 0, ...missing);
+    }
+  }
+  // 旧データの除去（記録の問題評価・時間・理由・メモは保持）
+  delete state.ronten;
+  Object.values(state.history).forEach(hist => {
+    if (Array.isArray(hist)) hist.forEach(entry => { if (entry) delete entry.ronten; });
+  });
+  (state.customProblems || []).forEach(pr => { delete pr.defaultRonten; });
+  state.schemaVersion = 3;
 }
 function syncNewProblems() {
   if (!state.problems) state.problems = [];
@@ -2754,18 +1553,35 @@ function getAllProblems() {
 function getProbById(id) {
   return getAllProblems().find(p => p.id === id);
 }
-function getRonten(probId) {
-  const prob = getProbById(probId);
-  const pool = CHAPTER_RONTEN_POOL[prob?.ch] || [];
-  const list = state.ronten[probId] || prob?.defaultRonten || [];
-  return [...list].sort((a, b) => {
-    const ai = pool.indexOf(a);
-    const bi = pool.indexOf(b);
-    if (ai === -1 && bi === -1) return 0;
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
+function isRenketu(prob) { return !!prob && prob.ch === RENKETU_CH; }
+function probNumLabel(prob) {
+  if (!prob) return '';
+  if (prob.num !== undefined && prob.num !== null) return prob.num;
+  return prob.id.startsWith('custom-') ? '' : prob.id;
+}
+function getAnswerSpots(probId) {
+  const list = (state.answerSpots || {})[probId];
+  return Array.isArray(list) ? list : [];
+}
+function escHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// 回答箇所スナップショット [{name,rank,ok}] から評価スコアと生点を出す
+function calcSpotScore(spots) {
+  let aOk=0,aTotal=0,bOk=0,bTotal=0,rawOk=0;
+  (spots || []).forEach(sp => {
+    if (sp.ok) rawOk++;
+    if (sp.rank === 'A') { aTotal++; if (sp.ok) aOk++; }
+    else if (sp.rank === 'B') { bTotal++; if (sp.ok) bOk++; }
   });
+  const denom = 2*aTotal + bTotal/2;
+  const score = denom === 0 ? null : Math.round((2*aOk + Math.min(bOk, bTotal/2)) / denom * 100);
+  return { score, rawOk, rawTotal: (spots || []).length, aOk, aTotal, bOk, bTotal };
+}
+function entryScore(entry) {
+  if (!entry) return null;
+  if (Array.isArray(entry.spots)) return calcSpotScore(entry.spots).score;
+  return (typeof entry.score === 'number') ? entry.score : null;
 }
 function getHistory(probId) { return state.history[probId] || []; }
 function getLatest(probId) {
@@ -2798,8 +1614,9 @@ function calcChapterScore(probIds) {
     const lat = getLatest(id);
     const prob = getProbById(id);
     const w = IMP_WEIGHT[prob?.imp] || 1;
-    const s = lat ? (EVAL_SCORE_MAP[lat.eval] || 0) : 0;
-    wmax += 5 * w;
+    const spotScore = lat && Array.isArray(lat.spots) ? entryScore(lat) : null;
+    const s = !lat ? 0 : Array.isArray(lat.spots) ? (spotScore === null ? 0 : spotScore / 100 * 5) : (EVAL_SCORE_MAP[lat.eval] || 0);
+    if (!(lat && Array.isArray(lat.spots) && spotScore === null)) wmax += 5 * w;
     if (lat?.date) {
       const days = Math.floor((Date.now() - new Date(lat.date).getTime()) / 86400000);
       // freshness（①用）
@@ -2898,7 +1715,7 @@ function _normSearch(str) {
 function probMatchesSearch(prob, probId, query) {
   const q = _normSearch(query);
   if (!q) return true;
-  const hay = _normSearch([prob.id, prob.num || '', prob.title, prob.ch, prob.imp || '', getRonten(probId).join(' ')].join(' '));
+  const hay = _normSearch([prob.id, prob.num || '', prob.title, prob.ch, prob.imp || ''].join(' '));
   return hay.includes(q);
 }
 function onProbSearchInput(el) {
@@ -2922,16 +1739,18 @@ function toggleProbExpand(btn) {
 function buildProbCard(probId) {
   const prob = getProbById(probId);
   const latest = getLatest(probId);
+  const renketu = isRenketu(prob);
   const evalVal = latest?.eval || null;
   const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  const spotScore = renketu ? entryScore(latest) : null;
   const daysStr = daysAgoLabel(latest?.date);
   const rightHtml = latest ? `
     <div class="prob-right">
       <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
       <div class="prob-right-item"><span class="prob-right-val">${latest.time ? latest.time+'分' : '–'}</span></div>
-      <div class="prob-right-item"><span class="prob-right-eval-val eval-${evalVal || 'none'}">${evalLabel || '–'}</span></div>
+      <div class="prob-right-item"><span class="prob-right-eval-val ${renketu ? '' : 'eval-' + (evalVal || 'none')}">${renketu ? (spotScore === null ? '–' : spotScore) : (evalLabel || '–')}</span></div>
     </div>` : `
-    <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">未実施</span></div>`;
+    <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">${renketu && getAnswerSpots(probId).length === 0 ? '未登録' : '未実施'}</span></div>`;
   const impClass = prob.imp === 'A' ? 'imp-badge imp-A'
     : prob.imp === 'B' ? 'imp-badge imp-B'
     : prob.imp === 'C' ? 'imp-badge imp-C'
@@ -2944,11 +1763,11 @@ function buildProbCard(probId) {
   const hist = getHistory(probId);
   const expandHtml = latest ? `
     <div class="prob-expand-body">
-      <div class="prob-expand-row"><span>前回評価</span><b class="eval-${evalVal}">${evalLabel}</b></div>
+      <div class="prob-expand-row"><span>${renketu ? '評価スコア' : '前回評価'}</span><b class="${renketu ? '' : 'eval-' + evalVal}">${renketu ? (spotScore === null ? '–' : spotScore) : evalLabel}</b></div>
       <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
       <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
       <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
-      ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
+      ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${escHtml(r)}</span>`).join('')}</div>` : ''}
     </div>` : `
     <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
   const card = document.createElement('div');
@@ -2958,7 +1777,7 @@ function buildProbCard(probId) {
     <div class="prob-header" onclick="openProbDetail('${probId}')">
       <span class="${impClass}">${impText}</span>
       <div class="prob-left">
-        <div class="prob-title"><span class="prob-num">${prob.id.startsWith('custom-') ? (prob.num || '') : prob.id}</span>${prob.title}</div>
+        <div class="prob-title"><span class="prob-num">${escHtml(probNumLabel(prob))}</span>${escHtml(prob.title)}</div>
       </div>
       ${memoBtnHtml}
       ${rightHtml}
@@ -3020,45 +1839,78 @@ function renderProblems() {
   requestAnimationFrame(() => window.scrollTo(0, savedScroll));
 }
 
+// ○×マトリクス（29章）: 行=回答箇所（登録順＋過去記録にだけある箇所）、列=実施日（古い順）
+function buildSpotMatrix(probId) {
+  const hist = getHistory(probId).filter(e => Array.isArray(e.spots));
+  if (!hist.length) return '';
+  const rows = [];
+  const seen = new Set();
+  getAnswerSpots(probId).forEach(sp => {
+    if (!seen.has(sp.name)) { seen.add(sp.name); rows.push({ name: sp.name, rank: sp.rank }); }
+  });
+  hist.forEach(entry => entry.spots.forEach(sp => {
+    if (!seen.has(sp.name)) { seen.add(sp.name); rows.push({ name: sp.name, rank: sp.rank }); }
+  }));
+  const headCells = hist.map(entry => {
+    const r = calcSpotScore(entry.spots);
+    return `<th><div class="matrix-date">${fmtDate(entry.date)}</div><div class="matrix-head-score">${r.score === null ? '–' : r.score}・${r.rawOk}/${r.rawTotal}点</div></th>`;
+  }).join('');
+  const bodyRows = rows.map(row => {
+    const cells = hist.map(entry => {
+      const sp = entry.spots.find(x => x.name === row.name);
+      if (!sp) return `<td class="mx-none">–</td>`;
+      if (sp.ok) return `<td class="mx-ok">○</td>`;
+      return `<td class="mx-ng-${sp.rank}">×</td>`;
+    }).join('');
+    return `<tr><td class="matrix-spot-cell"><span class="matrix-rank">${escHtml(row.rank)}</span>${escHtml(row.name)}</td>${cells}</tr>`;
+  }).join('');
+  return `<div class="matrix-wrap" id="spot-matrix-wrap"><table class="matrix-table"><thead><tr><th class="matrix-spot-cell"></th>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+}
+
 function openProbDetail(probId) {
   const prob = getProbById(probId);
   const hist = getHistory(probId);
   const latest = getLatest(probId);
   const idxInAll = state.problems.indexOf(probId);
   if (!prob) return;
+  const renketu = isRenketu(prob);
 
-  const idLabel = prob.num || (prob.id.startsWith('custom-') ? '' : prob.id);
+  const idLabel = probNumLabel(prob);
   document.getElementById('pd-title').textContent = prob.title;
 
   const evalVal = latest?.eval || null;
   const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  const spotScore = renketu ? entryScore(latest) : null;
   const daysStr = latest?.date ? daysAgoLabel(latest.date) : '未実施';
   document.getElementById('pd-meta').innerHTML = latest ? `
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${daysStr}</span>
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${latest.time ? latest.time+'分' : '–'}</span>
-    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${evalLabel || '–'}</span>
-    ${idLabel ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;margin-left:auto;">${idLabel}</span>` : ''}
-  ` : `<span style="font-size:12px;color:var(--text-3);">未実施</span>`;
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${renketu ? (spotScore === null ? '–' : spotScore) : (evalLabel || '–')}</span>
+    ${idLabel ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;margin-left:auto;">${escHtml(idLabel)}</span>` : ''}
+  ` : `<span style="font-size:12px;color:var(--text-3);">${renketu && getAnswerSpots(probId).length === 0 ? '回答箇所が未登録です' : '未実施'}</span>`;
 
+  const matrixHtml = renketu ? buildSpotMatrix(probId) : '';
   const histHtml = hist.length === 0
     ? `<div class="hist-empty">まだ記録がありません</div>`
-    : [...hist].reverse().map((entry, i) => {
+    : matrixHtml + [...hist].reverse().map((entry, i) => {
         const num = hist.length - i;
-        const rontenRows = Object.entries(entry.ronten || {}).map(([name, val]) => `
-          <div class="hist-ronten-row">
-            <span class="hist-ronten-name">${name}</span>
-            ${val ? `<span class="prob-meta-badge badge-${val}">${EVAL_LABELS[val]}</span>` : ''}
-          </div>`).join('');
+        let badgeHtml;
+        if (Array.isArray(entry.spots)) {
+          const r = calcSpotScore(entry.spots);
+          const cls = r.score === null ? 'badge-none' : r.score >= 80 ? 'badge-oo' : r.score >= 40 ? 'badge-n' : 'badge-x';
+          badgeHtml = `<span class="prob-meta-badge ${cls}">${r.score === null ? '–' : r.score}</span><span class="hist-score-raw">${r.rawOk}/${r.rawTotal}点</span>`;
+        } else {
+          badgeHtml = `<span class="prob-meta-badge badge-${entry.eval}">${EVAL_LABELS[entry.eval]}</span>`;
+        }
         return `
           <div class="hist-entry">
             <div class="hist-entry-header">
               <span class="hist-entry-num">#${num}</span>
-              <span class="prob-meta-badge badge-${entry.eval}">${EVAL_LABELS[entry.eval]}</span>
+              ${badgeHtml}
               ${entry.date ? `<span class="hist-entry-date">${fmtDate(entry.date)}</span>` : ''}
-              ${entry.time ? `<span class="hist-entry-time">${entry.time}分</span>` : ''}
+              ${entry.time ? `<span class="hist-entry-time">${escHtml(entry.time)}分</span>` : ''}
             </div>
-            ${rontenRows ? `<div class="hist-entry-body">${rontenRows}</div>` : ''}
-            ${entry.reasons && entry.reasons.length ? `<div class="hist-reasons">${entry.reasons.map(r=>`<span class="reason-chip-static">${r}</span>`).join('')}</div>` : ''}
+            ${entry.reasons && entry.reasons.length ? `<div class="hist-reasons">${entry.reasons.map(r=>`<span class="reason-chip-static">${escHtml(r)}</span>`).join('')}</div>` : ''}
           </div>`;
       }).join('');
   document.getElementById('pd-hist').innerHTML = histHtml;
@@ -3075,7 +1927,7 @@ function openProbDetail(probId) {
   }
 
   document.getElementById('pd-sub').innerHTML = `
-    <button class="btn-sub" onclick="closeProbDetailDirect();openEditModal('${probId}')">論点を編集する</button>
+    ${renketu ? `<button class="btn-sub" onclick="closeProbDetailDirect();openEditModal('${probId}')">回答箇所を編集する</button>` : ''}
     <div class="move-btns" style="margin-left:auto;">
       <button class="move-btn" onclick="moveProblem('${probId}',-1)" ${idxInAll===0?'disabled':''}>↑</button>
       <button class="move-btn" onclick="moveProblem('${probId}',1)" ${idxInAll===state.problems.length-1?'disabled':''}>↓</button>
@@ -3086,6 +1938,8 @@ function openProbDetail(probId) {
 
   _lockScroll();
   document.getElementById('prob-detail-overlay').classList.add('open');
+  const mw = document.getElementById('spot-matrix-wrap');
+  if (mw) requestAnimationFrame(() => { mw.scrollLeft = mw.scrollWidth; });
 }
 
 function closeProbDetail(e) {
@@ -3120,7 +1974,7 @@ function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; 
 // ── RECORD MODAL ──
 let modalProbId = null;
 let modalEval = null;
-let modalRontenEvals = {};
+let modalSpots = [];
 let modalReasons = [];
 const REASON_CHIPS = ['仕訳ミス','集計ミス','読み落とし','時間切れ','理解不足'];
 
@@ -3143,24 +1997,82 @@ function toggleReasonChip(r) {
 function openModal(probId) {
   modalProbId = probId;
   modalEval = null;
-  modalRontenEvals = {};
   modalReasons = [];
   renderReasonChips();
   const prob = getProbById(probId);
-  document.getElementById('modal-title').textContent = `[${probId}] ${prob.title}`;
-  document.getElementById('modal-subtitle').textContent = '問題の評価と論点を記録します';
+  const renketu = isRenketu(prob);
+  const numLabel = probNumLabel(prob);
+  document.getElementById('modal-title').textContent = numLabel ? `[${numLabel}] ${prob.title}` : prob.title;
+  document.getElementById('modal-subtitle').textContent = renketu ? '回答箇所の正解・不正解を記録します' : '問題の評価を記録します';
   document.getElementById('modal-date').value = today();
   document.getElementById('modal-time').value = '';
 
   document.querySelectorAll('#modal-prob-btns .ub').forEach(b=>b.className='ub');
-  document.getElementById('step1-next').disabled = true;
   const memoEl = document.getElementById('modal-memo'); if (memoEl) memoEl.value = '';
   const memoTrigger = document.getElementById('memo-trigger');
   if (memoTrigger) { memoTrigger.textContent = '気づいたことや間違えたポイントを記録...'; memoTrigger.classList.add('empty'); }
 
-  goStep1();
+  document.getElementById('modal-eval-section').style.display = renketu ? 'none' : '';
+  document.getElementById('modal-spot-section').style.display = renketu ? '' : 'none';
+  modalSpots = renketu ? getAnswerSpots(probId).map(sp => ({ name: sp.name, rank: sp.rank, result: null })) : [];
+  if (renketu) renderModalSpots();
+  updateRecordSaveBtn();
+
   _lockScroll();
   document.getElementById('record-modal').classList.add('open');
+}
+
+function renderModalSpots() {
+  const listEl = document.getElementById('modal-spot-list');
+  const fillBtns = document.getElementById('modal-spot-fill-btns');
+  if (!modalSpots.length) {
+    listEl.innerHTML = `<div class="spot-empty-msg">回答箇所が未登録のため記録できません。<br>先に回答箇所を登録してください。</div>
+      <button type="button" class="btn-add-spot" onclick="closeModal();openEditModal('${modalProbId}', true)">回答箇所を登録する</button>`;
+    fillBtns.style.display = 'none';
+    document.getElementById('modal-spot-preview').textContent = '';
+    return;
+  }
+  fillBtns.style.display = '';
+  listEl.innerHTML = modalSpots.map((sp, i) => `
+    <div class="spot-item">
+      <span class="spot-rank">${escHtml(sp.rank)}</span>
+      <span class="spot-name">${escHtml(sp.name)}</span>
+      <div class="u-btns">
+        <button type="button" class="rb${sp.result === 'ok' ? ' sel-o' : ''}" onclick="setSpotResult(${i},'ok')">○</button>
+        <button type="button" class="rb${sp.result === 'ng' ? ' sel-x' : ''}" onclick="setSpotResult(${i},'ng')">×</button>
+      </div>
+    </div>`).join('');
+  updateSpotPreview();
+}
+function setSpotResult(i, val) {
+  modalSpots[i].result = modalSpots[i].result === val ? null : val;
+  renderModalSpots();
+  updateRecordSaveBtn();
+}
+function fillRestOk() {
+  modalSpots.forEach(sp => { if (!sp.result) sp.result = 'ok'; });
+  renderModalSpots();
+  updateRecordSaveBtn();
+}
+function updateSpotPreview() {
+  const el = document.getElementById('modal-spot-preview');
+  if (!el) return;
+  const decided = modalSpots.filter(sp => sp.result).length;
+  if (decided < modalSpots.length) {
+    el.textContent = `判定済み ${decided}/${modalSpots.length}`;
+    return;
+  }
+  const r = calcSpotScore(modalSpots.map(sp => ({ name: sp.name, rank: sp.rank, ok: sp.result === 'ok' })));
+  el.textContent = `評価スコア ${r.score === null ? '–' : r.score}（${r.rawOk}/${r.rawTotal}点）`;
+}
+function updateRecordSaveBtn() {
+  const btn = document.getElementById('record-save-btn');
+  if (!btn) return;
+  const prob = getProbById(modalProbId);
+  const ok = isRenketu(prob)
+    ? modalSpots.length > 0 && modalSpots.every(sp => sp.result)
+    : !!modalEval;
+  btn.disabled = !ok;
 }
 
 function closeModal() {
@@ -3216,65 +2128,41 @@ function selectModalEval(val) {
     const v = ['oo','o','n','x','xx'][i];
     b.className = 'ub' + (v===val ? ' sel-'+v : '');
   });
-  document.getElementById('step1-next').disabled = false;
-}
-
-function goStep1() {
-  document.getElementById('modal-step1').classList.add('active');
-  document.getElementById('modal-step2').classList.remove('active');
-  document.getElementById('step-dot-1').classList.add('active');
-  document.getElementById('step-dot-2').classList.remove('active');
-  document.getElementById('step-label').textContent = 'ステップ 1 / 2';
-}
-
-function goStep2() {
-  if (!modalEval) return;
-  const rontenList = getRonten(modalProbId);
-  const listEl = document.getElementById('modal-ronten-list');
-  listEl.innerHTML = rontenList.map(name => {
-    const vals = ['oo','o','n','x','xx'];
-    const labels = ['○○','○','ー','×','××'];
-    return `
-      <div class="modal-ronten-item">
-        <div class="modal-ronten-name">${name}</div>
-        <div class="u-btns">
-          ${vals.map((v,i)=>`<button class="rb" data-name="${name}" data-val="${v}" onclick="selectRontenEval(this,'${name}','${v}')">${labels[i]}</button>`).join('')}
-        </div>
-      </div>`;
-  }).join('');
-
-  document.getElementById('modal-step1').classList.remove('active');
-  document.getElementById('modal-step2').classList.add('active');
-  document.getElementById('step-dot-1').classList.remove('active');
-  document.getElementById('step-dot-2').classList.add('active');
-  document.getElementById('step-label').textContent = 'ステップ 2 / 2';
-}
-
-function selectRontenEval(btn, name, val) {
-  if (modalRontenEvals[name] === val) {
-    modalRontenEvals[name] = null;
-    btn.closest('.u-btns').querySelectorAll('.rb').forEach(b => b.className = 'rb');
-    return;
-  }
-  modalRontenEvals[name] = val;
-  btn.closest('.u-btns').querySelectorAll('.rb').forEach(b => {
-    const bv = b.dataset.val;
-    b.className = 'rb' + (bv===val ? ' sel-'+val : '');
-  });
+  updateRecordSaveBtn();
 }
 
 function saveRecord() {
-  if (!modalProbId || !modalEval) return;
+  if (!modalProbId) return;
+  const prob = getProbById(modalProbId);
+  const renketu = isRenketu(prob);
+  if (renketu) {
+    if (!modalSpots.length || !modalSpots.every(sp => sp.result)) return;
+  } else if (!modalEval) return;
   const date = document.getElementById('modal-date').value || today();
   const time = document.getElementById('modal-time').value || '';
-  const entry = {
-    id: Date.now(),
-    eval: modalEval,
-    date,
-    time,
-    ronten: { ...modalRontenEvals },
-    ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
-  };
+  let entry;
+  if (renketu) {
+    const spots = modalSpots.map(sp => ({ name: sp.name, rank: sp.rank, ok: sp.result === 'ok' }));
+    const r = calcSpotScore(spots);
+    entry = {
+      id: Date.now(),
+      date,
+      time,
+      spots,
+      score: r.score,
+      rawOk: r.rawOk,
+      rawTotal: r.rawTotal,
+      ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
+    };
+  } else {
+    entry = {
+      id: Date.now(),
+      eval: modalEval,
+      date,
+      time,
+      ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
+    };
+  }
   if (!state.history[modalProbId]) state.history[modalProbId] = [];
   state.history[modalProbId].push(entry);
 
@@ -3293,15 +2181,19 @@ function saveRecord() {
   renderProblems();
 }
 
-// ── RONTEN EDIT MODAL ──
+// ── 回答箇所編集（29章） ──
 let editProbId = null;
+let editSpots = [];
+let editReturnToRecord = false;
 
-function openEditModal(probId) {
+function openEditModal(probId, returnToRecord) {
   editProbId = probId;
+  editReturnToRecord = !!returnToRecord;
   const prob = getProbById(probId);
-  document.getElementById('edit-modal-title').textContent = `[${probId}] 論点を編集`;
-  renderEditList();
-  renderEditSelect();
+  document.getElementById('edit-modal-title').textContent = `${prob ? prob.title : ''} 回答箇所を編集`;
+  editSpots = getAnswerSpots(probId).map(sp => ({ name: sp.name, rank: sp.rank }));
+  if (!editSpots.length) editSpots = [{ name: '', rank: 'A' }];
+  renderSpotEditList();
   _lockScroll();
   document.getElementById('edit-modal').classList.add('open');
 }
@@ -3310,55 +2202,56 @@ function closeEditModal() {
   document.getElementById('edit-modal').classList.remove('open');
   _unlockScroll();
   editProbId = null;
+  editReturnToRecord = false;
   renderProblems();
 }
 
-function renderEditList() {
-  const list = getRonten(editProbId);
-  const el = document.getElementById('ronten-edit-list');
-  el.innerHTML = list.length === 0
-    ? `<div style="font-size:11px;color:var(--text-3);text-align:center;padding:10px 0;">論点が設定されていません</div>`
-    : list.map((name, idx) => `
-      <div class="ronten-edit-item">
-        <span class="ronten-edit-name">${name}</span>
-        <button class="ronten-edit-del" onclick="deleteRonten(${idx})">✕</button>
-      </div>`).join('');
+function renderSpotEditList(focusLast) {
+  const el = document.getElementById('spot-edit-list');
+  el.innerHTML = editSpots.map((sp, i) => `
+    <div class="spot-edit-row">
+      <input type="text" class="spot-edit-input" value="${escHtml(sp.name)}" placeholder="回答箇所" oninput="editSpots[${i}].name=this.value">
+      ${['A','B','C'].map(r => `<button type="button" class="rank-btn${sp.rank === r ? ' sel-' + r : ''}" onclick="setSpotRank(${i},'${r}')">${r}</button>`).join('')}
+      <button type="button" class="spot-edit-del" onclick="deleteSpotRow(${i})" aria-label="削除">✕</button>
+    </div>`).join('');
+  if (focusLast) {
+    const inputs = el.querySelectorAll('.spot-edit-input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
 }
-
-function renderEditSelect() {
-  const prob = getProbById(editProbId);
-  const ch = prob?.ch;
-  const pool = CHAPTER_RONTEN_POOL[ch] || [];
-  const current = getRonten(editProbId);
-  const available = pool.filter(name => !current.includes(name));
-  const sel = document.getElementById('ronten-add-select');
-  sel.innerHTML = available.length === 0
-    ? `<option value="">追加できる論点がありません</option>`
-    : `<option value="">論点を選択して追加...</option>`
-      + available.map(name => `<option value="${name}">${name}</option>`).join('');
+function setSpotRank(i, rank) {
+  editSpots[i].rank = rank;
+  renderSpotEditList();
 }
-
-function deleteRonten(idx) {
-  const list = [...getRonten(editProbId)];
-  list.splice(idx, 1);
-  state.ronten[editProbId] = list;
-  save(); renderEditList(); renderEditSelect();
+function deleteSpotRow(i) {
+  editSpots.splice(i, 1);
+  renderSpotEditList();
 }
-
-function addRonten() {
-  const sel = document.getElementById('ronten-add-select');
-  const val = sel.value;
-  if (!val) return;
-  const list = [...getRonten(editProbId)];
-  if (list.includes(val)) return;
-  list.push(val);
-  state.ronten[editProbId] = list;
-  save(); renderEditList(); renderEditSelect();
+function addSpotRow() {
+  editSpots.push({ name: '', rank: 'A' });
+  renderSpotEditList(true);
+}
+function saveSpotEdit() {
+  const seen = new Set();
+  const spots = [];
+  editSpots.forEach(sp => {
+    const name = (sp.name || '').trim();
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    spots.push({ name, rank: ['A','B','C'].includes(sp.rank) ? sp.rank : 'A' });
+  });
+  if (!state.answerSpots) state.answerSpots = {};
+  state.answerSpots[editProbId] = spots;
+  save();
+  const probId = editProbId;
+  const back = editReturnToRecord;
+  closeEditModal();
+  if (back) openModal(probId);
 }
 
 // ── BACKUP / RESTORE ──
 async function exportData() {
-  const data = { version:2, label:'財務ー計算', exportedAt: new Date().toISOString(), state };
+  const data = { version:3, label:'財務ー計算', exportedAt: new Date().toISOString(), state };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const file = new File([blob], 'zaimu_keisan_backup.json', {type:'application/json'});
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -3375,6 +2268,8 @@ function importData(e) {
       if (!data.state) throw new Error('invalid');
       if (!confirm('現在のデータを上書きして復元しますか？')) return;
       state = data.state;
+      migrateState();
+      syncNewProblems();
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
       location.reload();
     } catch(err) { alert('ファイルの読み込みに失敗しました。'); }
@@ -3383,7 +2278,6 @@ function importData(e) {
 }
 
 // ── NEW PROBLEM MODAL ──
-let newProbRonten = [];
 let newProbImp = 'B';
 
 function selectNewProbImp(val) {
@@ -3394,28 +2288,19 @@ function selectNewProbImp(val) {
 }
 
 function openNewProbModal() {
-  newProbRonten = [];
   newProbImp = 'B';
   document.getElementById('new-prob-title').value = '';
   document.getElementById('new-prob-num').value = '';
-  document.getElementById('new-prob-ronten-list').innerHTML = '';
   document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
     b.className = 'ub ' + (b.textContent.trim() === newProbImp ? `imp-sel-${newProbImp}` : 'imp-unsel');
   });
 
   const chSel = document.getElementById('new-prob-ch');
   chSel.innerHTML = '<option value="">章を選択...</option>'
-    + Object.keys(CHAPTER_RONTEN_POOL).map(ch => `<option value="${ch}">${ch}</option>`).join('');
-  if (currentChapter && CHAPTER_RONTEN_POOL[currentChapter]) { chSel.value = currentChapter; onNewProbChChange(); }
+    + CHAPTER_ORDER.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+  if (currentChapter && CHAPTER_ORDER.includes(currentChapter)) { chSel.value = currentChapter; }
+  checkNewProbBtn();
 
-  const rontenChSel = document.getElementById('new-prob-ronten-ch');
-  rontenChSel.innerHTML = '<option value="">① 章を選択...</option>'
-    + Object.keys(CHAPTER_RONTEN_POOL).map(ch => `<option value="${ch}">${ch}</option>`).join('');
-
-  document.getElementById('new-prob-ronten-select').innerHTML = '<option value="">まず章を選択してください</option>';
-
-  document.getElementById('new-prob-confirm').style.opacity = '.4';
-  document.getElementById('new-prob-confirm').style.pointerEvents = 'none';
   _lockScroll();
   document.getElementById('new-prob-modal').classList.add('open');
 }
@@ -3427,50 +2312,6 @@ function closeNewProbModal() {
 
 function onNewProbChChange() {
   checkNewProbBtn();
-}
-
-function onRontenChChange() {
-  renderNewProbRontenSelect();
-}
-
-function renderNewProbRontenList() {
-  const el = document.getElementById('new-prob-ronten-list');
-  el.innerHTML = newProbRonten.length === 0
-    ? `<div style="font-size:11px;color:var(--text-3);padding:4px 0;">論点未設定（後で編集も可能）</div>`
-    : newProbRonten.map((name, idx) => `
-        <div class="ronten-edit-item">
-          <span class="ronten-edit-name">${name}</span>
-          <button class="ronten-edit-del" onclick="removeNewProbRonten(${idx})">✕</button>
-        </div>`).join('');
-}
-
-function renderNewProbRontenSelect() {
-  const ch = document.getElementById('new-prob-ronten-ch').value;
-  const pool = CHAPTER_RONTEN_POOL[ch] || [];
-  const available = pool.filter(n => !newProbRonten.includes(n));
-  const sel = document.getElementById('new-prob-ronten-select');
-  if (!ch) {
-    sel.innerHTML = '<option value="">まず章を選択してください</option>';
-    return;
-  }
-  sel.innerHTML = available.length === 0
-    ? `<option value="">追加できる論点がありません</option>`
-    : `<option value="">② 論点を選択して追加...</option>`
-      + available.map(n => `<option value="${n}">${n}</option>`).join('');
-}
-
-function addNewProbRonten() {
-  const sel = document.getElementById('new-prob-ronten-select');
-  if (!sel.value) return;
-  newProbRonten.push(sel.value);
-  renderNewProbRontenList();
-  renderNewProbRontenSelect();
-}
-
-function removeNewProbRonten(idx) {
-  newProbRonten.splice(idx, 1);
-  renderNewProbRontenList();
-  renderNewProbRontenSelect();
 }
 
 function checkNewProbBtn() {
@@ -3488,7 +2329,7 @@ function saveNewProblem() {
   if (!ch || !title) return;
   const newId = 'custom-' + Date.now();
   if (!state.customProblems) state.customProblems = [];
-  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, defaultRonten: [...newProbRonten] });
+  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null });
   state.problems.push(newId);
   save();
   closeNewProbModal();
