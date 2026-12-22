@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="財計復習">
+<meta name="apple-mobile-web-app-title" content="財務ー計算">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>財務会計論（計算）復習管理</title>
+<title>財務ー計算</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff">
 
@@ -376,7 +376,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 <div class="header">
   <div class="header-top">
     <button class="burger-btn" onclick="openDrawer()" aria-label="章を選ぶ">☰</button>
-    <div class="app-title">財務会計論（計算）復習管理</div>
+    <div class="app-title">財務ー計算</div>
     <div class="header-actions">
       <button class="btn-sm" onclick="exportData()">バックアップ</button>
       <button class="btn-sm" onclick="document.getElementById('import-input').click()">復元</button>
@@ -3358,7 +3358,7 @@ function addRonten() {
 
 // ── BACKUP / RESTORE ──
 async function exportData() {
-  const data = { version:2, label:'財務会計論（計算）', exportedAt: new Date().toISOString(), state };
+  const data = { version:2, label:'財務ー計算', exportedAt: new Date().toISOString(), state };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const file = new File([blob], 'zaimu_keisan_backup.json', {type:'application/json'});
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
