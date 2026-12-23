@@ -1886,11 +1886,15 @@ function fmtDate(dateStr) {
 const IMP_WEIGHT = { A: 2, B: 1 };
 const EVAL_SCORE_MAP = { oo:5, o:4, n:3, x:2, xx:1 };
 
-function calcChapterScore(probIds) {
-  const total = probIds.length;
-  if (total === 0) return null;
+function calcChapterScore(probIds, ch) {
+  // 田中章は章スコア自体を表示しない（個別問題の得点記録のみ）
+  if (ch === RENKETU_CH) return null;
+  // Cランク問題は章スコア計算から完全に除外（半分判定の分母・分子にも入れない）
+  const targetIds = probIds.filter(id => getProbById(id)?.imp !== 'C');
+  if (!targetIds.some(id => ['A', 'B'].includes(getProbById(id)?.imp))) return null;
+  const total = targetIds.length;
 
-  const done = probIds.filter(id => getLatest(id));
+  const done = targetIds.filter(id => getLatest(id));
   const doneRatio = done.length / total;
 
   // 50%未満実施は強制0
@@ -1898,7 +1902,7 @@ function calcChapterScore(probIds) {
 
   // 問題ごとに鮮度を計算し、重み付き平均する
   let ws1 = 0, ws3 = 0, wmax = 0;
-  probIds.forEach(id => {
+  targetIds.forEach(id => {
     const lat = getLatest(id);
     const prob = getProbById(id);
     const w = IMP_WEIGHT[prob?.imp] || 1;
@@ -1954,8 +1958,8 @@ function groupProblemsByChapter() {
   return { chapters, order };
 }
 function chDisplayName(ch) { return ch.replace('第', '').replace(' ', '　'); }
-function chapterScoreLabel(probIds) {
-  const score = calcChapterScore(probIds);
+function chapterScoreLabel(probIds, ch) {
+  const score = calcChapterScore(probIds, ch);
   return { score, label: (score === null || score === 0) ? '–' : score };
 }
 function daysAgoLabel(date) {
@@ -1975,9 +1979,9 @@ function renderSidebar() {
       sbHtml += `<div class="sb-txt-heading${prevTextNum === '' ? ' first' : ''}">テキスト${textNum}</div>`;
       prevTextNum = textNum;
     }
-    const { label } = chapterScoreLabel(chapters[ch]);
+    const { label } = chapterScoreLabel(chapters[ch], ch);
     const name = chDisplayName(ch);
-    sbHtml += `<button class="sb-ch-item${ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span><span class="sb-ch-score">${label}</span></button>`;
+    sbHtml += `<button class="sb-ch-item${ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span>${ch === RENKETU_CH ? '' : `<span class="sb-ch-score">${label}</span>`}</button>`;
   });
   wrap.innerHTML = sbHtml;
 }
@@ -2063,7 +2067,7 @@ function buildProbCard(probId) {
   card.dataset.probId = probId;
   card.innerHTML = `
     <div class="prob-header" onclick="openProbDetail('${probId}')">
-      <span class="${impClass}">${impText}</span>
+      ${renketu ? '' : `<span class="${impClass}">${impText}</span>`}
       <div class="prob-left">
         <div class="prob-title"><span class="prob-num">${escHtml(probNumLabel(prob))}</span>${escHtml(prob.title)}</div>
       </div>
@@ -2108,11 +2112,11 @@ function renderProblems() {
     }
   } else if (currentChapter) {
     const probIds = chapters[currentChapter];
-    const { score: chScore, label: chScoreLabel } = chapterScoreLabel(probIds);
+    const { score: chScore, label: chScoreLabel } = chapterScoreLabel(probIds, currentChapter);
     const chScoreCls = scoreClass(chScore === 0 ? null : chScore);
     const head = document.createElement('div');
     head.className = 'ch-page-head';
-    head.innerHTML = `<span class="ch-page-title">${chDisplayName(currentChapter)}</span><span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`;
+    head.innerHTML = `<span class="ch-page-title">${chDisplayName(currentChapter)}</span>` + (currentChapter === RENKETU_CH ? '' : `<span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`);
     ct.appendChild(head);
     probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
     const addDiv = document.createElement('div');
