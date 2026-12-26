@@ -101,8 +101,7 @@ body.drawer-open #drawer-backdrop { display: block; }
   #main-col { margin-left: 260px; min-width: 0; }
   .header-top { display: none; }
   .header { border-bottom: none; }
-  .content { max-width: none; padding: 14px 20px; }
-  .prob-search-wrap { max-width: none; padding: 16px 20px 0; }
+  .content { max-width: none; padding: 14px 20px 96px; }
   .sb-ch-item { font-size: 16px; padding: 10px 12px 10px 22px; }
   .sb-txt-heading { font-size: 12px; }
   .sb-ch-score { font-size: 13px; }
@@ -114,8 +113,7 @@ body.drawer-open #drawer-backdrop { display: block; }
 @media (min-width: 900px) {
   #sidebar { width: 360px; padding: 22px 16px; }
   #main-col { margin-left: 360px; }
-  .content { max-width: 840px; padding: 16px 24px; }
-  .prob-search-wrap { max-width: 840px; padding: 18px 24px 0; }
+  .content { max-width: 840px; padding: 16px 24px 96px; }
   .sb-ch-item { font-size: 18px; padding: 12px 14px 12px 26px; }
   .sb-txt-heading { font-size: 13px; }
   .sb-ch-score { font-size: 14px; }
@@ -127,8 +125,12 @@ body.drawer-open #drawer-backdrop { display: block; }
   .prob-expand-btn { width: 34px; height: 34px; }
 }
 
-/* SEARCH BAR (65) */
-.prob-search-wrap { padding: 12px 14px 0; max-width: 700px; margin: 0 auto; }
+/* SEARCH BAR (65) — サイドバー上部の虫めがねボタンで開閉 */
+.sb-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; }
+.sb-head-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.sb-search-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: manipulation; }
+.prob-search-wrap { display: none; padding: 0 0 14px; }
+body.sb-search-open .prob-search-wrap { display: block; }
 .prob-search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius); padding: 0 8px 0 12px; }
 .prob-search-bar:focus-within { border-color: var(--text); }
 .prob-search-icon { color: var(--text-3); flex-shrink: 0; display: flex; }
@@ -396,6 +398,18 @@ body.drawer-open #drawer-backdrop { display: block; }
 
 <div id="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-head-title">章を選ぶ</div>
+    <button class="sb-search-btn" onclick="toggleSbSearch()" aria-label="問題を検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+  </div>
+<div id="prob-search-wrap" class="prob-search-wrap">
+  <div class="prob-search-bar">
+    <span class="prob-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+    <input id="prob-search-input" type="search" placeholder="問題番号・タイトルで検索" autocomplete="off" oninput="onProbSearchInput(this)">
+    <span id="prob-search-count"></span>
+    <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
+  </div>
+</div>
   <div id="sb-chapters"></div>
   <div class="sb-footer">
     <button class="btn-sm" onclick="exportData()">バックアップ</button>
@@ -425,14 +439,6 @@ body.drawer-open #drawer-backdrop { display: block; }
   </div>
 </div>
 
-<div id="prob-search-wrap" class="prob-search-wrap">
-  <div class="prob-search-bar">
-    <span class="prob-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
-    <input id="prob-search-input" type="search" placeholder="問題番号・タイトルで検索" autocomplete="off" oninput="onProbSearchInput(this)">
-    <span id="prob-search-count"></span>
-    <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
-  </div>
-</div>
 <div id="prob-list" class="content"></div>
 
 <!-- RECORD MODAL -->
@@ -1687,13 +1693,18 @@ function onProbSearchInput(el) {
   document.getElementById('prob-search-clear').style.display = el.value ? 'flex' : 'none';
   renderProblems();
 }
+function toggleSbSearch() {
+  const open = document.body.classList.toggle('sb-search-open');
+  if (open) document.getElementById('prob-search-input').focus();
+  else clearProbSearch();
+}
 function clearProbSearch() {
   const input = document.getElementById('prob-search-input');
   input.value = '';
   probSearchQuery = '';
   document.getElementById('prob-search-clear').style.display = 'none';
+  document.body.classList.remove('sb-search-open');
   renderProblems();
-  input.focus();
 }
 function toggleProbExpand(btn) {
   const card = btn.closest('.prob-card');
