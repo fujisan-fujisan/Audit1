@@ -1330,7 +1330,7 @@ const ALL_PROBLEMS = [
 const STORE_KEY = 'zaimu-keisan-offline-v1';
 const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
 
-let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 5 };
+let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 6 };
 
 function load() {
   try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
@@ -1421,13 +1421,23 @@ function migrateState() {
       }
     } catch(e){}
   }
+  if (prevSchema < 6) {
+    // 高野版と原型版で同じIDが別問題に割り当てられていた25問（2026-12-26、Rin承認）。
+    // 高野時代の記録・メモが原型の別問題に表示されていたため、該当IDの記録・メモを全て除去する。
+    const collisionIds = ['1-5','5-1','6-1','6-2','6-3','6-4','6-5','9-1','9-2','9-3','9-4','9-5','10-1','10-4','10-5','11-1','12-1','12-2','12-3','12-4','12-5','12-6','12-7','12-8','13-1'];
+    collisionIds.forEach(id => {
+      delete state.history[id];
+      if (state.memos) delete state.memos[id];
+      delete state.answerSpots[id];
+    });
+  }
   // 旧データの除去（記録の問題評価・時間・理由・メモは保持）
   delete state.ronten;
   Object.values(state.history).forEach(hist => {
     if (Array.isArray(hist)) hist.forEach(entry => { if (entry) delete entry.ronten; });
   });
   (state.customProblems || []).forEach(pr => { delete pr.defaultRonten; });
-  if (prevSchema < 5) state.schemaVersion = 5;
+  if (prevSchema < 6) state.schemaVersion = 6;
 }
 function syncNewProblems() {
   if (!state.problems) state.problems = [];

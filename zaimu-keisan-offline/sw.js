@@ -1,6 +1,6 @@
 // 財務ー計算 オフライン版 service worker
 // 内容を更新したら CACHE のバージョンを上げること
-const CACHE = 'zaimu-keisan-offline-v26';
+const CACHE = 'zaimu-keisan-offline-v27';
 const ASSETS = [
   './',
   './index.html',
