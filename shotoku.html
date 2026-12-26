@@ -17,7 +17,6 @@
   --text: #111111;
   --text-2: #666666;
   --text-3: #aaaaaa;
-  --accent: #111111;
   --o-color: #1a7a4a;
   --o-bg: #edf7f2;
   --x-color: #c0392b;
@@ -106,15 +105,8 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
 .nrp { display:flex; align-items:center; gap:6px; padding:3px 0 1px; }
 .nrp-label { font-size:10px; color:var(--text-3); font-family:'Noto Sans JP',sans-serif; flex-shrink:0; }
 .nrp-btn { height:29px; padding:0 13px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--bg); font-size:12px; font-weight:700; cursor:pointer; font-family:'Noto Sans JP',sans-serif; color:var(--text-3); transition:all .12s; white-space:nowrap; }
-.nrp-btn.nrp-include { background:var(--o-bg); border-color:var(--o-color); color:var(--o-color); }
 .nrp-btn.nrp-skip { background:var(--x-bg); border-color:var(--x-color); color:var(--x-color); }
 
-.item-history { display: flex; gap: 4px; align-items: center; padding-left: 0; }
-.hist-dot-wrap { display: flex; align-items: center; gap: 2px; }
-.hist-label { font-size: 9px; color: var(--text-3); font-family: 'DM Mono', monospace; min-width: 20px; }
-.hist-dot { width: 18px; height: 18px; border-radius: 4px; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--bg); color: var(--text-3); font-family: 'DM Mono', monospace; font-weight: 700; }
-.hist-dot.dot-o { background: var(--o-bg); border-color: var(--o-color); color: var(--o-color); }
-.hist-dot.dot-x { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
 
 .item-memo { width: 100%; font-size: 11px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 9px; color: var(--text); font-family: 'Noto Sans JP', sans-serif; resize: none; outline: none; min-height: 28px; line-height: 1.5; transition: border-color .15s; }
 .item-memo:focus { border-color: var(--text); }
@@ -136,13 +128,8 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
 .ch-time-edit-btn:hover { color: var(--text); }
 .ch-end-btn { background: var(--o-color); color: #fff; border-color: var(--o-color); }
 .ch-end-btn:hover { opacity: 0.85; color: #fff; }
-.ch-record-form { display: none; padding: 10px 14px 14px; border-top: 1px solid var(--border); gap: 8px; flex-direction: column; }
-.ch-record-form.open { display: flex; }
-.ch-record-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ch-record-form-lbl { font-size: 10px; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 3px; }
 .ch-record-input { width: 100%; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
 .ch-record-input:focus { border-color: var(--text); }
-.ch-record-form-btns { display: flex; gap: 6px; }
 .ch-record-save { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: 'Noto Sans JP', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
 .ch-record-cancel { padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: 'Noto Sans JP', sans-serif; font-size: 13px; cursor: pointer; }
 
@@ -159,7 +146,6 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
 .scope-opt.sel { background: var(--text); color: #fff; border-color: var(--text); }
 .scope-opt .scope-sub { font-size: 11px; font-weight: 400; color: inherit; opacity: .7; display: block; margin-top: 2px; }
 .form-lbl { font-size: 11px; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 4px; }
-.empty-state { text-align: center; padding: 48px 16px; color: var(--text-3); font-size: 13px; }
 
 .hist-page-header { padding: 14px 0 10px; }
 .hist-page-title { font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
@@ -210,7 +196,7 @@ body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: va
 <div id="main-view">
   <div class="content" id="content"></div>
   <div class="next-round-wrap" id="next-round-wrap" style="display:none;">
-    <button class="next-round-btn" onclick="openScopeModal()">次の回を始める →</button>
+    <button class="next-round-btn" onclick="openScopeModal('next')">次の回を始める →</button>
   </div>
 </div>
 
@@ -365,7 +351,7 @@ const DATA = [
 
 let memoState = {};
 let itemState = {}, chState = {}, appState = {rounds:[{label:'第1回', scope:null, deadline:null, startDate:null}], currentRound:0};
-let showingWeakness = false;
+let showingHistory = false;
 let timerState = {};
 
 function load() {
@@ -388,10 +374,31 @@ function save() {
     localStorage.setItem('shotoku-app', JSON.stringify(appState));
     localStorage.setItem('shotoku-memo', JSON.stringify(memoState));
     localStorage.setItem('shotoku-timer', JSON.stringify(timerState));
-  } catch(e) {}
+  } catch(e) { alert('保存に失敗しました。ブラウザの空き容量を確認してください。'); }
 }
 
-function today() { return new Date().toISOString().split('T')[0]; }
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parseLocalDate(dateStr) {
+  if (!dateStr) return null;
+  const p = dateStr.split('-').map(Number);
+  if (p.length < 3 || p.some(isNaN)) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function diffDays(fromStr, toStr) {
+  const a = parseLocalDate(fromStr), b = parseLocalDate(toStr);
+  if (!a || !b) return null;
+  return Math.round((b - a) / 86400000);
+}
+function calcBasePace(total, startDate, deadline) {
+  if (!deadline) return null;
+  const span = diffDays(startDate || today(), deadline);
+  if (span === null) return null;
+  const days = Math.max(span, 0) + 1; // 開始日と期限日の両端を含む
+  return total / days;
+}
 function curRound() { return appState.currentRound; }
 function curScope() { return (appState.rounds[curRound()] || {}).scope || 'all'; }
 function curDeadline() { return (appState.rounds[curRound()] || {}).deadline || null; }
@@ -408,7 +415,7 @@ function scopedItems() { return DATA.flatMap(c => c.items).filter(itemInScope); 
 
 function daysUntil(dateStr) {
   if (!dateStr) return null;
-  return Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000);
+  return diffDays(today(), dateStr);
 }
 
 function formatDate(dateStr) {
@@ -430,11 +437,6 @@ function setItemR(id, data) {
 
 function getChR(key) { return (chState[String(key)] || {})[curRound()] || {}; }
 
-function setChR(key, data) {
-  const k = String(key);
-  if (!chState[k]) chState[k] = {};
-  chState[k][curRound()] = data;
-}
 
 function chKey(ch) {
   return ch.ch
@@ -499,10 +501,11 @@ function buildChCard(ch) {
   const key = chKey(ch);
   const r = getChR(key);
   const scopedChItems = ch.items.filter(itemInScope);
-  const total = scopedChItems.length;
-  const done = scopedChItems.filter(i => getItemR(i.id).u).length;
+  const activeChItems = scopedChItems.filter(i => !isGrayed(i.id));
+  const total = activeChItems.length;
+  const done = activeChItems.filter(i => getItemR(i.id).u).length;
   const isDone = done === total && total > 0;
-  if (total === 0) return null;
+  if (scopedChItems.length === 0) return null;
 
   const card = document.createElement('div');
   card.className = 'ch-card';
@@ -565,6 +568,7 @@ function buildChFooter(key, r) {
 }
 
 function startTimer(key) {
+  timerState = {}; // 同時に計測できるのは1章だけ
   timerState[key] = Date.now();
   save();
   const foot = document.getElementById('chfoot-' + key);
@@ -574,7 +578,13 @@ function startTimer(key) {
 function endTimer(key) {
   const start = timerState[key];
   if (!start) return;
-  const elapsedMins = Math.max(1, Math.round((Date.now() - start) / 60000));
+  let elapsedMins = Math.max(1, Math.round((Date.now() - start) / 60000));
+  if (elapsedMins > 720 && !confirm('計測時間が' + elapsedMins + '分になっています。このまま記録しますか？')) {
+    delete timerState[key]; save();
+    const f = document.getElementById('chfoot-' + key);
+    if (f) f.innerHTML = buildChFooter(key, (chState[key] || {})[curRound()] || {});
+    return;
+  }
   const dateVal = today();
   if (!chState[key]) chState[key] = {};
   const prevMins = parseInt((chState[key][curRound()] || {}).time) || 0;
@@ -739,11 +749,12 @@ function updateRoundInfoBar(pct) {
   const daysClass = days === null ? '' : days <= 3 ? 'warn' : days <= 7 ? 'warn' : 'ok';
 
   const items = scopedItems();
-  const remaining = items.filter(i => !getItemR(i.id).u).length;
+  const activeItems = items.filter(i => !isGrayed(i.id));
+  const remaining = activeItems.filter(i => !getItemR(i.id).u).length;
   let paceHTML = '';
   if (days !== null && days > 0) {
     const perDay = remaining / days;
-    const basePace = rd.basePace || (items.length / days);
+    const basePace = rd.basePace || (activeItems.length / days);
     const ratio = perDay / basePace;
     const paceClass = ratio > 1.2 ? 'warn' : ratio > 1.0 ? '' : 'ok';
     const perDayStr = perDay >= 10 ? Math.round(perDay) + '問' : perDay.toFixed(1) + '問';
@@ -757,7 +768,7 @@ function updateRoundInfoBar(pct) {
 
   bar.innerHTML = `
     <div class="ri-item"><span class="ri-lbl">回</span><span class="ri-val">${rd.label || ''}</span></div>
-    <div class="ri-item"><span class="ri-lbl">対象</span><button class="ri-deadline-btn" onclick="openScopeModal(curRound()===0)">${scopeLabel}</button></div>
+    <div class="ri-item"><span class="ri-lbl">対象</span><button class="ri-deadline-btn" onclick="openScopeModal('edit')">${scopeLabel}</button></div>
     <div class="ri-item"><span class="ri-lbl">期限</span><button class="ri-deadline-btn" onclick="openDeadlineModal()">${dl ? formatDate(dl) : '未設定'}</button></div>
     <div class="ri-item"><span class="ri-lbl">残り</span><span class="ri-val ${daysClass}">${daysStr}</span></div>
     <div class="ri-item"><span class="ri-lbl">進捗</span><span class="ri-val">${pct}%</span></div>
@@ -784,17 +795,7 @@ function setU(itemId, type) {
   updateNextRoundBtn();
 }
 
-function saveMemo(itemId, val) {
-  const r = getItemR(itemId);
-  r.memo = val;
-  setItemR(itemId, r);
-  save();
-}
 
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = el.scrollHeight + 'px';
-}
 
 function refreshItem(itemId) {
   const r = getItemR(itemId);
@@ -855,13 +856,13 @@ function refreshChProg(itemId) {
 }
 
 function showPage(page, btn) {
-  showingWeakness = page === 'history';
-  document.getElementById('main-view').style.display = showingWeakness ? 'none' : 'block';
-  document.getElementById('weakness-view').style.display = showingWeakness ? 'block' : 'none';
+  showingHistory = page === 'history';
+  document.getElementById('main-view').style.display = showingHistory ? 'none' : 'block';
+  document.getElementById('weakness-view').style.display = showingHistory ? 'block' : 'none';
   document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   window.scrollTo(0, 0);
-  if (showingWeakness) renderHistoryPage();
+  if (showingHistory) renderHistoryPage();
 }
 
 function renderHistoryPage() {
@@ -923,43 +924,37 @@ function renderHistoryPage() {
   view.innerHTML = html;
 }
 
-function weaknessItemHTML({item, ch, hist}) { return ''; }
 
 let pendingScope = null;
-let pendingScopeIsFirst = false;
+let pendingScopeMode = 'edit';
 
 // ── SCROLL LOCK ──
 let _scrollLockDepth = 0;
 function _lockScroll() { if (++_scrollLockDepth === 1) document.body.style.overflow = 'hidden'; }
 function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; document.body.style.overflow = ''; } }
 
-function openScopeModal(isFirst) {
+function openScopeModal(mode) {
   pendingScope = null;
-  pendingScopeIsFirst = isFirst || false;
-  const n = pendingScopeIsFirst ? 1 : appState.rounds.length + 1;
-  document.getElementById('scope-modal-title').textContent = `第${n}回を始める`;
-  if (pendingScopeIsFirst) {
-    const cur = appState.rounds[0] || {};
+  pendingScopeMode = (mode === 'next') ? 'next' : 'edit';
+  const isNext = pendingScopeMode === 'next';
+  const n = isNext ? appState.rounds.length + 1 : curRound() + 1;
+  document.getElementById('scope-modal-title').textContent = isNext ? `第${n}回を始める` : `第${n}回の対象を変更`;
+  document.querySelectorAll('.scope-opt').forEach(b => b.classList.remove('sel'));
+  if (!isNext) {
+    const cur = appState.rounds[curRound()] || {};
     document.getElementById('scope-startdate').value = cur.startDate || today();
     document.getElementById('scope-deadline').value = cur.deadline || '';
     const curS = cur.scope || null;
-    document.querySelectorAll('.scope-opt').forEach(b => b.classList.remove('sel'));
     if (curS) {
       const idx = curS === 'all' ? 0 : curS === 'A' ? 1 : 2;
       document.querySelectorAll('.scope-opt')[idx].classList.add('sel');
       pendingScope = curS;
-      checkScopeConfirmBtn();
-    } else {
-      document.getElementById('scope-confirm-btn').style.opacity = '.4';
-      document.getElementById('scope-confirm-btn').style.pointerEvents = 'none';
     }
   } else {
     document.getElementById('scope-startdate').value = today();
     document.getElementById('scope-deadline').value = '';
-    document.querySelectorAll('.scope-opt').forEach(b => b.classList.remove('sel'));
-    document.getElementById('scope-confirm-btn').style.opacity = '.4';
-    document.getElementById('scope-confirm-btn').style.pointerEvents = 'none';
   }
+  checkScopeConfirmBtn();
   _lockScroll();
   document.getElementById('scope-overlay').classList.add('open');
 }
@@ -984,19 +979,22 @@ document.getElementById('scope-confirm-btn').onclick = function() {
   if (!pendingScope) return;
   const startDate = document.getElementById('scope-startdate').value || today();
   const deadline = document.getElementById('scope-deadline').value || null;
-  const baseDays = deadline ? daysUntil(deadline) : null;
+  const isNext = pendingScopeMode === 'next';
   const baseTotal = DATA.flatMap(c => c.items).filter(item => {
     const s = pendingScope;
-    if (s === 'A') return item.imp === 'A';
-    if (s === 'B') return item.imp === 'A' || item.imp === 'B';
+    if (s === 'A' && item.imp !== 'A') return false;
+    if (s === 'B' && !(item.imp === 'A' || item.imp === 'B')) return false;
+    // 次の回では、前回スキップ指定の問題は分母に入らない
+    if (isNext && getItemR(item.id, curRound()).skipNext === true) return false;
     return true;
   }).length;
-  const basePace = (baseDays && baseDays > 0) ? baseTotal / baseDays : null;
-  if (pendingScopeIsFirst) {
-    appState.rounds[0].scope = pendingScope;
-    appState.rounds[0].startDate = startDate;
-    appState.rounds[0].deadline = deadline;
-    appState.rounds[0].basePace = basePace;
+  const basePace = calcBasePace(baseTotal, startDate, deadline);
+  if (!isNext) {
+    const rd = appState.rounds[curRound()];
+    rd.scope = pendingScope;
+    rd.startDate = startDate;
+    rd.deadline = deadline;
+    rd.basePace = basePace;
   } else {
     const n = appState.rounds.length + 1;
     appState.rounds.push({label: `第${n}回`, scope: pendingScope, startDate, deadline, basePace});
@@ -1028,9 +1026,8 @@ function saveDeadline() {
   const newDeadline = document.getElementById('deadline-input').value || null;
   const rd = appState.rounds[curRound()];
   rd.deadline = newDeadline;
-  const baseDays = newDeadline ? daysUntil(newDeadline) : null;
-  const baseTotal = scopedItems().length;
-  rd.basePace = (baseDays && baseDays > 0) ? baseTotal / baseDays : null;
+  const baseTotal = scopedItems().filter(i => !isGrayed(i.id)).length;
+  rd.basePace = calcBasePace(baseTotal, rd.startDate, newDeadline);
   save();
   closeDeadlineModal();
   updateProgress();
@@ -1052,15 +1049,16 @@ if (_savedScroll) requestAnimationFrame(() => { window.scrollTo(0, parseInt(_sav
 window.addEventListener('pagehide', () => { localStorage.setItem('shotoku-scroll', window.scrollY); });
 
 if (!appState.rounds[0].startDate) {
-  openScopeModal(true);
+  openScopeModal('edit');
 }
 
 async function exportData() {
   const data = {
-    version: 1, label: '所得税', exportedAt: new Date().toISOString(),
+    version: 2, label: '所得税', exportedAt: new Date().toISOString(),
     itemState: JSON.parse(localStorage.getItem('shotoku-item') || '{}'),
     chState: JSON.parse(localStorage.getItem('shotoku-ch') || '{}'),
     appState: JSON.parse(localStorage.getItem('shotoku-app') || '{}'),
+    memoState: JSON.parse(localStorage.getItem('shotoku-memo') || '{}'),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const file = new File([blob], 'shotoku_backup.json', {type: 'application/json'});
@@ -1080,11 +1078,17 @@ function importData(e) {
   reader.onload = function(ev) {
     try {
       const data = JSON.parse(ev.target.result);
-      if (!data.itemState || !data.appState) throw new Error('invalid');
+      if (!data.itemState || !data.appState || !Array.isArray(data.appState.rounds)) throw new Error('invalid');
+      if (data.label && data.label !== '所得税') {
+        alert('これは「' + data.label + '」のバックアップです。「所得税」には復元できません。');
+        return;
+      }
       if (!confirm('現在のデータを上書きして復元しますか？')) return;
       localStorage.setItem('shotoku-item', JSON.stringify(data.itemState));
       localStorage.setItem('shotoku-ch', JSON.stringify(data.chState || {}));
       localStorage.setItem('shotoku-app', JSON.stringify(data.appState));
+      // 旧バックアップ（メモなし）の場合は、今のメモを消さない
+      if (data.memoState) localStorage.setItem('shotoku-memo', JSON.stringify(data.memoState));
       location.reload();
     } catch(err) { alert('ファイルの読み込みに失敗しました。'); }
   };
