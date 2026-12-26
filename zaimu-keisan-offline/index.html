@@ -1340,6 +1340,13 @@ function migrateState() {
   if (!Array.isArray(state.problems)) state.problems = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
+  // 現行の問題（マスタ＋追加した問題）に無いIDの残りデータを除去する
+  const validIds = new Set([...ALL_PROBLEMS.map(pr => pr.id), ...(state.customProblems || []).map(pr => pr.id)]);
+  state.problems = [...new Set(state.problems.filter(id => validIds.has(id)))];
+  [state.history, state.memos, state.answerSpots].forEach(obj => {
+    if (!obj || typeof obj !== 'object') return;
+    Object.keys(obj).forEach(id => { if (!validIds.has(id)) delete obj[id]; });
+  });
   // 選択中だった章が無くなった場合は選択を解除する
   try {
     const savedCh = localStorage.getItem('zaimu-keisan-offline-chapter');
