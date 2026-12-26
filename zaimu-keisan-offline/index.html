@@ -95,17 +95,36 @@ body.drawer-open #drawer-backdrop { display: block; }
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
 @media (min-width: 600px) {
-  #sidebar { width: 200px; max-width: none; transform: none; transition: none; z-index: 90; }
+  #sidebar { width: 260px; max-width: none; transform: none; transition: none; z-index: 90; padding: 20px 14px; }
   body.drawer-open #sidebar { box-shadow: none; }
   #drawer-backdrop, body.drawer-open #drawer-backdrop { display: none; }
-  #main-col { margin-left: 200px; min-width: 0; }
+  #main-col { margin-left: 260px; min-width: 0; }
   .header-top { display: none; }
   .header { border-bottom: none; }
-  .content, .prob-search-wrap { max-width: 760px; }
+  .content { max-width: none; padding: 14px 20px; }
+  .prob-search-wrap { max-width: none; padding: 16px 20px 0; }
+  .sb-ch-item { font-size: 16px; padding: 10px 12px 10px 22px; }
+  .sb-txt-heading { font-size: 12px; }
+  .sb-ch-score { font-size: 13px; }
+  .ch-page-title { font-size: 22px; }
+  .prob-title { font-size: 15px; }
+  .prob-header { padding: 13px 15px; }
+  .prob-right-val, .prob-right-eval-val { font-size: 18px; }
 }
 @media (min-width: 900px) {
-  #sidebar { width: 240px; }
-  #main-col { margin-left: 240px; }
+  #sidebar { width: 360px; padding: 22px 16px; }
+  #main-col { margin-left: 360px; }
+  .content { max-width: 840px; padding: 16px 24px; }
+  .prob-search-wrap { max-width: 840px; padding: 18px 24px 0; }
+  .sb-ch-item { font-size: 18px; padding: 12px 14px 12px 26px; }
+  .sb-txt-heading { font-size: 13px; }
+  .sb-ch-score { font-size: 14px; }
+  .ch-page-title { font-size: 25px; }
+  .prob-title { font-size: 16px; }
+  .prob-header { padding: 15px 17px; }
+  .prob-right-val, .prob-right-eval-val { font-size: 19px; }
+  .imp-badge { font-size: 14px; padding: 4px 9px; }
+  .prob-expand-btn { width: 34px; height: 34px; }
 }
 
 /* SEARCH BAR (65) */
