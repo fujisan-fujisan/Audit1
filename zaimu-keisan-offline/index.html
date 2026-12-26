@@ -43,7 +43,7 @@ body {
 .app-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text-3); text-transform: uppercase; }
 .header-actions { display: flex; gap: 6px; }
 .btn-sm { padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-size: 11px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-weight: 500; cursor: pointer; transition: all .15s; }
-.btn-sm:hover, .btn-sm.active { background: var(--text); border-color: var(--text); color: #fff; }
+.btn-sm:hover { background: var(--text); border-color: var(--text); color: #fff; }
 
 
 .imp-badge { font-size: 13px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
@@ -272,7 +272,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 .hist-entry-num { font-size: 10px; font-weight: 700; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 20px; }
 .hist-entry-date { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .hist-entry-time { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-.hist-entry-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
 .hist-score-raw { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 
 .prob-meta-badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; }
@@ -373,7 +372,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 
 /* ADD PROBLEM */
 .add-section { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
-.add-select { flex: 1; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; padding: 7px 10px; outline: none; -webkit-appearance: none; appearance: none; }
 .btn-add { padding: 7px 14px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* 章理解度スコア */
@@ -627,7 +625,7 @@ const CHAPTER_TEXT_NUM = {
  "第40章 事業分離会計": "10"
 };
 
-// ── 問題データ: 原型（コントレ）98問（原型の順序）＋田中総合問題11問 ──
+// ── 問題データ: コントレ98問＋田中総合問題11問＋連結CF系4問（計113問） ──
 const ALL_PROBLEMS = [
  {
   "id": "1-1",
@@ -1342,13 +1340,6 @@ function migrateState() {
   if (!Array.isArray(state.problems)) state.problems = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
-  delete state.schemaVersion;
-  // 旧データの除去（記録の問題評価・時間・理由・メモは保持）
-  delete state.ronten;
-  Object.values(state.history).forEach(hist => {
-    if (Array.isArray(hist)) hist.forEach(entry => { if (entry) delete entry.ronten; });
-  });
-  (state.customProblems || []).forEach(pr => { delete pr.defaultRonten; });
   // 選択中だった章が無くなった場合は選択を解除する
   try {
     const savedCh = localStorage.getItem('zaimu-keisan-offline-chapter');
