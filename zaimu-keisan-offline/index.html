@@ -568,9 +568,6 @@ body.drawer-open #drawer-backdrop { display: block; }
 <script>
 // ── 連結（29章）: 原型（コントレ）の連結会計基礎と田中総合問題をサイドバーで分ける ──
 const RENKETU_CH = '第29章 連結会計（田中）';
-const OLD_RENKETU_CH = '第29章 連結会計';
-// 移行用: 旧29章問題のID（記録・メモの除去対象）
-const OLD_RENKETU_IDS = ["1-1", "1-2", "1-3", "1-4", "1-6", "1-8", "1-9", "2-0", "2-1", "2-2", "2-3", "2-4", "2-6", "2-7", "2-8", "2-9", "2-10", "2-11", "2-12", "2-13", "2-14", "2-15", "2-16", "2-17", "2-18", "3-2", "3-5", "3-6", "3-7", "3-8", "3-9", "3-12", "3-13", "3-14", "3-15", "3-16", "4-1", "4-2", "4-3", "4-4", "4-10", "4-11", "4-12"];
 
 // ── 章の表示順（原型の章構成。田中は連結会計基礎の直後） ──
 const CHAPTER_ORDER = [
@@ -1330,7 +1327,7 @@ const ALL_PROBLEMS = [
 const STORE_KEY = 'zaimu-keisan-offline-v1';
 const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
 
-let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {}, schemaVersion: 6 };
+let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {} };
 
 function load() {
   try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
@@ -1339,105 +1336,27 @@ function load() {
   syncNewProblems();
   save();
 }
-// 旧形式stateの移行（冪等）。旧バックアップ復元時にも通す。
+// stateの形を整える（冪等）。バックアップ復元時にも通す。
 function migrateState() {
   if (!state || typeof state !== 'object') state = { problems: [], history: {} };
   if (!Array.isArray(state.problems)) state.problems = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
-  const prevSchema = state.schemaVersion || 0;
-  const isOld = !(prevSchema >= 3);
-  if (isOld) {
-    // 旧29章問題（高野問題・旧形式で追加された29章問題）とその記録・メモを除去
-    const oldCustomIds = (state.customProblems || []).filter(pr => pr.ch === OLD_RENKETU_CH).map(pr => pr.id);
-    const removeIds = new Set([...OLD_RENKETU_IDS, ...oldCustomIds]);
-    const firstRemovedIdx = state.problems.findIndex(id => removeIds.has(id));
-    state.problems = state.problems.filter(id => !removeIds.has(id));
-    removeIds.forEach(id => {
-      delete state.history[id];
-      if (state.memos) delete state.memos[id];
-      delete state.answerSpots[id];
-    });
-    if (state.customProblems) state.customProblems = state.customProblems.filter(pr => !removeIds.has(pr.id));
-    // 11問を、旧29章があった位置に順番通り入れる
-    const renketuIds = ALL_PROBLEMS.filter(pr => pr.ch === RENKETU_CH).map(pr => pr.id);
-    const missing = renketuIds.filter(id => !state.problems.includes(id));
-    if (missing.length) {
-      let insertAt = firstRemovedIdx === -1 ? state.problems.length : Math.min(firstRemovedIdx, state.problems.length);
-      state.problems.splice(insertAt, 0, ...missing);
-    }
-  }
-  if (prevSchema < 4) {
-    // 29章を高野／田中に分離: 旧章名で追加されたカスタム問題は田中側へ
-    (state.customProblems || []).forEach(pr => { if (pr.ch === OLD_RENKETU_CH) pr.ch = RENKETU_CH; });
-    // 選択中だった旧「29章 連結会計」は田中側に引き継ぐ
-    try {
-      if (localStorage.getItem('zaimu-keisan-offline-chapter') === OLD_RENKETU_CH) {
-        localStorage.setItem('zaimu-keisan-offline-chapter', RENKETU_CH);
-      }
-    } catch(e){}
-  }
-  if (prevSchema < 5) {
-    // 問題を原型（コントレ）98問＋田中11問に戻す（2026-12-25）。仕組みは変更しない。
-    // 高野問題は一覧から外れる。記録・メモ・回答箇所はID単位で保持したまま
-    // （原型問題とIDが一致する記録はそのまま表示され、田中の登録・記録も残る）。
-    const customChMap = {
-      '第13章 デリバティブ取引': '第13章 デリバティブ取引・ヘッジ会計',
-      '第16章 減損会計': '第16章 固定資産の減損会計',
-      '第17章 税金及び税効果会計': '第17章 税効果会計（個別財務諸表）',
-      '第18章 外貨建取引': '第18章 外貨換算会計',
-      '第21章 退職給付会計': '第21章 退職給付会計（個別財務諸表）',
-      '第26章 会計方針の開示、会計上の変更及び誤謬の訂正': '第26章 会計上の変更及び誤謬の訂正',
-      '第29章 連結会計（高野）': '第29章 連結会計基礎',
-    };
-    (state.customProblems || []).forEach(pr => { if (customChMap[pr.ch]) pr.ch = customChMap[pr.ch]; });
-    // 一覧は原型＋田中の順に組み直し、追加した問題は同じ章の末尾に残す
-    const customIds = state.problems.filter(id => (state.customProblems || []).some(pr => pr.id === id));
-    const rebuilt = ALL_PROBLEMS.map(pr => pr.id);
-    customIds.forEach(id => {
-      const pr = (state.customProblems || []).find(x => x.id === id);
-      let insertAt = rebuilt.length;
-      for (let k = rebuilt.length - 1; k >= 0; k--) {
-        const p = [...ALL_PROBLEMS, ...(state.customProblems || [])].find(x => x.id === rebuilt[k]);
-        if (p && pr && p.ch === pr.ch) { insertAt = k + 1; break; }
-      }
-      rebuilt.splice(insertAt, 0, id);
-    });
-    state.problems = rebuilt;
-    // 選択中だった章が無くなった場合は近い章へ引き継ぐ
-    try {
-      const savedCh = localStorage.getItem('zaimu-keisan-offline-chapter');
-      const savedChMap = Object.assign({}, customChMap, {
-        '第30章 持分法会計': '第29章 連結会計基礎',
-        '第31章 包括利益': '第29章 連結会計基礎',
-        '第32章 連結退職給付': '第29章 連結会計基礎',
-        '第34章 在外子会社': '第29章 連結会計基礎',
-      });
-      if (savedCh && savedChMap[savedCh]) {
-        localStorage.setItem('zaimu-keisan-offline-chapter', savedChMap[savedCh]);
-      } else if (savedCh && !CHAPTER_ORDER.includes(savedCh)
-          && !(state.customProblems || []).some(pr => pr.ch === savedCh)) {
-        localStorage.removeItem('zaimu-keisan-offline-chapter');
-      }
-    } catch(e){}
-  }
-  if (prevSchema < 6) {
-    // 高野版と原型版で同じIDが別問題に割り当てられていた25問（2026-12-26、Rin承認）。
-    // 高野時代の記録・メモが原型の別問題に表示されていたため、該当IDの記録・メモを全て除去する。
-    const collisionIds = ['1-5','5-1','6-1','6-2','6-3','6-4','6-5','9-1','9-2','9-3','9-4','9-5','10-1','10-4','10-5','11-1','12-1','12-2','12-3','12-4','12-5','12-6','12-7','12-8','13-1'];
-    collisionIds.forEach(id => {
-      delete state.history[id];
-      if (state.memos) delete state.memos[id];
-      delete state.answerSpots[id];
-    });
-  }
+  delete state.schemaVersion;
   // 旧データの除去（記録の問題評価・時間・理由・メモは保持）
   delete state.ronten;
   Object.values(state.history).forEach(hist => {
     if (Array.isArray(hist)) hist.forEach(entry => { if (entry) delete entry.ronten; });
   });
   (state.customProblems || []).forEach(pr => { delete pr.defaultRonten; });
-  if (prevSchema < 6) state.schemaVersion = 6;
+  // 選択中だった章が無くなった場合は選択を解除する
+  try {
+    const savedCh = localStorage.getItem('zaimu-keisan-offline-chapter');
+    if (savedCh && !CHAPTER_ORDER.includes(savedCh)
+        && !(state.customProblems || []).some(pr => pr.ch === savedCh)) {
+      localStorage.removeItem('zaimu-keisan-offline-chapter');
+    }
+  } catch(e){}
 }
 function syncNewProblems() {
   if (!state.problems) state.problems = [];
