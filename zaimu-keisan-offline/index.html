@@ -633,7 +633,7 @@ const CHAPTER_TEXT_NUM = {
  "第40章 事業分離会計": "10"
 };
 
-// ── 問題データ: コントレ98問＋田中総合問題11問＋連結CF系4問＋包括利益1問＋在外関連会社1問＋8系6問（計120問） ──
+// ── 問題データ: コントレ98問＋田中総合問題11問＋連結CF系4問＋包括利益1問＋在外関連会社1問＋8系6問（計121問） ──
 const ALL_PROBLEMS = [
  {
   "id": "1-1",
@@ -1329,6 +1329,13 @@ const ALL_PROBLEMS = [
   "num": "13-6"
  },
  {
+  "id": "m13-8",
+  "ch": "第40章 事業分離会計",
+  "title": "結合当事企業の株主の会計処理−2",
+  "imp": "B",
+  "num": "13-8"
+ },
+ {
   "id": "renketu-kiso-1",
   "ch": "第29・30章 連結会計（田中）",
   "title": "基礎-1",
@@ -1607,10 +1614,21 @@ const CH_TITLE_NUM = {
   '第15章 研究開発費・ソフトウェア': 3,
   '第17章 税効果会計（個別財務諸表）': 3,
   '第24章 株主資本等変動計算書': 3,
+  '第31章 包括利益': 3,
+  '第26章 会計上の変更及び誤謬の訂正': 3,
+  '第27章 中間財務諸表': 3,
+  '第32章 連結退職給付': '《2》',
+  '第34章 在外子会社': '《2》',
+  '第36章 個別キャッシュ・フロー計算書': '《3》',
+  '第37章 連結キャッシュ・フロー計算書': '《3》',
+  '第39章 企業結合会計': '《3》',
+  '第40章 事業分離会計': '《3》',
 };
 function chTitleName(ch) {
   const num = CH_TITLE_NUM[ch];
-  return chDisplayName(ch) + (num === undefined ? '' : `〈${num}〉`);
+  if (num === undefined) return chDisplayName(ch);
+  // 文字列で指定したものはそのまま（例《2》）、数値は〈2〉で括る
+  return chDisplayName(ch) + (typeof num === 'string' ? num : `〈${num}〉`);
 }
 function chapterScoreLabel(probIds, ch) {
   const score = calcChapterScore(probIds, ch);
