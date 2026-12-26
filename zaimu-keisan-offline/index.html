@@ -321,6 +321,8 @@ body.sb-search-open .prob-search-wrap { display: block; }
 .ub.imp-sel-B { background: #e9f0fb; border-color: #2f6fd0; color: #1d4f9c; }
 .ub.imp-sel-C { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
 .ub.imp-unsel { background: #e8e8e6; border-color: #b8b8b2; color: #999; }
+.ub.score-sel { background: #ececec; border-color: #999; color: var(--text); }
+.score-excluded-tag { font-size: 10px; font-weight: 700; color: var(--text-3); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; flex-shrink: 0; white-space: nowrap; }
 .rb { min-width: 38px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; color: var(--text-3); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; padding: 0 4px; }
 .rb:active { transform: scale(.9); }
 .rb.sel-oo { background: #e8f7f0; border-color: #1a7a4a; color: #1a7a4a; }
@@ -559,6 +561,13 @@ body.sb-search-open .prob-search-wrap { display: block; }
         <button type="button" class="ub" onclick="selectNewProbImp('A')">A</button>
         <button type="button" class="ub" onclick="selectNewProbImp('B')">B</button>
         <button type="button" class="ub" onclick="selectNewProbImp('C')">C</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">章スコア</label>
+      <div class="u-btns" id="new-prob-score-btns">
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbScore(true)">影響する</button>
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbScore(false)">影響しない</button>
       </div>
     </div>
     <div class="modal-btns">
@@ -1532,8 +1541,8 @@ const EVAL_SCORE_MAP = { oo:5, o:4, n:3, x:2, xx:1 };
 function calcChapterScore(probIds, ch) {
   // 田中章は章スコア自体を表示しない（個別問題の得点記録のみ）
   if (ch === RENKETU_CH) return null;
-  // Cランク問題は章スコア計算から完全に除外（半分判定の分母・分子にも入れない）
-  const targetIds = probIds.filter(id => getProbById(id)?.imp !== 'C');
+  // Cランクと「章スコアに影響しない」追加問題は計算から完全に除外（半分判定の分母・分子にも入れない）
+  const targetIds = probIds.filter(id => { const p = getProbById(id); return p?.imp !== 'C' && !p?.scoreExcluded; });
   if (!targetIds.some(id => ['A', 'B'].includes(getProbById(id)?.imp))) return null;
   const total = targetIds.length;
 
@@ -1754,6 +1763,7 @@ function buildProbCard(probId) {
       <div class="prob-left">
         <div class="prob-title"><span class="prob-num">${escHtml(probNumLabel(prob))}</span>${escHtml(prob.title)}</div>
       </div>
+      ${prob.scoreExcluded ? '<span class="score-excluded-tag">スコア対象外</span>' : ''}
       ${memoBtnHtml}
       ${rightHtml}
       <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
@@ -2256,6 +2266,14 @@ function importData(e) {
 
 // ── NEW PROBLEM MODAL ──
 let newProbImp = 'B';
+let newProbScoreAffects = true;
+
+function selectNewProbScore(val) {
+  newProbScoreAffects = val;
+  document.querySelectorAll('#new-prob-score-btns .ub').forEach((b, i) => {
+    b.className = 'ub ' + ((i === 0) === val ? 'score-sel' : 'imp-unsel');
+  });
+}
 
 function selectNewProbImp(val) {
   newProbImp = val;
@@ -2266,6 +2284,7 @@ function selectNewProbImp(val) {
 
 function openNewProbModal() {
   newProbImp = 'B';
+  selectNewProbScore(true);
   document.getElementById('new-prob-title').value = '';
   document.getElementById('new-prob-num').value = '';
   document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
@@ -2306,7 +2325,7 @@ function saveNewProblem() {
   if (!ch || !title) return;
   const newId = 'custom-' + Date.now();
   if (!state.customProblems) state.customProblems = [];
-  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null });
+  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, scoreExcluded: !newProbScoreAffects });
   state.problems.push(newId);
   save();
   closeNewProbModal();
