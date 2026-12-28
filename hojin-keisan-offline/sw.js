@@ -1,6 +1,6 @@
 // 法人税ー計算 オフライン版 service worker
 // 内容を更新したら CACHE のバージョンを上げること
-const CACHE = 'hojin-keisan-offline-v1';
+const CACHE = 'hojin-keisan-offline-v2';
 const ASSETS = [
   './',
   './index.html',

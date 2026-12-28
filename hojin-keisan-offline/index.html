@@ -92,7 +92,11 @@ body.drawer-open #drawer-backdrop { display: block; }
 .sb-ch-item:active { background: #dcdcdc; }
 .sb-ch-item.selected { background: #ececec; }
 .sb-ch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sb-ch-score { font-size: 12px; font-weight: 800; color: var(--text-3); flex-shrink: 0; }
+.sb-ch-due { font-size: 12px; font-weight: 800; color: #c0392b; background: #fdf0ee; border-radius: 99px; padding: 1px 8px; flex-shrink: 0; }
+.sb-due-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 15px; font-weight: 800; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-due-item:active { background: #dcdcdc; }
+.sb-due-item.selected { background: #ececec; }
+.due-tag { font-size: 10px; font-weight: 800; color: #c0392b; background: #fdf0ee; border-radius: 6px; padding: 2px 6px; flex-shrink: 0; white-space: nowrap; }
 .sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
 .sb-footer .btn-sm { flex: 1; padding: 8px 0; }
 @media (min-width: 600px) {
@@ -105,7 +109,7 @@ body.drawer-open #drawer-backdrop { display: block; }
   .content { max-width: none; padding: 14px 20px 96px; }
   .sb-ch-item { font-size: 16px; padding: 10px 12px 10px 22px; }
   .sb-txt-heading { font-size: 12px; }
-  .sb-ch-score { font-size: 13px; }
+  .sb-ch-due { font-size: 13px; }
   .ch-page-title { font-size: 22px; }
   .prob-title { font-size: 15px; }
   .prob-header { padding: 13px 15px; }
@@ -117,7 +121,7 @@ body.drawer-open #drawer-backdrop { display: block; }
   .content { max-width: 840px; padding: 16px 24px 96px; }
   .sb-ch-item { font-size: 18px; padding: 12px 14px 12px 26px; }
   .sb-txt-heading { font-size: 13px; }
-  .sb-ch-score { font-size: 14px; }
+  .sb-ch-due { font-size: 14px; }
   .ch-page-title { font-size: 25px; }
   .prob-title { font-size: 16px; }
   .prob-header { padding: 15px 17px; }
@@ -378,12 +382,9 @@ body.sb-search-open .prob-search-wrap { display: block; }
 /* ADD PROBLEM */
 .btn-add-fab { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; border: none; background: #dbeafe; color: #1d4f9c; font-size: 28px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 0 0 3px; }
 
-/* 章理解度スコア */
-.ch-score-badge { font-size: 16px; font-weight: 800; font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 52px; text-align: center; flex-shrink: 0; padding: 3px 9px; border-radius: 99px; line-height: 1.3; }
-.ch-score-badge.score-high   { color: #1a7a4a; background: #edf7f2; }
-.ch-score-badge.score-mid    { color: #c07a00; background: #fdf4e3; }
-.ch-score-badge.score-low    { color: #c0392b; background: #fdf0ee; }
-.ch-score-badge.score-none   { color: var(--text-3); background: transparent; }
+/* 要復習バッジ */
+.ch-due-badge { font-size: 14px; font-weight: 800; flex-shrink: 0; padding: 3px 10px; border-radius: 99px; line-height: 1.3; color: #c0392b; background: #fdf0ee; }
+.ch-notdone-badge { font-size: 14px; font-weight: 700; flex-shrink: 0; padding: 3px 10px; border-radius: 99px; line-height: 1.3; color: var(--text-3); background: var(--surface-2, #f0f0ee); }
 
 
 
@@ -565,10 +566,10 @@ body.sb-search-open .prob-search-wrap { display: block; }
       </div>
     </div>
     <div class="form-section">
-      <label class="form-label">章スコア</label>
-      <div class="u-btns" id="new-prob-score-btns">
-        <button type="button" class="ub" style="flex:1" onclick="selectNewProbScore(true)">影響する</button>
-        <button type="button" class="ub" style="flex:1" onclick="selectNewProbScore(false)">影響しない</button>
+      <label class="form-label">復習リマインド</label>
+      <div class="u-btns" id="new-prob-reminder-btns">
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbReminder(true)">対象</button>
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbReminder(false)">対象外</button>
       </div>
     </div>
     <div class="modal-btns">
@@ -1803,55 +1804,76 @@ function fmtDate(dateStr) {
   if (p.length < 3) return dateStr;
   return `${parseInt(p[1])}/${parseInt(p[2])}`;
 }
-// ── 章理解度スコア計算 ──
-const IMP_WEIGHT = { A: 2, B: 1 };
-const EVAL_SCORE_MAP = { oo:5, o:4, n:3, x:2, xx:1 };
-
-function calcChapterScore(probIds, ch) {
-  // 田中章は章スコア自体を表示しない（個別問題の得点記録のみ）
-  if (ch === RENKETU_CH) return null;
-  // Cランクと「章スコアに影響しない」追加問題は計算から完全に除外（半分判定の分母・分子にも入れない）
-  const targetIds = probIds.filter(id => { const p = getProbById(id); return p?.imp !== 'C' && !p?.scoreExcluded; });
-  if (!targetIds.some(id => ['A', 'B'].includes(getProbById(id)?.imp))) return null;
-  const total = targetIds.length;
-
-  const done = targetIds.filter(id => getLatest(id));
-  const doneRatio = done.length / total;
-
-  // 50%未満実施は強制0
-  if (doneRatio < 0.5) return 0;
-
-  // 問題ごとに鮮度を計算し、重み付き平均する
-  let ws1 = 0, ws3 = 0, wmax = 0;
-  targetIds.forEach(id => {
-    const lat = getLatest(id);
-    const prob = getProbById(id);
-    const w = IMP_WEIGHT[prob?.imp] || 1;
-    const spotScore = lat && Array.isArray(lat.spots) ? entryScore(lat) : null;
-    const s = !lat ? 0 : Array.isArray(lat.spots) ? (spotScore === null ? 0 : spotScore / 100 * 5) : (EVAL_SCORE_MAP[lat.eval] || 0);
-    if (!(lat && Array.isArray(lat.spots) && spotScore === null)) wmax += 5 * w;
-    if (lat?.date) {
-      const days = Math.floor((Date.now() - new Date(lat.date).getTime()) / 86400000);
-      // freshness（①用）
-      const fresh1 = days <= 14 ? 1.0 : days <= 28 ? 0.76 : 0.55;
-      // 鮮度（③用）
-      const fresh3 = Math.max(0, 1 - days / 60);
-      ws1 += s * w * fresh1;
-      ws3 += s * w * fresh3;
-    }
-  });
-  if (wmax === 0) return 0;
-
-  const s1 = (ws1 / wmax) * 100;
-  const s3 = (ws3 / wmax) * 100;
-  return Math.min(100, Math.round((s1 + s3) / 2));
+// ── 復習リマインド ──
+// スコア形式はやめ、次回復習日で回す（Rin決定 2026-12-28）。
+// 次回復習日 = 前回実施日 + 間隔。間隔は前回評価で決まり、重要度で調整する。
+// ××1日 / ×3日 / ー7日 / ○14日 / ○○30日、A×0.7・B×1・C×1.5（四捨五入、最低1日）。
+// 未実施は要復習に数えない。難易度は間隔に使わない。
+const REVIEW_BASE_DAYS = { xx: 1, x: 3, n: 7, o: 14, oo: 30 };
+const REVIEW_IMP_FACTOR = { A: 0.7, B: 1, C: 1.5 };
+function reviewIntervalDays(prob, evalVal) {
+  const base = REVIEW_BASE_DAYS[evalVal];
+  if (!base) return null;
+  const f = REVIEW_IMP_FACTOR[prob?.imp] ?? 1;
+  return Math.max(1, Math.round(base * f));
 }
-
-function scoreClass(score) {
-  if (score === null) return 'score-none';
-  if (score >= 80) return 'score-high';
-  if (score >= 40) return 'score-mid';
-  return 'score-low';
+function parseDateOnly(s) {
+  if (!s) return null;
+  const p = String(s).split('-').map(Number);
+  if (p.length < 3 || p.some(isNaN)) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function todayOnly() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function nextReviewDate(probId) {
+  const prob = getProbById(probId);
+  if (!prob || prob.reminderExcluded || prob.scoreExcluded) return null;
+  const latest = getLatest(probId);
+  if (!latest?.date || !latest?.eval) return null;
+  const days = reviewIntervalDays(prob, latest.eval);
+  if (days === null) return null;
+  const d = parseDateOnly(latest.date);
+  if (!d) return null;
+  d.setDate(d.getDate() + days);
+  return d;
+}
+function reviewDueInfo(probId) {
+  const next = nextReviewDate(probId);
+  if (!next) return null;
+  const diff = Math.round((next - todayOnly()) / 86400000);
+  return { next, diff, due: diff <= 0 };
+}
+function nextReviewLabel(probId) {
+  const info = reviewDueInfo(probId);
+  if (!info) return null;
+  if (info.diff < 0) return `${-info.diff}日超過`;
+  if (info.diff === 0) return '今日';
+  return `${info.next.getMonth() + 1}/${info.next.getDate()}`;
+}
+function chapterReviewCounts(probIds) {
+  let due = 0, notDone = 0;
+  probIds.forEach(id => {
+    if (!getLatest(id)) notDone++;
+    else if (reviewDueInfo(id)?.due) due++;
+  });
+  return { due, notDone };
+}
+function dueProblems() {
+  const impRank = { A: 0, B: 1, C: 2 };
+  return state.problems
+    .map(id => ({ id, prob: getProbById(id), info: reviewDueInfo(id) }))
+    .filter(x => x.prob && x.info?.due)
+    .sort((a, b) => a.info.diff - b.info.diff
+      || (impRank[a.prob.imp] ?? 3) - (impRank[b.prob.imp] ?? 3));
+}
+let dueView = false;
+function openDueView() {
+  dueView = true;
+  closeDrawer();
+  renderProblems();
+  window.scrollTo(0, 0);
 }
 
 let probSearchQuery = '';
@@ -1887,10 +1909,6 @@ function chTitleName(ch) {
   // 数値は〈n〉で括って章タイトル末尾に付ける
   return chDisplayName(ch) + (typeof num === 'string' ? num : `〈${num}〉`);
 }
-function chapterScoreLabel(probIds, ch) {
-  const score = calcChapterScore(probIds, ch);
-  return { score, label: (score === null || score === 0) ? '–' : score };
-}
 function daysAgoLabel(date) {
   if (!date) return '';
   const diff = Math.floor((Date.now() - new Date(date).getTime()) / 86400000);
@@ -1900,7 +1918,8 @@ function renderSidebar() {
   const wrap = document.getElementById('sb-chapters');
   if (!wrap) return;
   const { chapters, order } = groupProblemsByChapter();
-  let sbHtml = '';
+  const dueTotal = dueProblems().length;
+  let sbHtml = `<button class="sb-due-item${dueView ? ' selected' : ''}" onclick="openDueView()"><span>今日の復習</span>${dueTotal ? `<span class="sb-ch-due">${dueTotal}</span>` : ''}</button>`;
   let prevTextNum = '';
   order.forEach(ch => {
     const textNum = CHAPTER_TEXT_NUM[ch] || '';
@@ -1908,13 +1927,14 @@ function renderSidebar() {
       sbHtml += `<div class="sb-txt-heading${prevTextNum === '' ? ' first' : ''}">テキスト${textNum}</div>`;
       prevTextNum = textNum;
     }
-    const { label } = chapterScoreLabel(chapters[ch], ch);
+    const { due } = chapterReviewCounts(chapters[ch]);
     const name = chDisplayName(ch);
-    sbHtml += `<button class="sb-ch-item${ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span>${ch === RENKETU_CH ? '' : `<span class="sb-ch-score">${label}</span>`}</button>`;
+    sbHtml += `<button class="sb-ch-item${!dueView && ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span>${due ? `<span class="sb-ch-due">${due}</span>` : ''}</button>`;
   });
   wrap.innerHTML = sbHtml;
 }
 function jumpToChapter(ch) {
+  dueView = false;
   currentChapter = ch;
   localStorage.setItem('hojin-keisan-offline-chapter', ch);
   if (probSearchQuery) {
@@ -1940,6 +1960,7 @@ function probMatchesSearch(prob, probId, query) {
   return hay.includes(q);
 }
 function onProbSearchInput(el) {
+  dueView = false;
   probSearchQuery = el.value;
   document.getElementById('prob-search-clear').style.display = el.value ? 'flex' : 'none';
   renderProblems();
@@ -1993,6 +2014,7 @@ function buildProbCard(probId) {
       <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
       <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
       <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
+      ${nextReviewLabel(probId) ? `<div class="prob-expand-row"><span>次回復習</span><b>${nextReviewLabel(probId)}</b></div>` : ''}
       ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${escHtml(r)}</span>`).join('')}</div>` : ''}
     </div>` : `
     <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
@@ -2005,7 +2027,8 @@ function buildProbCard(probId) {
       <div class="prob-left">
         <div class="prob-title"><span class="prob-num">${escHtml(probNumLabel(prob))}</span>${escHtml(prob.title)}</div>
       </div>
-      ${prob.scoreExcluded ? '<span class="score-excluded-tag">スコア対象外</span>' : ''}
+      ${reviewDueInfo(probId)?.due ? '<span class="due-tag">要復習</span>' : ''}
+      ${(prob.reminderExcluded || prob.scoreExcluded) ? '<span class="score-excluded-tag">リマインド対象外</span>' : ''}
       ${memoBtnHtml}
       ${rightHtml}
       <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
@@ -2045,13 +2068,34 @@ function renderProblems() {
       empty.textContent = '該当する問題がありません';
       ct.appendChild(empty);
     }
-  } else if (currentChapter) {
-    const probIds = chapters[currentChapter];
-    const { score: chScore, label: chScoreLabel } = chapterScoreLabel(probIds, currentChapter);
-    const chScoreCls = scoreClass(chScore === 0 ? null : chScore);
+  } else if (dueView) {
+    const due = dueProblems();
+    matchCount = due.length;
     const head = document.createElement('div');
     head.className = 'ch-page-head';
-    head.innerHTML = `<span class="ch-page-title">${chTitleName(currentChapter)}</span>` + (currentChapter === RENKETU_CH ? '' : `<span class="ch-score-badge ${chScoreCls}">${chScoreLabel}</span>`);
+    head.innerHTML = `<span class="ch-page-title">今日の復習</span>` + (due.length ? `<span class="ch-due-badge">要復習 ${due.length}</span>` : '');
+    ct.appendChild(head);
+    if (!due.length) {
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = '今日の復習はありません';
+      ct.appendChild(empty);
+    }
+    due.forEach(({ id, prob }) => {
+      const label = document.createElement('div');
+      label.className = 'search-ch-label';
+      label.textContent = chDisplayName(prob.ch);
+      ct.appendChild(label);
+      ct.appendChild(buildProbCard(id));
+    });
+  } else if (currentChapter) {
+    const probIds = chapters[currentChapter];
+    const { due, notDone } = chapterReviewCounts(probIds);
+    const head = document.createElement('div');
+    head.className = 'ch-page-head';
+    head.innerHTML = `<span class="ch-page-title">${chTitleName(currentChapter)}</span>`
+      + (due ? `<span class="ch-due-badge">要復習 ${due}</span>` : '')
+      + (notDone ? `<span class="ch-notdone-badge">未実施 ${notDone}</span>` : '');
     ct.appendChild(head);
     probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
     const fab = document.createElement('button');
@@ -2115,6 +2159,7 @@ function openProbDetail(probId) {
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${daysStr}</span>
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${latest.time ? latest.time+'分' : '–'}</span>
     <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${renketu ? (spotScore === null ? '–' : spotScore) : (evalLabel || '–')}</span>
+    ${nextReviewLabel(probId) ? `<span style="font-size:12px;font-weight:700;color:var(--text-2);">次回 ${nextReviewLabel(probId)}</span>` : ''}
     ${idLabel ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;margin-left:auto;">${escHtml(idLabel)}</span>` : ''}
   ` : `<span style="font-size:12px;color:var(--text-3);">${renketu && getAnswerSpots(probId).length === 0 ? '回答箇所が未登録です' : '未実施'}</span>`;
 
@@ -2508,11 +2553,11 @@ function importData(e) {
 
 // ── NEW PROBLEM MODAL ──
 let newProbImp = 'B';
-let newProbScoreAffects = true;
+let newProbReminder = true;
 
-function selectNewProbScore(val) {
-  newProbScoreAffects = val;
-  document.querySelectorAll('#new-prob-score-btns .ub').forEach((b, i) => {
+function selectNewProbReminder(val) {
+  newProbReminder = val;
+  document.querySelectorAll('#new-prob-reminder-btns .ub').forEach((b, i) => {
     b.className = 'ub ' + ((i === 0) === val ? 'score-sel' : 'imp-unsel');
   });
 }
@@ -2526,7 +2571,7 @@ function selectNewProbImp(val) {
 
 function openNewProbModal() {
   newProbImp = 'B';
-  selectNewProbScore(true);
+  selectNewProbReminder(true);
   document.getElementById('new-prob-title').value = '';
   document.getElementById('new-prob-num').value = '';
   document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
@@ -2567,7 +2612,7 @@ function saveNewProblem() {
   if (!ch || !title) return;
   const newId = 'custom-' + Date.now();
   if (!state.customProblems) state.customProblems = [];
-  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, scoreExcluded: !newProbScoreAffects });
+  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, reminderExcluded: !newProbReminder });
   state.problems.push(newId);
   save();
   closeNewProbModal();
