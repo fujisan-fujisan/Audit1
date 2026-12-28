@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="消費税ー計算">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>消費税ー計算</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+
+
+<style>
+:root {
+  --bg: #f9f9f8;
+  --surface: #ffffff;
+  --border: #e8e8e5;
+  --border-strong: #d0d0cb;
+  --text: #111111;
+  --text-2: #666666;
+  --text-3: #aaaaaa;
+  --o-color: #1a7a4a;
+  --o-bg: #edf7f2;
+  --x-color: #c0392b;
+  --x-bg: #fdf0ee;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding-bottom: 80px;
+  font-size: 14px; line-height: 1.5;
+}
+
+/* HEADER */
+.header { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); }
+.header-top { padding: 12px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
+.app-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text-3); text-transform: uppercase; }
+.header-actions { display: flex; gap: 6px; }
+.btn-sm { padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-size: 11px; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-weight: 500; cursor: pointer; transition: all .15s; }
+.btn-sm:hover { background: var(--text); border-color: var(--text); color: #fff; }
+
+
+.imp-badge { font-size: 13px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+.imp-A { background: #fdf0ee; color: #c0392b; }
+.imp-B { background: #e9f0fb; color: #1d4f9c; }
+.imp-C { background: #efefed; color: #888888; }
+.imp-dash { background: #efefed; color: #888888; }
+.imp-badge { min-width: 26px; text-align: center; }
+.diff-badge { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; min-width: 26px; text-align: center; background: var(--surface-2, #f0f0ee); color: var(--text-2); }
+
+/* CONTENT */
+.content { padding: 12px 14px 96px; max-width: 700px; margin: 0 auto; }
+
+/* PROBLEM CARD */
+.prob-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+.prob-header { padding: 12px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.prob-header:active { background: var(--bg); }
+
+/* 左側：タイトル + 問題番号 */
+.prob-left { flex: 1; min-width: 0; }
+.prob-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prob-num { margin-right: 8px; }
+
+/* 右側：実施情報 横並び */
+.prob-right { display: flex; flex-direction: row; align-items: center; gap: 4px; flex-shrink: 0; }
+.prob-right-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.prob-right-item:nth-child(1) { min-width: 52px; }
+.prob-right-item:nth-child(2) { min-width: 48px; }
+.prob-right-item:nth-child(3) { min-width: 40px; }
+.prob-right-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; color: #1a3a6e; text-align: center; }
+.prob-right-eval-val { font-size: 17px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; line-height: 1; text-align: center; }
+
+/* SIDEBAR (37) + DRAWER */
+#sidebar { display: flex; flex-direction: column; width: 260px; max-width: 82vw; position: fixed; left: 0; top: 0; bottom: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 200; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; box-sizing: border-box; transform: translateX(-105%); transition: transform .25s ease; }
+body.drawer-open #sidebar { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.25); }
+#drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 190; }
+body.drawer-open #drawer-backdrop { display: block; }
+.burger-btn { background: transparent; border: none; font-size: 22px; line-height: 1; color: var(--text); cursor: pointer; padding: 4px 6px 4px 0; touch-action: manipulation; }
+.ch-page-head { display: flex; align-items: center; gap: 10px; padding: 6px 2px 14px; }
+.ch-page-title { font-size: 20px; font-weight: 800; color: var(--text); flex: 1; }
+.search-ch-label { font-size: 12px; font-weight: 800; color: var(--text-3); letter-spacing: .06em; margin: 16px 2px 8px; }
+.search-ch-label.first { margin-top: 2px; }
+.sb-ch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 9px 12px 9px 20px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-txt-heading { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--text-3); margin: 18px 2px 6px; padding: 0 8px 7px; border-bottom: 1.5px solid rgba(120,120,120,.65); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
+.sb-txt-heading.first { margin-top: 2px; }
+.sb-ch-item:active { background: #dcdcdc; }
+.sb-ch-item.selected { background: #ececec; }
+.sb-ch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-ch-due { font-size: 12px; font-weight: 800; color: #c0392b; background: #fdf0ee; border-radius: 99px; padding: 1px 8px; flex-shrink: 0; }
+.sb-due-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: none; border-radius: 10px; background: transparent; color: var(--text); font-size: 15px; font-weight: 800; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.sb-due-item:active { background: #dcdcdc; }
+.sb-due-item.selected { background: #ececec; }
+.due-tag { font-size: 10px; font-weight: 800; color: #c0392b; background: #fdf0ee; border-radius: 6px; padding: 2px 6px; flex-shrink: 0; white-space: nowrap; }
+.sb-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; gap: 6px; }
+.sb-footer .btn-sm { flex: 1; padding: 8px 0; }
+@media (min-width: 600px) {
+  #sidebar { width: 260px; max-width: none; transform: none; transition: none; z-index: 90; padding: 20px 14px; }
+  body.drawer-open #sidebar { box-shadow: none; }
+  #drawer-backdrop, body.drawer-open #drawer-backdrop { display: none; }
+  #main-col { margin-left: 260px; min-width: 0; }
+  .header-top { display: none; }
+  .header { border-bottom: none; }
+  .content { max-width: none; padding: 14px 20px 96px; }
+  .sb-ch-item { font-size: 16px; padding: 10px 12px 10px 22px; }
+  .sb-txt-heading { font-size: 12px; }
+  .sb-ch-due { font-size: 13px; }
+  .ch-page-title { font-size: 22px; }
+  .prob-title { font-size: 15px; }
+  .prob-header { padding: 13px 15px; }
+  .prob-right-val, .prob-right-eval-val { font-size: 18px; }
+}
+@media (min-width: 900px) {
+  #sidebar { width: 360px; padding: 22px 16px; }
+  #main-col { margin-left: 360px; }
+  .content { max-width: 840px; padding: 16px 24px 96px; }
+  .sb-ch-item { font-size: 18px; padding: 12px 14px 12px 26px; }
+  .sb-txt-heading { font-size: 13px; }
+  .sb-ch-due { font-size: 14px; }
+  .ch-page-title { font-size: 25px; }
+  .prob-title { font-size: 16px; }
+  .prob-header { padding: 15px 17px; }
+  .prob-right-val, .prob-right-eval-val { font-size: 19px; }
+  .imp-badge { font-size: 14px; padding: 4px 9px; }
+  .prob-expand-btn { width: 34px; height: 34px; }
+}
+
+/* SEARCH BAR (65) — サイドバー上部の虫めがねボタンで開閉 */
+.sb-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; }
+.sb-head-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.sb-search-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; touch-action: manipulation; }
+.prob-search-wrap { display: none; padding: 0 0 14px; }
+body.sb-search-open .prob-search-wrap { display: block; }
+.prob-search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius); padding: 0 8px 0 12px; }
+.prob-search-bar:focus-within { border-color: var(--text); }
+.prob-search-icon { color: var(--text-3); flex-shrink: 0; display: flex; }
+#prob-search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 16px; padding: 11px 0; color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; -webkit-appearance: none; }
+#prob-search-input::placeholder { color: var(--text-3); font-size: 13px; }
+#prob-search-count { font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+#prob-search-clear { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(0,0,0,0.08); color: var(--text-2); font-size: 14px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; }
+.search-empty { text-align: center; color: var(--text-3); font-size: 13px; padding: 32px 0; }
+
+/* EXPANDABLE ROW (93) */
+.prob-expand-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 13px; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
+.prob-expand-btn:active { background: var(--bg); }
+.prob-expand { display: none; border-top: 1px dashed var(--border); background: var(--bg); }
+.prob-card.expanded .prob-expand { display: block; }
+.prob-expand-body { padding: 10px 14px 12px 52px; }
+.prob-expand-row { display: flex; gap: 12px; font-size: 12px; padding: 2px 0; }
+.prob-expand-row span { color: var(--text-3); min-width: 64px; }
+.prob-expand-row b { font-weight: 700; }
+.prob-expand-empty { font-size: 12px; color: var(--text-3); }
+.prob-expand-reasons, .hist-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* REASON CHIPS (54) */
+.reason-section { margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.reason-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.reason-chip { padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 700; cursor: pointer; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; touch-action: manipulation; }
+.reason-chip.selected { background: var(--text); border-color: var(--text); color: #fff; }
+.reason-chip-static { padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 11px; font-weight: 700; }
+
+/* MEMO BUTTON on card */
+.prob-memo-btn {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 20px;
+  border: 1.5px solid #e5a400;
+  background: #fffbe6;
+  color: #c47f00;
+  cursor: pointer;
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  line-height: 1.3;
+}
+.prob-memo-btn:active { background: #e5a400; color: #fff; }
+
+/* MEMO TEXTAREA in record modal */
+.memo-input-section { margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.memo-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  resize: vertical;
+  min-height: 72px;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+.memo-textarea:focus { border-color: var(--text); }
+
+.memo-trigger {
+  width: 100%;
+  min-height: 72px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  color: var(--text);
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.75;
+}
+.memo-trigger.empty { color: var(--text-3); }
+.memo-trigger:active { border-color: var(--text); }
+
+.memo-input-area {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  font-size: 16px;
+  padding: 4px 0 12px;
+  outline: none;
+  resize: none;
+  min-height: 200px;
+  flex: 1;
+  box-sizing: border-box;
+  line-height: 1.8;
+}
+
+/* MEMO POPUP */
+.memo-popup-body {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 4px 0 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.eval-oo { color: #1a7a4a; }
+.eval-o  { color: var(--o-color); }
+.eval-n  { color: #777; }
+.eval-x  { color: var(--x-color); }
+.eval-xx { color: #900; }
+.eval-none { color: var(--text-3); }
+
+/* PROB DETAIL MODAL */
+.prob-detail-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+.prob-detail-overlay.open { display: flex; }
+.prob-detail-modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,.25); }
+.prob-detail-header { background: var(--bg); border-radius: 14px 14px 0 0; padding: 16px 16px 14px; position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--border); }
+.prob-detail-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 10px; }
+.prob-detail-meta { display: flex; gap: 16px; align-items: center; }
+.prob-detail-close { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.08); border: none; color: var(--text-2); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.prob-detail-body { padding: 0; }
+.prob-detail-hist { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.prob-detail-actions { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.prob-detail-sub { padding: 10px 16px; display: flex; gap: 6px; align-items: center; }
+.prob-detail-delete { padding: 10px 16px 16px; }
+
+/* 記録するボタン */
+.btn-record { width: 100%; padding: 13px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: .04em; }
+.btn-record:active { opacity: .85; }
+
+.hist-empty { font-size: 11px; color: var(--text-3); text-align: center; padding: 10px 0; }
+.hist-entry { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; overflow: hidden; }
+.hist-entry-header { padding: 8px 12px; display: flex; gap: 8px; align-items: center; background: var(--bg); }
+.hist-entry-num { font-size: 10px; font-weight: 700; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; min-width: 20px; }
+.hist-entry-date { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.hist-entry-time { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.hist-score-raw { font-size: 10px; color: var(--text-3); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+
+.prob-meta-badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; }
+.badge-oo { background: #e8f7f0; color: #1a7a4a; }
+.badge-o  { background: var(--o-bg); color: var(--o-color); }
+.badge-n  { background: #f0f0ee; color: #555; }
+.badge-x  { background: var(--x-bg); color: var(--x-color); }
+.badge-xx { background: #fde; color: #900; }
+.badge-none { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+/* サブコントロール */
+.btn-sub { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 11px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+.btn-sub:hover { border-color: var(--text); color: var(--text); }
+.move-btns { display: flex; gap: 2px; margin-left: auto; }
+.move-btn { width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-3); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; }
+.move-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+.move-btn:disabled { opacity: .3; cursor: default; }
+.move-btn:disabled:hover { background: var(--bg); color: var(--text-3); border-color: var(--border-strong); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 16px 16px 0 0; padding: 20px 16px 44px; width: 100%; max-width: 700px; max-height: 85vh; overflow-y: auto; }
+.modal-handle { width: 32px; height: 3px; background: var(--border-strong); border-radius: 999px; margin: 0 auto 16px; }
+.modal-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.modal-subtitle { font-size: 11px; color: var(--text-2); margin-bottom: 16px; }
+
+/* form elements */
+.form-section { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 700; color: var(--text-2); display: block; margin-bottom: 5px; letter-spacing: .04em; }
+.form-input { width: 100%; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+.form-input:focus { border-color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* eval buttons */
+.u-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+.ub { min-width: 44px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; color: var(--text-3); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; padding: 0 6px; }
+.ub:active { transform: scale(.9); }
+.ub.sel-oo { background: #e8f7f0; border-color: #1a7a4a; color: #1a7a4a; }
+.ub.sel-o  { background: var(--o-bg); border-color: var(--o-color); color: var(--o-color); }
+.ub.sel-n  { background: #f0f0ee; border-color: #999; color: #555; }
+.ub.sel-x  { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.ub.sel-xx { background: #fde; border-color: #900; color: #900; }
+.ub.imp-sel-A { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.ub.imp-sel-B { background: #e9f0fb; border-color: #2f6fd0; color: #1d4f9c; }
+.ub.imp-sel-C { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
+.ub.imp-unsel { background: #e8e8e6; border-color: #b8b8b2; color: #999; }
+.ub.score-sel { background: #ececec; border-color: #999; color: var(--text); }
+.score-excluded-tag { font-size: 10px; font-weight: 700; color: var(--text-3); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; flex-shrink: 0; white-space: nowrap; }
+.rb { min-width: 38px; height: 28px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .12s; color: var(--text-3); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; padding: 0 4px; }
+.rb:active { transform: scale(.9); }
+.rb.sel-oo { background: #e8f7f0; border-color: #1a7a4a; color: #1a7a4a; }
+.rb.sel-o  { background: var(--o-bg); border-color: var(--o-color); color: var(--o-color); }
+.rb.sel-n  { background: #f0f0ee; border-color: #999; color: #555; }
+.rb.sel-x  { background: var(--x-bg); border-color: var(--x-color); color: var(--x-color); }
+.rb.sel-xx { background: #fde; border-color: #900; color: #900; }
+
+/* 回答箇所（29章）記録 */
+.spot-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.spot-item:last-child { border-bottom: none; }
+.spot-rank { font-size: 12px; font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; flex-shrink: 0; min-width: 14px; text-align: center; }
+.spot-name { flex: 1; min-width: 0; font-size: 13px; color: var(--text); line-height: 1.5; word-break: break-all; }
+.spot-empty-msg { font-size: 13px; color: var(--text-2); text-align: center; padding: 14px 0; line-height: 1.7; }
+.spot-score-preview { font-size: 12px; color: var(--text-2); text-align: right; margin-top: 10px; font-weight: 700; }
+
+/* modal buttons */
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+.btn-cancel { flex: 1; padding: 11px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; cursor: pointer; }
+.btn-next { flex: 2; padding: 11px; border-radius: var(--radius-sm); border: none; background: var(--text); color: #fff; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-next:disabled { opacity: .4; pointer-events: none; }
+
+/* 回答箇所編集（29章） */
+.spot-edit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.spot-edit-row { display: flex; align-items: center; gap: 6px; }
+.spot-edit-input { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 16px; padding: 8px 10px; outline: none; -webkit-appearance: none; }
+.spot-edit-input:focus { border-color: var(--text); }
+.rank-btn { width: 38px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-3); font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; flex-shrink: 0; touch-action: manipulation; }
+.rank-btn.sel-A { background: #fdf0ee; border-color: #c0392b; color: #c0392b; }
+.rank-btn.sel-B { background: #e9f0fb; border-color: #1d4f9c; color: #1d4f9c; }
+.rank-btn.sel-C { background: #efefed; border-color: #888888; color: #888888; }
+.spot-edit-del { width: 30px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: transparent; color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.spot-edit-del:hover { background: var(--x-bg); color: var(--x-color); border-color: var(--x-color); }
+.btn-add-spot { width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 1px dashed var(--border-strong); background: transparent; color: var(--text-2); font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* ○×マトリクス（29章・過去評価） */
+.matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.matrix-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.matrix-table th, .matrix-table td { padding: 5px 7px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.matrix-table thead th { background: var(--bg); font-size: 11px; color: var(--text-2); vertical-align: top; }
+.matrix-date { font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.matrix-head-score { font-size: 10px; color: var(--text-3); font-weight: 700; margin-top: 2px; }
+.matrix-spot-cell { text-align: left !important; position: sticky; left: 0; background: var(--surface); z-index: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.matrix-table thead .matrix-spot-cell { background: var(--bg); z-index: 2; }
+.matrix-rank { font-weight: 700; font-family: -apple-system, 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', sans-serif; margin-right: 2px; }
+.mx-ok { color: var(--text-2); }
+.mx-none { color: var(--text-3); }
+.mx-ng-A { background: #fdf0ee; color: #c0392b; font-weight: 700; }
+.mx-ng-B { background: #e9f0fb; color: #1d4f9c; font-weight: 700; }
+.mx-ng-C { color: var(--text); }
+
+/* ADD PROBLEM */
+.btn-add-fab { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; border: none; background: #dbeafe; color: #1d4f9c; font-size: 28px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 0 0 3px; }
+
+/* 要復習バッジ */
+.ch-due-badge { font-size: 14px; font-weight: 800; flex-shrink: 0; padding: 3px 10px; border-radius: 99px; line-height: 1.3; color: #c0392b; background: #fdf0ee; }
+.ch-notdone-badge { font-size: 14px; font-weight: 700; flex-shrink: 0; padding: 3px 10px; border-radius: 99px; line-height: 1.3; color: var(--text-3); background: var(--surface-2, #f0f0ee); }
+
+
+
+/* TIMER BAR */
+.timer-bar { background: var(--text); color: #fff; padding: 10px 16px; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+.timer-bar-left { flex: 1; min-width: 0; }
+.timer-bar-problem { font-size: 11px; color: rgba(255,255,255,0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.timer-bar-elapsed { font-size: 20px; font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1; }
+.timer-bar-btn { flex-shrink: 0; padding: 7px 16px; border-radius: var(--radius-sm); border: none; background: #fff; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; }
+.timer-bar-btn:active { opacity: .85; }
+.timer-bar-cancel { flex-shrink: 0; background: transparent; border: none; color: rgba(255,255,255,0.45); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; }
+</style>
+</head>
+<body>
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-head-title">章を選ぶ</div>
+    <button class="sb-search-btn" onclick="toggleSbSearch()" aria-label="問題を検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+  </div>
+<div id="prob-search-wrap" class="prob-search-wrap">
+  <div class="prob-search-bar">
+    <span class="prob-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+    <input id="prob-search-input" type="search" placeholder="問題番号・タイトルで検索" autocomplete="off" oninput="onProbSearchInput(this)">
+    <span id="prob-search-count"></span>
+    <button id="prob-search-clear" onclick="clearProbSearch()" style="display:none" aria-label="検索をクリア">×</button>
+  </div>
+</div>
+  <div id="sb-chapters"></div>
+  <div class="sb-footer">
+    <button class="btn-sm" onclick="exportData()">バックアップ</button>
+    <button class="btn-sm" onclick="document.getElementById('import-input').click()">復元</button>
+  </div>
+</aside>
+<div id="main-col">
+<div class="header">
+  <div class="header-top">
+    <button class="burger-btn" onclick="openDrawer()" aria-label="章を選ぶ">☰</button>
+    <div class="app-title">消費税ー計算</div>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="exportData()">バックアップ</button>
+      <button class="btn-sm" onclick="document.getElementById('import-input').click()">復元</button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+
+  <!-- TIMER BAR -->
+  <div id="timer-bar" class="timer-bar" style="display:none">
+    <div class="timer-bar-left">
+      <div class="timer-bar-problem" id="timer-bar-title"></div>
+      <div class="timer-bar-elapsed" id="timer-bar-elapsed">00:00</div>
+    </div>
+    <button class="timer-bar-btn" onclick="goToEval()">評価へ</button>
+    <button class="timer-bar-cancel" onclick="cancelTimer()">×</button>
+  </div>
+</div>
+
+<div id="prob-list" class="content"></div>
+
+<!-- RECORD MODAL -->
+<div class="modal-overlay" id="record-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-subtitle" id="modal-subtitle"></div>
+
+    <div id="modal-eval-section">
+      <div class="form-section">
+        <label class="form-label">問題の評価</label>
+        <div class="u-btns" id="modal-prob-btns">
+          <button class="ub" onclick="selectModalEval('oo')">○○</button>
+          <button class="ub" onclick="selectModalEval('o')">○</button>
+          <button class="ub" onclick="selectModalEval('n')">ー</button>
+          <button class="ub" onclick="selectModalEval('x')">×</button>
+          <button class="ub" onclick="selectModalEval('xx')">××</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-spot-section" style="display:none">
+      <div class="form-section">
+        <label class="form-label">回答箇所（落とした箇所に×）</label>
+        <div id="modal-spot-list"></div>
+        <div class="spot-score-preview" id="modal-spot-preview"></div>
+        <div class="modal-btns" id="modal-spot-fill-btns">
+          <button type="button" class="btn-cancel" onclick="fillRestOk()">残り全部○</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-section">
+        <label class="form-label">実施日</label>
+        <input type="date" class="form-input" id="modal-date">
+      </div>
+      <div class="form-section">
+        <label class="form-label">所要時間（分）</label>
+        <input type="text" inputmode="numeric" class="form-input" id="modal-time" placeholder="例: 30">
+      </div>
+    </div>
+    <div class="form-section reason-section" style="display:none">
+      <label class="form-label">間違い理由（任意・複数可）</label>
+      <div class="reason-chips" id="reason-chips"></div>
+    </div>
+    <div class="form-section memo-input-section">
+      <label class="form-label">メモ（任意・追記されます）</label>
+      <div class="memo-trigger empty" id="memo-trigger" onclick="openMemoInputPopup()">気づいたことや間違えたポイントを記録...</div>
+      <textarea class="memo-textarea" id="modal-memo" style="display:none"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-next" id="record-save-btn" onclick="saveRecord()" disabled>記録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPOT EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-modal-title"></div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">回答箇所をテキストの順番に登録します</div>
+    <div class="spot-edit-list" id="spot-edit-list"></div>
+    <button type="button" class="btn-add-spot" onclick="addSpotRow()">＋ 回答箇所を追加</button>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEditModal()">キャンセル</button>
+      <button class="btn-next" onclick="saveSpotEdit()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROB DETAIL MODAL -->
+<div class="prob-detail-overlay" id="prob-detail-overlay" onclick="closeProbDetail(event)">
+  <div class="prob-detail-modal">
+    <div class="prob-detail-header">
+      <button class="prob-detail-close" onclick="closeProbDetailDirect()">✕</button>
+      <div class="prob-detail-title" id="pd-title"></div>
+      <div class="prob-detail-meta" id="pd-meta"></div>
+    </div>
+    <div class="prob-detail-body">
+      <div class="prob-detail-hist" id="pd-hist"></div>
+      <div class="prob-detail-actions">
+        <button class="btn-record" id="pd-record-btn">開始する</button>
+      </div>
+      <div class="prob-detail-sub" id="pd-sub"></div>
+      <div class="prob-detail-delete" id="pd-delete"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PROBLEM MODAL -->
+<div class="modal-overlay" id="new-prob-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">問題を追加</div>
+    <div class="modal-subtitle" style="font-size:11px;color:var(--text-2);margin-bottom:14px;">章・問題名を設定して追加します</div>
+
+    <div class="form-section">
+      <label class="form-label">章</label>
+      <select class="form-input" id="new-prob-ch" onchange="onNewProbChChange()">
+        <option value="">章を選択...</option>
+      </select>
+    </div>
+    <div class="form-section">
+      <label class="form-label">問題番号（任意）</label>
+      <input type="text" class="form-input" id="new-prob-num" placeholder="例：1-6、2-1 など">
+    </div>
+    <div class="form-section">
+      <label class="form-label">問題名</label>
+      <input type="text" class="form-input" id="new-prob-title" placeholder="例：問題名を入力" oninput="checkNewProbBtn()">
+    </div>
+    <div class="form-section">
+      <label class="form-label">重要度</label>
+      <div class="u-btns" id="new-prob-imp-btns">
+        <button type="button" class="ub" onclick="selectNewProbImp('A')">A</button>
+        <button type="button" class="ub" onclick="selectNewProbImp('B')">B</button>
+        <button type="button" class="ub" onclick="selectNewProbImp('C')">C</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">復習リマインド</label>
+      <div class="u-btns" id="new-prob-reminder-btns">
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbReminder(true)">対象</button>
+        <button type="button" class="ub" style="flex:1" onclick="selectNewProbReminder(false)">対象外</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="closeNewProbModal()">キャンセル</button>
+      <button type="button" class="btn-next" id="new-prob-confirm" onclick="saveNewProblem()" style="opacity:.4;pointer-events:none;">追加する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 総合問題（回答箇所形式）の章はない。全問5段階記録 ──
+const RENKETU_CH = '';
+
+// ── 章の表示順（原型の章構成。田中は連結会計基礎の直後） ──
+const CHAPTER_ORDER = [
+ "問題２ 課税の対象・非課税・免税",
+ "問題３ みなし譲渡・低額譲渡・その他の取引",
+ "問題４ 売上げに係る対価の返還等・貸倒れ",
+ "問題５ 課税仕入れ・控除対象仕入税額",
+ "問題７ 居住用賃貸建物・調整対象固定資産",
+ "問題８ 軽減税率",
+ "問題９ 中間申告",
+ "問題10 納税義務の判定",
+ "問題11 簡易課税制度",
+ "問題12 適格請求書等保存方式"
+];
+
+// ── テキスト番号マッピング（原型の対応。見出しは通常数字） ──
+const CHAPTER_TEXT_NUM = {};
+
+// ── 問題データ: コントレ98問＋田中総合問題11問＋連結CF系4問＋包括利益1問＋在外関連会社1問＋8系6問（計121問） ──
+const ALL_PROBLEMS = [
+ {
+  "id": "s2-1",
+  "ch": "問題２ 課税の対象・非課税・免税",
+  "title": "課税の対象",
+  "imp": "A",
+  "diff": "普",
+  "num": "2-1"
+ },
+ {
+  "id": "s2-2",
+  "ch": "問題２ 課税の対象・非課税・免税",
+  "title": "非課税取引",
+  "imp": "A",
+  "diff": "普",
+  "num": "2-2"
+ },
+ {
+  "id": "s2-3",
+  "ch": "問題２ 課税の対象・非課税・免税",
+  "title": "免税取引",
+  "imp": "A",
+  "diff": "普",
+  "num": "2-3"
+ },
+ {
+  "id": "s3-1",
+  "ch": "問題３ みなし譲渡・低額譲渡・その他の取引",
+  "title": "みなし譲渡・低額譲渡",
+  "imp": "A",
+  "diff": "普",
+  "num": "3-1"
+ },
+ {
+  "id": "s3-2",
+  "ch": "問題３ みなし譲渡・低額譲渡・その他の取引",
+  "title": "その他の取引",
+  "imp": "B",
+  "diff": "普",
+  "num": "3-2"
+ },
+ {
+  "id": "s4-1",
+  "ch": "問題４ 売上げに係る対価の返還等・貸倒れ",
+  "title": "売上げに係る対価の返還等",
+  "imp": "A",
+  "diff": "易",
+  "num": "4-1"
+ },
+ {
+  "id": "s4-2",
+  "ch": "問題４ 売上げに係る対価の返還等・貸倒れ",
+  "title": "貸倒れ①",
+  "imp": "A",
+  "diff": "易",
+  "num": "4-2"
+ },
+ {
+  "id": "s4-3",
+  "ch": "問題４ 売上げに係る対価の返還等・貸倒れ",
+  "title": "貸倒れ②",
+  "imp": "A",
+  "diff": "易",
+  "num": "4-3"
+ },
+ {
+  "id": "s5-1",
+  "ch": "問題５ 課税仕入れ・控除対象仕入税額",
+  "title": "課税仕入れの分類",
+  "imp": "A",
+  "diff": "普",
+  "num": "5-1"
+ },
+ {
+  "id": "s5-2",
+  "ch": "問題５ 課税仕入れ・控除対象仕入税額",
+  "title": "控除対象仕入税額の計算",
+  "imp": "A",
+  "diff": "難",
+  "num": "5-2"
+ },
+ {
+  "id": "s5-3",
+  "ch": "問題５ 課税仕入れ・控除対象仕入税額",
+  "title": "非課税資産の輸出等",
+  "imp": "A",
+  "diff": "普",
+  "num": "5-3"
+ },
+ {
+  "id": "s7-1",
+  "ch": "問題７ 居住用賃貸建物・調整対象固定資産",
+  "title": "居住用賃貸建物を課税賃貸用に供した場合",
+  "imp": "C",
+  "diff": "難",
+  "num": "7-1"
+ },
+ {
+  "id": "s7-2",
+  "ch": "問題７ 居住用賃貸建物・調整対象固定資産",
+  "title": "居住用賃貸建物を譲渡した場合",
+  "imp": "C",
+  "diff": "難",
+  "num": "7-2"
+ },
+ {
+  "id": "s7-3",
+  "ch": "問題７ 居住用賃貸建物・調整対象固定資産",
+  "title": "調整対象固定資産の転用①",
+  "imp": "B",
+  "diff": "易",
+  "num": "7-3"
+ },
+ {
+  "id": "s7-4",
+  "ch": "問題７ 居住用賃貸建物・調整対象固定資産",
+  "title": "調整対象固定資産の転用②",
+  "imp": "B",
+  "diff": "易",
+  "num": "7-4"
+ },
+ {
+  "id": "s8-1",
+  "ch": "問題８ 軽減税率",
+  "title": "軽減税率を含む消費税額の計算",
+  "imp": "A",
+  "diff": "難",
+  "num": "8-1"
+ },
+ {
+  "id": "s9-1",
+  "ch": "問題９ 中間申告",
+  "title": "中間申告",
+  "imp": "B",
+  "diff": "易",
+  "num": "9-1"
+ },
+ {
+  "id": "s10-1",
+  "ch": "問題10 納税義務の判定",
+  "title": "納税義務の判定①（事業年度が１年の法人）",
+  "imp": "A",
+  "diff": "普",
+  "num": "10-1"
+ },
+ {
+  "id": "s10-2",
+  "ch": "問題10 納税義務の判定",
+  "title": "納税義務の判定②（事業年度が１年未満の法人）",
+  "imp": "B",
+  "diff": "普",
+  "num": "10-2"
+ },
+ {
+  "id": "s11-1",
+  "ch": "問題11 簡易課税制度",
+  "title": "簡易課税制度①",
+  "imp": "B",
+  "diff": "普",
+  "num": "11-1"
+ },
+ {
+  "id": "s11-2",
+  "ch": "問題11 簡易課税制度",
+  "title": "簡易課税制度②",
+  "imp": "B",
+  "diff": "普",
+  "num": "11-2"
+ },
+ {
+  "id": "s12-1",
+  "ch": "問題12 適格請求書等保存方式",
+  "title": "適格請求書等保存方式（積上げ計算）",
+  "imp": "B",
+  "diff": "普",
+  "num": "12-1"
+ }
+];
+
+const STORE_KEY = 'shohi-keisan-offline-v1';
+const EVAL_LABELS = { oo:'○○', o:'○', n:'ー', x:'×', xx:'××' };
+
+let state = { problems: ALL_PROBLEMS.map(p=>p.id), history: {}, answerSpots: {} };
+
+function load() {
+  try { const s = localStorage.getItem(STORE_KEY); if(s) state = JSON.parse(s); } catch(e){}
+  migrateState();
+  try { const savedCh = localStorage.getItem('shohi-keisan-offline-chapter'); if (savedCh) currentChapter = savedCh; } catch(e){}
+  syncNewProblems();
+  save();
+}
+// stateの形を整える（冪等）。バックアップ復元時にも通す。
+function migrateState() {
+  if (!state || typeof state !== 'object') state = { problems: [], history: {} };
+  if (!Array.isArray(state.problems)) state.problems = [];
+  if (!state.history || typeof state.history !== 'object') state.history = {};
+  if (!state.answerSpots || typeof state.answerSpots !== 'object') state.answerSpots = {};
+  // 現行の問題（マスタ＋追加した問題）に無いIDの残りデータを除去する
+  const validIds = new Set([...ALL_PROBLEMS.map(pr => pr.id), ...(state.customProblems || []).map(pr => pr.id)]);
+  state.problems = [...new Set(state.problems.filter(id => validIds.has(id)))];
+  [state.history, state.memos, state.answerSpots].forEach(obj => {
+    if (!obj || typeof obj !== 'object') return;
+    Object.keys(obj).forEach(id => { if (!validIds.has(id)) delete obj[id]; });
+  });
+  // 選択中だった章が無くなった場合は選択を解除する
+  try {
+    const savedCh = localStorage.getItem('shohi-keisan-offline-chapter');
+    if (savedCh && !CHAPTER_ORDER.includes(savedCh)
+        && !(state.customProblems || []).some(pr => pr.ch === savedCh)) {
+      localStorage.removeItem('shohi-keisan-offline-chapter');
+    }
+  } catch(e){}
+}
+function syncNewProblems() {
+  if (!state.problems) state.problems = [];
+  const existing = new Set(state.problems);
+  ALL_PROBLEMS.forEach((prob, idx) => {
+    if (existing.has(prob.id)) return;
+    let insertAt = state.problems.length;
+    for (let i = idx - 1; i >= 0; i--) {
+      const pos = state.problems.indexOf(ALL_PROBLEMS[i].id);
+      if (pos !== -1) { insertAt = pos + 1; break; }
+    }
+    state.problems.splice(insertAt, 0, prob.id);
+    existing.add(prob.id);
+  });
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function getAllProblems() {
+  return [...ALL_PROBLEMS, ...(state.customProblems || [])];
+}
+function getProbById(id) {
+  return getAllProblems().find(p => p.id === id);
+}
+function isRenketu(prob) { return !!prob && prob.ch === RENKETU_CH; }
+function probNumLabel(prob) {
+  if (!prob) return '';
+  if (prob.num !== undefined && prob.num !== null) return prob.num;
+  return prob.id.startsWith('custom-') ? '' : prob.id;
+}
+function getAnswerSpots(probId) {
+  const list = (state.answerSpots || {})[probId];
+  return Array.isArray(list) ? list : [];
+}
+function escHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// 回答箇所スナップショット [{name,rank,ok}] から評価スコアと生点を出す
+function calcSpotScore(spots) {
+  let aOk=0,aTotal=0,bOk=0,bTotal=0,rawOk=0;
+  (spots || []).forEach(sp => {
+    if (sp.ok) rawOk++;
+    if (sp.rank === 'A') { aTotal++; if (sp.ok) aOk++; }
+    else if (sp.rank === 'B') { bTotal++; if (sp.ok) bOk++; }
+  });
+  const denom = 2*aTotal + bTotal/2;
+  const score = denom === 0 ? null : Math.round((2*aOk + Math.min(bOk, bTotal/2)) / denom * 100);
+  return { score, rawOk, rawTotal: (spots || []).length, aOk, aTotal, bOk, bTotal };
+}
+function entryScore(entry) {
+  if (!entry) return null;
+  if (Array.isArray(entry.spots)) return calcSpotScore(entry.spots).score;
+  return (typeof entry.score === 'number') ? entry.score : null;
+}
+function getHistory(probId) { return state.history[probId] || []; }
+function getLatest(probId) {
+  const h = getHistory(probId);
+  return h.length > 0 ? h[h.length-1] : null;
+}
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const p = dateStr.split('-');
+  if (p.length < 3) return dateStr;
+  return `${parseInt(p[1])}/${parseInt(p[2])}`;
+}
+// ── 復習リマインド ──
+// スコア形式はやめ、次回復習日で回す（Rin決定 2026-12-28）。
+// 次回復習日 = 前回実施日 + 間隔。間隔は前回評価で決まり、重要度で調整する。
+// ××1日 / ×3日 / ー7日 / ○14日 / ○○30日、A×0.7・B×1・C×1.5（四捨五入、最低1日）。
+// 未実施は要復習に数えない。難易度は間隔に使わない。
+const REVIEW_BASE_DAYS = { xx: 1, x: 3, n: 7, o: 14, oo: 30 };
+const REVIEW_IMP_FACTOR = { A: 0.7, B: 1, C: 1.5 };
+function reviewIntervalDays(prob, evalVal) {
+  const base = REVIEW_BASE_DAYS[evalVal];
+  if (!base) return null;
+  const f = REVIEW_IMP_FACTOR[prob?.imp] ?? 1;
+  return Math.max(1, Math.round(base * f));
+}
+function parseDateOnly(s) {
+  if (!s) return null;
+  const p = String(s).split('-').map(Number);
+  if (p.length < 3 || p.some(isNaN)) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+function todayOnly() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function nextReviewDate(probId) {
+  const prob = getProbById(probId);
+  if (!prob || prob.reminderExcluded || prob.scoreExcluded) return null;
+  const latest = getLatest(probId);
+  if (!latest?.date || !latest?.eval) return null;
+  const days = reviewIntervalDays(prob, latest.eval);
+  if (days === null) return null;
+  const d = parseDateOnly(latest.date);
+  if (!d) return null;
+  d.setDate(d.getDate() + days);
+  return d;
+}
+function reviewDueInfo(probId) {
+  const next = nextReviewDate(probId);
+  if (!next) return null;
+  const diff = Math.round((next - todayOnly()) / 86400000);
+  return { next, diff, due: diff <= 0 };
+}
+function nextReviewLabel(probId) {
+  const info = reviewDueInfo(probId);
+  if (!info) return null;
+  if (info.diff < 0) return `${-info.diff}日超過`;
+  if (info.diff === 0) return '今日';
+  return `${info.next.getMonth() + 1}/${info.next.getDate()}`;
+}
+function chapterReviewCounts(probIds) {
+  let due = 0, notDone = 0;
+  probIds.forEach(id => {
+    if (!getLatest(id)) notDone++;
+    else if (reviewDueInfo(id)?.due) due++;
+  });
+  return { due, notDone };
+}
+function dueProblems() {
+  const impRank = { A: 0, B: 1, C: 2 };
+  return state.problems
+    .map(id => ({ id, prob: getProbById(id), info: reviewDueInfo(id) }))
+    .filter(x => x.prob && x.info?.due)
+    .sort((a, b) => a.info.diff - b.info.diff
+      || (impRank[a.prob.imp] ?? 3) - (impRank[b.prob.imp] ?? 3));
+}
+let dueView = false;
+function openDueView() {
+  dueView = true;
+  closeDrawer();
+  renderProblems();
+  window.scrollTo(0, 0);
+}
+
+let probSearchQuery = '';
+
+// ── SIDEBAR (37) ──
+let currentChapter = localStorage.getItem('shohi-keisan-offline-chapter') || null;
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+function groupProblemsByChapter() {
+  const chapters = {};
+  const order = [];
+  state.problems.forEach(probId => {
+    const prob = getProbById(probId);
+    if (!prob) return;
+    if (!chapters[prob.ch]) { chapters[prob.ch] = []; order.push(prob.ch); }
+    chapters[prob.ch].push(probId);
+  });
+  order.sort((a, b) => {
+    const ai = CHAPTER_ORDER.indexOf(a), bi = CHAPTER_ORDER.indexOf(b);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+  return { chapters, order };
+}
+function chDisplayName(ch) { return ch.replace('第', '').replace(' ', '　'); }
+// 章タイトル専用: Rinが指定した番号を〈n〉で付ける（サイドバー・検索ラベルには付けない）
+const CH_TITLE_NUM = {};
+function chTitleName(ch) {
+  const num = CH_TITLE_NUM[ch];
+  if (num === undefined) return chDisplayName(ch);
+  // 数値は〈n〉で括って章タイトル末尾に付ける
+  return chDisplayName(ch) + (typeof num === 'string' ? num : `〈${num}〉`);
+}
+function daysAgoLabel(date) {
+  if (!date) return '';
+  const diff = Math.floor((Date.now() - new Date(date).getTime()) / 86400000);
+  return diff === 0 ? '今日' : `${diff}日前`;
+}
+function renderSidebar() {
+  const wrap = document.getElementById('sb-chapters');
+  if (!wrap) return;
+  const { chapters, order } = groupProblemsByChapter();
+  const dueTotal = dueProblems().length;
+  let sbHtml = `<button class="sb-due-item${dueView ? ' selected' : ''}" onclick="openDueView()"><span>今日の復習</span>${dueTotal ? `<span class="sb-ch-due">${dueTotal}</span>` : ''}</button>`;
+  let prevTextNum = '';
+  order.forEach(ch => {
+    const textNum = CHAPTER_TEXT_NUM[ch] || '';
+    if (textNum && textNum !== prevTextNum) {
+      sbHtml += `<div class="sb-txt-heading${prevTextNum === '' ? ' first' : ''}">テキスト${textNum}</div>`;
+      prevTextNum = textNum;
+    }
+    const { due } = chapterReviewCounts(chapters[ch]);
+    const name = chDisplayName(ch);
+    sbHtml += `<button class="sb-ch-item${!dueView && ch === currentChapter ? ' selected' : ''}" data-ch="${ch}" onclick="jumpToChapter(this.dataset.ch)"><span class="sb-ch-name">${name}</span>${due ? `<span class="sb-ch-due">${due}</span>` : ''}</button>`;
+  });
+  wrap.innerHTML = sbHtml;
+}
+function jumpToChapter(ch) {
+  dueView = false;
+  currentChapter = ch;
+  localStorage.setItem('shohi-keisan-offline-chapter', ch);
+  if (probSearchQuery) {
+    probSearchQuery = '';
+    const input = document.getElementById('prob-search-input');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('prob-search-clear');
+    if (clearBtn) clearBtn.style.display = 'none';
+  }
+  closeDrawer();
+  renderProblems();
+  window.scrollTo(0, 0);
+}
+
+// ── PROBLEM LIST ──
+function _normSearch(str) {
+  return String(str || '').toLowerCase().replace(/[\s　\-ー－]/g, '');
+}
+function probMatchesSearch(prob, probId, query) {
+  const q = _normSearch(query);
+  if (!q) return true;
+  const hay = _normSearch([prob.id, prob.num || '', prob.title, prob.ch, prob.imp || '', prob.diff || ''].join(' '));
+  return hay.includes(q);
+}
+function onProbSearchInput(el) {
+  dueView = false;
+  probSearchQuery = el.value;
+  document.getElementById('prob-search-clear').style.display = el.value ? 'flex' : 'none';
+  renderProblems();
+}
+function toggleSbSearch() {
+  const open = document.body.classList.toggle('sb-search-open');
+  if (open) document.getElementById('prob-search-input').focus();
+  else clearProbSearch();
+}
+function clearProbSearch() {
+  const input = document.getElementById('prob-search-input');
+  input.value = '';
+  probSearchQuery = '';
+  document.getElementById('prob-search-clear').style.display = 'none';
+  document.body.classList.remove('sb-search-open');
+  renderProblems();
+}
+function toggleProbExpand(btn) {
+  const card = btn.closest('.prob-card');
+  card.classList.toggle('expanded');
+  btn.textContent = card.classList.contains('expanded') ? '▴' : '▾';
+}
+function buildProbCard(probId) {
+  const prob = getProbById(probId);
+  const latest = getLatest(probId);
+  const renketu = isRenketu(prob);
+  const evalVal = latest?.eval || null;
+  const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  const spotScore = renketu ? entryScore(latest) : null;
+  const daysStr = daysAgoLabel(latest?.date);
+  const rightHtml = latest ? `
+    <div class="prob-right">
+      <div class="prob-right-item"><span class="prob-right-val">${daysStr}</span></div>
+      <div class="prob-right-item"><span class="prob-right-val">${latest.time ? latest.time+'分' : '–'}</span></div>
+      <div class="prob-right-item"><span class="prob-right-eval-val ${renketu ? '' : 'eval-' + (evalVal || 'none')}">${renketu ? (spotScore === null ? '–' : spotScore) : (evalLabel || '–')}</span></div>
+    </div>` : `
+    <div class="prob-right"><span style="font-size:11px;color:var(--text-3);">${renketu && getAnswerSpots(probId).length === 0 ? '未登録' : '未実施'}</span></div>`;
+  const impClass = prob.imp === 'A' ? 'imp-badge imp-A'
+    : prob.imp === 'B' ? 'imp-badge imp-B'
+    : prob.imp === 'C' ? 'imp-badge imp-C'
+    : 'imp-badge imp-dash';
+  const impText = (prob.imp === 'A' || prob.imp === 'B' || prob.imp === 'C') ? prob.imp : 'ー';
+  const hasMemo = !!(state.memos && state.memos[probId]);
+  const memoBtnHtml = hasMemo
+    ? `<button class="prob-memo-btn" onclick="event.stopPropagation();openMemoPopup('${probId}')">メモ</button>`
+    : '';
+  const hist = getHistory(probId);
+  const expandHtml = latest ? `
+    <div class="prob-expand-body">
+      <div class="prob-expand-row"><span>${renketu ? '評価スコア' : '前回評価'}</span><b class="${renketu ? '' : 'eval-' + evalVal}">${renketu ? (spotScore === null ? '–' : spotScore) : evalLabel}</b></div>
+      <div class="prob-expand-row"><span>実施日</span><b>${fmtDate(latest.date)}（${daysStr}）</b></div>
+      <div class="prob-expand-row"><span>所要時間</span><b>${latest.time ? latest.time+'分' : '–'}</b></div>
+      <div class="prob-expand-row"><span>実施回数</span><b>${hist.length}回</b></div>
+      ${nextReviewLabel(probId) ? `<div class="prob-expand-row"><span>次回復習</span><b>${nextReviewLabel(probId)}</b></div>` : ''}
+      ${latest.reasons && latest.reasons.length ? `<div class="prob-expand-reasons">${latest.reasons.map(r=>`<span class="reason-chip-static">${escHtml(r)}</span>`).join('')}</div>` : ''}
+    </div>` : `
+    <div class="prob-expand-body"><div class="prob-expand-empty">まだ記録がありません</div></div>`;
+  const card = document.createElement('div');
+  card.className = 'prob-card';
+  card.dataset.probId = probId;
+  card.innerHTML = `
+    <div class="prob-header" onclick="openProbDetail('${probId}')">
+      ${renketu ? '' : `<span class="${impClass}">${impText}</span>`}${prob.diff ? `<span class="diff-badge">${escHtml(prob.diff)}</span>` : ''}
+      <div class="prob-left">
+        <div class="prob-title"><span class="prob-num">${escHtml(probNumLabel(prob))}</span>${escHtml(prob.title)}</div>
+      </div>
+      ${reviewDueInfo(probId)?.due ? '<span class="due-tag">要復習</span>' : ''}
+      ${(prob.reminderExcluded || prob.scoreExcluded) ? '<span class="score-excluded-tag">リマインド対象外</span>' : ''}
+      ${memoBtnHtml}
+      ${rightHtml}
+      <button class="prob-expand-btn" onclick="event.stopPropagation();toggleProbExpand(this)" aria-label="前回の記録を開く">▾</button>
+    </div>
+    <div class="prob-expand">${expandHtml}</div>`;
+  return card;
+}
+function renderProblems() {
+  const savedScroll = window.scrollY;
+  const ct = document.getElementById('prob-list');
+  ct.innerHTML = '';
+  const searching = probSearchQuery.trim().length > 0;
+  let matchCount = 0;
+
+  const { chapters, order: chapterOrder } = groupProblemsByChapter();
+  if (!currentChapter || !chapters[currentChapter]) {
+    currentChapter = chapterOrder[0] || null;
+    if (currentChapter) localStorage.setItem('shohi-keisan-offline-chapter', currentChapter);
+  }
+
+  if (searching) {
+    let first = true;
+    chapterOrder.forEach(ch => {
+      const probIds = chapters[ch].filter(id => probMatchesSearch(getProbById(id), id, probSearchQuery));
+      if (!probIds.length) return;
+      matchCount += probIds.length;
+      const label = document.createElement('div');
+      label.className = 'search-ch-label' + (first ? ' first' : '');
+      label.textContent = chDisplayName(ch);
+      ct.appendChild(label);
+      first = false;
+      probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
+    });
+    if (matchCount === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = '該当する問題がありません';
+      ct.appendChild(empty);
+    }
+  } else if (dueView) {
+    const due = dueProblems();
+    matchCount = due.length;
+    const head = document.createElement('div');
+    head.className = 'ch-page-head';
+    head.innerHTML = `<span class="ch-page-title">今日の復習</span>` + (due.length ? `<span class="ch-due-badge">要復習 ${due.length}</span>` : '');
+    ct.appendChild(head);
+    if (!due.length) {
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = '今日の復習はありません';
+      ct.appendChild(empty);
+    }
+    due.forEach(({ id, prob }) => {
+      const label = document.createElement('div');
+      label.className = 'search-ch-label';
+      label.textContent = chDisplayName(prob.ch);
+      ct.appendChild(label);
+      ct.appendChild(buildProbCard(id));
+    });
+  } else if (currentChapter) {
+    const probIds = chapters[currentChapter];
+    const { due, notDone } = chapterReviewCounts(probIds);
+    const head = document.createElement('div');
+    head.className = 'ch-page-head';
+    head.innerHTML = `<span class="ch-page-title">${chTitleName(currentChapter)}</span>`
+      + (due ? `<span class="ch-due-badge">要復習 ${due}</span>` : '')
+      + (notDone ? `<span class="ch-notdone-badge">未実施 ${notDone}</span>` : '');
+    ct.appendChild(head);
+    probIds.forEach(probId => ct.appendChild(buildProbCard(probId)));
+    const fab = document.createElement('button');
+    fab.className = 'btn-add-fab';
+    fab.textContent = '＋';
+    fab.setAttribute('aria-label', '問題を追加する');
+    fab.onclick = openNewProbModal;
+    ct.appendChild(fab);
+  }
+
+  const countEl = document.getElementById('prob-search-count');
+  if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
+  renderSidebar();
+  requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+}
+
+// ○×マトリクス（29章）: 行=回答箇所（登録順＋過去記録にだけある箇所）、列=実施日（古い順）
+function buildSpotMatrix(probId) {
+  const hist = getHistory(probId).filter(e => Array.isArray(e.spots));
+  if (!hist.length) return '';
+  const rows = [];
+  const seen = new Set();
+  getAnswerSpots(probId).forEach(sp => {
+    if (!seen.has(sp.name)) { seen.add(sp.name); rows.push({ name: sp.name, rank: sp.rank }); }
+  });
+  hist.forEach(entry => entry.spots.forEach(sp => {
+    if (!seen.has(sp.name)) { seen.add(sp.name); rows.push({ name: sp.name, rank: sp.rank }); }
+  }));
+  const headCells = hist.map(entry => {
+    const r = calcSpotScore(entry.spots);
+    return `<th><div class="matrix-date">${fmtDate(entry.date)}</div><div class="matrix-head-score">${r.score === null ? '–' : r.score}・${r.rawOk}/${r.rawTotal}点</div></th>`;
+  }).join('');
+  const bodyRows = rows.map(row => {
+    const cells = hist.map(entry => {
+      const sp = entry.spots.find(x => x.name === row.name);
+      if (!sp) return `<td class="mx-none">–</td>`;
+      if (sp.ok) return `<td class="mx-ok">○</td>`;
+      return `<td class="mx-ng-${sp.rank}">×</td>`;
+    }).join('');
+    return `<tr><td class="matrix-spot-cell"><span class="matrix-rank">${escHtml(row.rank)}</span>${escHtml(row.name)}</td>${cells}</tr>`;
+  }).join('');
+  return `<div class="matrix-wrap" id="spot-matrix-wrap"><table class="matrix-table"><thead><tr><th class="matrix-spot-cell"></th>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+}
+
+function openProbDetail(probId) {
+  const prob = getProbById(probId);
+  const hist = getHistory(probId);
+  const latest = getLatest(probId);
+  const idxInAll = state.problems.indexOf(probId);
+  if (!prob) return;
+  const renketu = isRenketu(prob);
+
+  const idLabel = probNumLabel(prob);
+  document.getElementById('pd-title').textContent = prob.title;
+
+  const evalVal = latest?.eval || null;
+  const evalLabel = evalVal ? EVAL_LABELS[evalVal] : null;
+  const spotScore = renketu ? entryScore(latest) : null;
+  const daysStr = latest?.date ? daysAgoLabel(latest.date) : '未実施';
+  document.getElementById('pd-meta').innerHTML = latest ? `
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${daysStr}</span>
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${latest.time ? latest.time+'分' : '–'}</span>
+    <span style="font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:700;color:#1a3a6e;">${renketu ? (spotScore === null ? '–' : spotScore) : (evalLabel || '–')}</span>
+    ${nextReviewLabel(probId) ? `<span style="font-size:12px;font-weight:700;color:var(--text-2);">次回 ${nextReviewLabel(probId)}</span>` : ''}
+    ${idLabel ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;margin-left:auto;">${escHtml(idLabel)}</span>` : ''}
+  ` : `<span style="font-size:12px;color:var(--text-3);">${renketu && getAnswerSpots(probId).length === 0 ? '回答箇所が未登録です' : '未実施'}</span>`;
+
+  const matrixHtml = renketu ? buildSpotMatrix(probId) : '';
+  const histHtml = hist.length === 0
+    ? `<div class="hist-empty">まだ記録がありません</div>`
+    : matrixHtml + [...hist].reverse().map((entry, i) => {
+        const num = hist.length - i;
+        let badgeHtml;
+        if (Array.isArray(entry.spots)) {
+          const r = calcSpotScore(entry.spots);
+          const cls = r.score === null ? 'badge-none' : r.score >= 80 ? 'badge-oo' : r.score >= 40 ? 'badge-n' : 'badge-x';
+          badgeHtml = `<span class="prob-meta-badge ${cls}">${r.score === null ? '–' : r.score}</span><span class="hist-score-raw">${r.rawOk}/${r.rawTotal}点</span>`;
+        } else {
+          badgeHtml = `<span class="prob-meta-badge badge-${entry.eval}">${EVAL_LABELS[entry.eval]}</span>`;
+        }
+        return `
+          <div class="hist-entry">
+            <div class="hist-entry-header">
+              <span class="hist-entry-num">#${num}</span>
+              ${badgeHtml}
+              ${entry.date ? `<span class="hist-entry-date">${fmtDate(entry.date)}</span>` : ''}
+              ${entry.time ? `<span class="hist-entry-time">${escHtml(entry.time)}分</span>` : ''}
+            </div>
+            ${entry.reasons && entry.reasons.length ? `<div class="hist-reasons">${entry.reasons.map(r=>`<span class="reason-chip-static">${escHtml(r)}</span>`).join('')}</div>` : ''}
+          </div>`;
+      }).join('');
+  document.getElementById('pd-hist').innerHTML = histHtml;
+
+  const pdBtn = document.getElementById('pd-record-btn');
+  if (timerProbId === probId) {
+    pdBtn.textContent = '計測中...';
+    pdBtn.style.opacity = '0.5';
+    pdBtn.onclick = null;
+  } else {
+    pdBtn.textContent = '開始する';
+    pdBtn.style.opacity = '';
+    pdBtn.onclick = () => startProbTimer(probId);
+  }
+
+  document.getElementById('pd-sub').innerHTML = `
+    ${renketu ? `<button class="btn-sub" onclick="closeProbDetailDirect();openEditModal('${probId}')">回答箇所を編集する</button>` : ''}
+    <div class="move-btns" style="margin-left:auto;">
+      <button class="move-btn" onclick="moveProblem('${probId}',-1)" ${idxInAll===0?'disabled':''}>↑</button>
+      <button class="move-btn" onclick="moveProblem('${probId}',1)" ${idxInAll===state.problems.length-1?'disabled':''}>↓</button>
+    </div>`;
+
+  document.getElementById('pd-delete').innerHTML = `
+    <button onclick="closeProbDetailDirect();deleteProblem('${probId}')" style="width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:transparent;color:var(--text-3);font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;">この問題を削除する</button>`;
+
+  _lockScroll();
+  document.getElementById('prob-detail-overlay').classList.add('open');
+  const mw = document.getElementById('spot-matrix-wrap');
+  if (mw) requestAnimationFrame(() => { mw.scrollLeft = mw.scrollWidth; });
+}
+
+function closeProbDetail(e) {
+  if (e.target === document.getElementById('prob-detail-overlay')) closeProbDetailDirect();
+}
+function closeProbDetailDirect() {
+  document.getElementById('prob-detail-overlay').classList.remove('open');
+  _unlockScroll();
+}
+
+function moveProblem(probId, dir) {
+  const idx = state.problems.indexOf(probId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.problems.length) return;
+  state.problems.splice(idx, 1);
+  state.problems.splice(newIdx, 0, probId);
+  save(); renderProblems();
+}
+function deleteProblem(probId) {
+  const prob = getProbById(probId);
+  if (!confirm(`「${prob?.title}」を一覧から削除しますか？\n（評価データは保持されます）`)) return;
+  state.problems = state.problems.filter(id=>id!==probId);
+  save(); renderProblems();
+}
+
+// ── SCROLL LOCK ──
+let _scrollLockDepth = 0;
+function _lockScroll() { if (++_scrollLockDepth === 1) document.body.style.overflow = 'hidden'; }
+function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; document.body.style.overflow = ''; } }
+
+// ── RECORD MODAL ──
+let modalProbId = null;
+let modalEval = null;
+let modalSpots = [];
+let modalReasons = [];
+const REASON_CHIPS = [];
+
+// ── TIMER ──
+let timerProbId = null;
+let timerStart = null;
+let timerInterval = null;
+
+function renderReasonChips() {
+  const el = document.getElementById('reason-chips');
+  if (!el) return;
+  el.innerHTML = REASON_CHIPS.map(r =>
+    `<button type="button" class="reason-chip${modalReasons.includes(r) ? ' selected' : ''}" onclick="toggleReasonChip('${r}')">${r}</button>`
+  ).join('');
+}
+function toggleReasonChip(r) {
+  modalReasons = modalReasons.includes(r) ? modalReasons.filter(x => x !== r) : [...modalReasons, r];
+  renderReasonChips();
+}
+function openModal(probId) {
+  modalProbId = probId;
+  modalEval = null;
+  modalReasons = [];
+  renderReasonChips();
+  const prob = getProbById(probId);
+  const renketu = isRenketu(prob);
+  const numLabel = probNumLabel(prob);
+  document.getElementById('modal-title').textContent = numLabel ? `[${numLabel}] ${prob.title}` : prob.title;
+  document.getElementById('modal-subtitle').textContent = renketu ? '回答箇所の正解・不正解を記録します' : '問題の評価を記録します';
+  document.getElementById('modal-date').value = today();
+  document.getElementById('modal-time').value = '';
+
+  document.querySelectorAll('#modal-prob-btns .ub').forEach(b=>b.className='ub');
+  const memoEl = document.getElementById('modal-memo'); if (memoEl) memoEl.value = '';
+  const memoTrigger = document.getElementById('memo-trigger');
+  if (memoTrigger) { memoTrigger.textContent = '気づいたことや間違えたポイントを記録...'; memoTrigger.classList.add('empty'); }
+
+  document.getElementById('modal-eval-section').style.display = renketu ? 'none' : '';
+  document.getElementById('modal-spot-section').style.display = renketu ? '' : 'none';
+  modalSpots = renketu ? getAnswerSpots(probId).map(sp => ({ name: sp.name, rank: sp.rank, result: null })) : [];
+  if (renketu) renderModalSpots();
+  updateRecordSaveBtn();
+
+  _lockScroll();
+  document.getElementById('record-modal').classList.add('open');
+}
+
+function renderModalSpots() {
+  const listEl = document.getElementById('modal-spot-list');
+  const fillBtns = document.getElementById('modal-spot-fill-btns');
+  if (!modalSpots.length) {
+    listEl.innerHTML = `<div class="spot-empty-msg">回答箇所が未登録のため記録できません。<br>先に回答箇所を登録してください。</div>
+      <button type="button" class="btn-add-spot" onclick="closeModal();openEditModal('${modalProbId}', true)">回答箇所を登録する</button>`;
+    fillBtns.style.display = 'none';
+    document.getElementById('modal-spot-preview').textContent = '';
+    return;
+  }
+  fillBtns.style.display = '';
+  listEl.innerHTML = modalSpots.map((sp, i) => `
+    <div class="spot-item">
+      <span class="spot-rank">${escHtml(sp.rank)}</span>
+      <span class="spot-name">${escHtml(sp.name)}</span>
+      <div class="u-btns">
+        <button type="button" class="rb${sp.result === 'ok' ? ' sel-o' : ''}" onclick="setSpotResult(${i},'ok')">○</button>
+        <button type="button" class="rb${sp.result === 'ng' ? ' sel-x' : ''}" onclick="setSpotResult(${i},'ng')">×</button>
+      </div>
+    </div>`).join('');
+  updateSpotPreview();
+}
+function setSpotResult(i, val) {
+  modalSpots[i].result = modalSpots[i].result === val ? null : val;
+  renderModalSpots();
+  updateRecordSaveBtn();
+}
+function fillRestOk() {
+  modalSpots.forEach(sp => { if (!sp.result) sp.result = 'ok'; });
+  renderModalSpots();
+  updateRecordSaveBtn();
+}
+function updateSpotPreview() {
+  const el = document.getElementById('modal-spot-preview');
+  if (!el) return;
+  const decided = modalSpots.filter(sp => sp.result).length;
+  if (decided < modalSpots.length) {
+    el.textContent = `判定済み ${decided}/${modalSpots.length}`;
+    return;
+  }
+  const r = calcSpotScore(modalSpots.map(sp => ({ name: sp.name, rank: sp.rank, ok: sp.result === 'ok' })));
+  el.textContent = `評価スコア ${r.score === null ? '–' : r.score}（${r.rawOk}/${r.rawTotal}点）`;
+}
+function updateRecordSaveBtn() {
+  const btn = document.getElementById('record-save-btn');
+  if (!btn) return;
+  const prob = getProbById(modalProbId);
+  const ok = isRenketu(prob)
+    ? modalSpots.length > 0 && modalSpots.every(sp => sp.result)
+    : !!modalEval;
+  btn.disabled = !ok;
+}
+
+function closeModal() {
+  document.getElementById('record-modal').classList.remove('open');
+  _unlockScroll();
+}
+
+function startProbTimer(probId) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerProbId = probId;
+  timerStart = Date.now();
+  const prob = getProbById(probId);
+  document.getElementById('timer-bar-title').textContent = prob ? prob.title : probId;
+  document.getElementById('timer-bar').style.display = 'flex';
+  updateTimerDisplay();
+  timerInterval = setInterval(updateTimerDisplay, 1000);
+  closeProbDetailDirect();
+}
+
+function updateTimerDisplay() {
+  if (!timerStart) return;
+  const secs = Math.floor((Date.now() - timerStart) / 1000);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  document.getElementById('timer-bar-elapsed').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  timerProbId = null;
+  timerStart = null;
+  document.getElementById('timer-bar').style.display = 'none';
+}
+
+function cancelTimer() {
+  stopTimer();
+}
+
+function goToEval() {
+  if (!timerProbId) return;
+  const elapsed = Math.round((Date.now() - timerStart) / 60000);
+  const probId = timerProbId;
+  stopTimer();
+  openModal(probId);
+  document.getElementById('modal-time').value = elapsed > 0 ? elapsed : 1;
+}
+
+function selectModalEval(val) {
+  modalEval = val;
+  document.querySelectorAll('#modal-prob-btns .ub').forEach((b,i) => {
+    const v = ['oo','o','n','x','xx'][i];
+    b.className = 'ub' + (v===val ? ' sel-'+v : '');
+  });
+  updateRecordSaveBtn();
+}
+
+function saveRecord() {
+  if (!modalProbId) return;
+  const prob = getProbById(modalProbId);
+  const renketu = isRenketu(prob);
+  if (renketu) {
+    if (!modalSpots.length || !modalSpots.every(sp => sp.result)) return;
+  } else if (!modalEval) return;
+  const date = document.getElementById('modal-date').value || today();
+  const time = document.getElementById('modal-time').value || '';
+  let entry;
+  if (renketu) {
+    const spots = modalSpots.map(sp => ({ name: sp.name, rank: sp.rank, ok: sp.result === 'ok' }));
+    const r = calcSpotScore(spots);
+    entry = {
+      id: Date.now(),
+      date,
+      time,
+      spots,
+      score: r.score,
+      rawOk: r.rawOk,
+      rawTotal: r.rawTotal,
+      ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
+    };
+  } else {
+    entry = {
+      id: Date.now(),
+      eval: modalEval,
+      date,
+      time,
+      ...(modalReasons.length ? { reasons: [...modalReasons] } : {})
+    };
+  }
+  if (!state.history[modalProbId]) state.history[modalProbId] = [];
+  state.history[modalProbId].push(entry);
+
+  // メモを追記（累積）
+  const memoVal = (document.getElementById('modal-memo')?.value || '').trim();
+  if (memoVal) {
+    if (!state.memos) state.memos = {};
+    const d = fmtDate(date);
+    const newLine = `${d}\n${memoVal}`;
+    state.memos[modalProbId] = state.memos[modalProbId]
+      ? state.memos[modalProbId] + '\n' + newLine
+      : newLine;
+  }
+  save();
+  closeModal();
+  renderProblems();
+}
+
+// ── 回答箇所編集（29章） ──
+let editProbId = null;
+let editSpots = [];
+let editReturnToRecord = false;
+
+function openEditModal(probId, returnToRecord) {
+  editProbId = probId;
+  editReturnToRecord = !!returnToRecord;
+  const prob = getProbById(probId);
+  document.getElementById('edit-modal-title').textContent = `${prob ? prob.title : ''} 回答箇所を編集`;
+  editSpots = getAnswerSpots(probId).map(sp => ({ name: sp.name, rank: sp.rank }));
+  if (!editSpots.length) editSpots = [{ name: '', rank: 'A' }];
+  renderSpotEditList();
+  _lockScroll();
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  _unlockScroll();
+  editProbId = null;
+  editReturnToRecord = false;
+  renderProblems();
+}
+
+function renderSpotEditList(focusLast) {
+  const el = document.getElementById('spot-edit-list');
+  el.innerHTML = editSpots.map((sp, i) => `
+    <div class="spot-edit-row">
+      <input type="text" class="spot-edit-input" value="${escHtml(sp.name)}" placeholder="回答箇所" oninput="editSpots[${i}].name=this.value">
+      ${['A','B','C'].map(r => `<button type="button" class="rank-btn${sp.rank === r ? ' sel-' + r : ''}" onclick="setSpotRank(${i},'${r}')">${r}</button>`).join('')}
+      <button type="button" class="spot-edit-del" onclick="deleteSpotRow(${i})" aria-label="削除">✕</button>
+    </div>`).join('');
+  if (focusLast) {
+    const inputs = el.querySelectorAll('.spot-edit-input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+}
+function setSpotRank(i, rank) {
+  editSpots[i].rank = rank;
+  renderSpotEditList();
+}
+function deleteSpotRow(i) {
+  editSpots.splice(i, 1);
+  renderSpotEditList();
+}
+function addSpotRow() {
+  editSpots.push({ name: '', rank: 'A' });
+  renderSpotEditList(true);
+}
+function saveSpotEdit() {
+  const seen = new Set();
+  const spots = [];
+  editSpots.forEach(sp => {
+    const name = (sp.name || '').trim();
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    spots.push({ name, rank: ['A','B','C'].includes(sp.rank) ? sp.rank : 'A' });
+  });
+  if (!state.answerSpots) state.answerSpots = {};
+  state.answerSpots[editProbId] = spots;
+  save();
+  const probId = editProbId;
+  const back = editReturnToRecord;
+  closeEditModal();
+  if (back) openModal(probId);
+}
+
+// ── BACKUP / RESTORE ──
+async function exportData() {
+  const data = { version:5, label:'消費税ー計算', exportedAt: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const file = new File([blob], 'shohi_keisan_backup.json', {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch(e) {}
+  }
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='shohi_keisan_backup.json'; a.click();
+}
+function importData(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.state || (data.label && data.label !== '消費税ー計算')) throw new Error('invalid');
+      if (!confirm('現在のデータを上書きして復元しますか？')) return;
+      state = data.state;
+      migrateState();
+      syncNewProblems();
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      location.reload();
+    } catch(err) { alert('ファイルの読み込みに失敗しました。'); }
+  };
+  reader.readAsText(file); e.target.value='';
+}
+
+// ── NEW PROBLEM MODAL ──
+let newProbImp = 'B';
+let newProbReminder = true;
+
+function selectNewProbReminder(val) {
+  newProbReminder = val;
+  document.querySelectorAll('#new-prob-reminder-btns .ub').forEach((b, i) => {
+    b.className = 'ub ' + ((i === 0) === val ? 'score-sel' : 'imp-unsel');
+  });
+}
+
+function selectNewProbImp(val) {
+  newProbImp = val;
+  document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
+    b.className = 'ub ' + (b.textContent.trim() === val ? `imp-sel-${val}` : 'imp-unsel');
+  });
+}
+
+function openNewProbModal() {
+  newProbImp = 'B';
+  selectNewProbReminder(true);
+  document.getElementById('new-prob-title').value = '';
+  document.getElementById('new-prob-num').value = '';
+  document.querySelectorAll('#new-prob-imp-btns .ub').forEach(b => {
+    b.className = 'ub ' + (b.textContent.trim() === newProbImp ? `imp-sel-${newProbImp}` : 'imp-unsel');
+  });
+
+  const chSel = document.getElementById('new-prob-ch');
+  chSel.innerHTML = '<option value="">章を選択...</option>'
+    + CHAPTER_ORDER.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+  if (currentChapter && CHAPTER_ORDER.includes(currentChapter)) { chSel.value = currentChapter; }
+  checkNewProbBtn();
+
+  _lockScroll();
+  document.getElementById('new-prob-modal').classList.add('open');
+}
+
+function closeNewProbModal() {
+  document.getElementById('new-prob-modal').classList.remove('open');
+  _unlockScroll();
+}
+
+function onNewProbChChange() {
+  checkNewProbBtn();
+}
+
+function checkNewProbBtn() {
+  const ch = document.getElementById('new-prob-ch').value;
+  const title = document.getElementById('new-prob-title').value.trim();
+  const ok = !!ch && !!title;
+  document.getElementById('new-prob-confirm').style.opacity = ok ? '1' : '.4';
+  document.getElementById('new-prob-confirm').style.pointerEvents = ok ? 'auto' : 'none';
+}
+
+function saveNewProblem() {
+  const ch = document.getElementById('new-prob-ch').value;
+  const title = document.getElementById('new-prob-title').value.trim();
+  const num = document.getElementById('new-prob-num').value.trim();
+  if (!ch || !title) return;
+  const newId = 'custom-' + Date.now();
+  if (!state.customProblems) state.customProblems = [];
+  state.customProblems.push({ id: newId, ch, title, imp: newProbImp, num: num || null, reminderExcluded: !newProbReminder });
+  state.problems.push(newId);
+  save();
+  closeNewProbModal();
+  renderProblems();
+}
+
+document.getElementById('new-prob-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('new-prob-modal')) closeNewProbModal();
+});
+
+// ── SIDEBAR SCROLL CHAIN GUARD (iOS) ──
+(function() {
+  const sb = document.getElementById('sidebar');
+  if (!sb) return;
+  let startY = 0;
+  sb.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+  sb.addEventListener('touchmove', e => {
+    const dy = e.touches[0].clientY - startY;
+    const atTop = sb.scrollTop <= 0;
+    const atBottom = sb.scrollTop + sb.clientHeight >= sb.scrollHeight - 1;
+    if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+  }, { passive: false });
+})();
+
+// ── INIT ──
+load();
+
+renderProblems();
+
+const _savedScroll = localStorage.getItem('shohi-keisan-offline-scroll');
+if (_savedScroll) requestAnimationFrame(() => { window.scrollTo(0, parseInt(_savedScroll)); });
+
+window.addEventListener('pagehide', () => { localStorage.setItem('shohi-keisan-offline-scroll', window.scrollY); });
+
+// ── MEMO POPUP ──
+let _memoPopupProbId = null;
+function openMemoPopup(probId) {
+  _memoPopupProbId = probId;
+  const prob = getProbById(probId);
+  const memo = (state.memos || {})[probId] || '';
+  document.getElementById('memo-popup-title').textContent = prob ? prob.title : '';
+  document.getElementById('memo-popup-body').textContent = memo;
+  _lockScroll();
+  document.getElementById('memo-popup-overlay').classList.add('open');
+}
+function closeMemoPopup() {
+  document.getElementById('memo-popup-overlay').classList.remove('open');
+  _unlockScroll();
+}
+function openMemoEdit() {
+  const probId = _memoPopupProbId;
+  document.getElementById('memo-edit-area').value = (state.memos || {})[probId] || '';
+  _lockScroll();
+  document.getElementById('memo-edit-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('memo-edit-area').focus(), 50);
+}
+function closeMemoEdit() { document.getElementById('memo-edit-overlay').classList.remove('open'); _unlockScroll(); }
+function saveMemoEdit() {
+  const val = document.getElementById('memo-edit-area').value;
+  if (!state.memos) state.memos = {};
+  if (val.trim()) { state.memos[_memoPopupProbId] = val; }
+  else { delete state.memos[_memoPopupProbId]; }
+  save();
+  document.getElementById('memo-popup-body').textContent = val.trim() ? val : '';
+  closeMemoEdit();
+}
+
+function openMemoInputPopup() {
+  const val = document.getElementById('modal-memo')?.value || '';
+  document.getElementById('memo-input-popup-area').value = val;
+  _lockScroll();
+  document.getElementById('memo-input-popup-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('memo-input-popup-area').focus(), 50);
+}
+
+function closeMemoInputPopup() {
+  document.getElementById('memo-input-popup-overlay').classList.remove('open');
+  _unlockScroll();
+}
+
+function confirmMemoInput() {
+  const val = document.getElementById('memo-input-popup-area').value;
+  document.getElementById('modal-memo').value = val;
+  const trigger = document.getElementById('memo-trigger');
+  if (trigger) {
+    if (val.trim()) { trigger.textContent = val; trigger.classList.remove('empty'); }
+    else { trigger.textContent = '気づいたことや間違えたポイントを記録...'; trigger.classList.add('empty'); }
+  }
+  closeMemoInputPopup();
+}
+
+</script>
+<!-- MEMO INPUT POPUP -->
+<div class="modal-overlay" id="memo-input-popup-overlay" onclick="closeMemoInputPopup()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:44px;">
+    <div class="modal-handle"></div>
+    <div class="modal-btns" style="margin-bottom:8px;flex-shrink:0;">
+      <button class="btn-cancel" onclick="closeMemoInputPopup()">キャンセル</button>
+      <button class="btn-next" onclick="confirmMemoInput()">完了</button>
+    </div>
+    <textarea class="memo-input-area" id="memo-input-popup-area"></textarea>
+  </div>
+</div>
+
+<!-- MEMO POPUP -->
+<div class="modal-overlay" id="memo-popup-overlay" onclick="closeMemoPopup()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:75vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="memo-popup-title" style="font-size:13px;line-height:1.4;margin-bottom:10px;"></div>
+    <div class="memo-popup-body" id="memo-popup-body"></div>
+    <div class="modal-btns" style="margin-top:8px;">
+      <button class="btn-cancel" onclick="openMemoEdit()">編集</button>
+      <button class="btn-next" onclick="closeMemoPopup()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMO EDIT OVERLAY -->
+<div class="modal-overlay" id="memo-edit-overlay" onclick="if(event.target===this)closeMemoEdit()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:44px;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="font-size:13px;font-weight:600;margin-bottom:8px;">メモを編集</div>
+    <textarea class="memo-input-area" id="memo-edit-area"></textarea>
+    <div class="modal-btns" style="margin-top:8px;flex-shrink:0;">
+      <button class="btn-cancel" onclick="closeMemoEdit()">キャンセル</button>
+      <button class="btn-next" onclick="saveMemoEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</div>
+</body>
+</html>
