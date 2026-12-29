@@ -30,12 +30,14 @@
   --radius-sm: 6px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
 body {
   font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
   background: var(--bg); color: var(--text);
-  min-height: 100vh; padding-bottom: 80px;
+  overflow: hidden;
   font-size: 14px; line-height: 1.5;
 }
+#main-col { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
 /* HEADER */
 .header { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -1685,7 +1687,7 @@ function jumpToChapter(ch) {
   }
   closeDrawer();
   renderProblems();
-  window.scrollTo(0, 0);
+  document.getElementById('main-col').scrollTo(0, 0);
 }
 
 // ── PROBLEM LIST ──
@@ -1773,7 +1775,7 @@ function buildProbCard(probId) {
   return card;
 }
 function renderProblems() {
-  const savedScroll = window.scrollY;
+  const savedScroll = document.getElementById('main-col').scrollTop;
   const ct = document.getElementById('prob-list');
   ct.innerHTML = '';
   const searching = probSearchQuery.trim().length > 0;
@@ -1824,7 +1826,7 @@ function renderProblems() {
   const countEl = document.getElementById('prob-search-count');
   if (countEl) countEl.textContent = searching ? matchCount + '件' : '';
   renderSidebar();
-  requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+  requestAnimationFrame(() => document.getElementById('main-col').scrollTo(0, savedScroll));
 }
 
 // ○×マトリクス（29章）: 行=回答箇所（登録順＋過去記録にだけある箇所）、列=実施日（古い順）
@@ -1956,8 +1958,8 @@ function deleteProblem(probId) {
 
 // ── SCROLL LOCK ──
 let _scrollLockDepth = 0;
-function _lockScroll() { if (++_scrollLockDepth === 1) document.body.style.overflow = 'hidden'; }
-function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; document.body.style.overflow = ''; } }
+function _lockScroll() { if (++_scrollLockDepth === 1) document.getElementById('main-col').style.overflow = 'hidden'; }
+function _unlockScroll() { if (--_scrollLockDepth <= 0) { _scrollLockDepth = 0; document.getElementById('main-col').style.overflow = ''; } }
 
 // ── RECORD MODAL ──
 let modalProbId = null;
@@ -2337,18 +2339,21 @@ document.getElementById('new-prob-modal').addEventListener('click', e => {
   if (e.target === document.getElementById('new-prob-modal')) closeNewProbModal();
 });
 
-// ── SIDEBAR SCROLL CHAIN GUARD (iOS) ──
+// ── SCROLL CHAIN GUARD (iOS) ──
+// サイドバーとメインをそれぞれ独立スクロールにし、端でさらに引っ張る動きだけ止めて連鎖を防ぐ
 (function() {
-  const sb = document.getElementById('sidebar');
-  if (!sb) return;
-  let startY = 0;
-  sb.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
-  sb.addEventListener('touchmove', e => {
-    const dy = e.touches[0].clientY - startY;
-    const atTop = sb.scrollTop <= 0;
-    const atBottom = sb.scrollTop + sb.clientHeight >= sb.scrollHeight - 1;
-    if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
-  }, { passive: false });
+  ['sidebar', 'main-col'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let startY = 0;
+    el.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      const dy = e.touches[0].clientY - startY;
+      const atTop = el.scrollTop <= 0;
+      const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+    }, { passive: false });
+  });
 })();
 
 // ── INIT ──
@@ -2357,9 +2362,9 @@ load();
 renderProblems();
 
 const _savedScroll = localStorage.getItem('zaimu-keisan-offline-scroll');
-if (_savedScroll) requestAnimationFrame(() => { window.scrollTo(0, parseInt(_savedScroll)); });
+if (_savedScroll) requestAnimationFrame(() => { document.getElementById('main-col').scrollTo(0, parseInt(_savedScroll)); });
 
-window.addEventListener('pagehide', () => { localStorage.setItem('zaimu-keisan-offline-scroll', window.scrollY); });
+window.addEventListener('pagehide', () => { localStorage.setItem('zaimu-keisan-offline-scroll', document.getElementById('main-col').scrollTop); });
 
 // ── MEMO POPUP ──
 let _memoPopupProbId = null;
